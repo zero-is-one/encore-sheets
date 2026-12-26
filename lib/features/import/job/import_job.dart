@@ -132,7 +132,11 @@ class ImportJob {
     final bytes = await unit.files.single.readAsBytes();
     if (bytes.isEmpty) throw const ImportFailure(ImportProblem.empty);
     try {
-      final scores = await importPackage(bytes, cancelled: () => _cancelled);
+      final scores = await importPackage(
+        bytes,
+        cancelled: () => _cancelled,
+        library: library,
+      );
       _standsFor[unit] = SplayTreeMap.of({
         for (final (i, s) in scores.indexed) i: s.id,
       });

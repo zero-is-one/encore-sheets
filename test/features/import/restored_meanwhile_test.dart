@@ -3,10 +3,12 @@ import 'dart:typed_data';
 
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/library/library_import.dart';
+import 'package:encore_sheets/core/models/setlist.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/backup.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
+import 'package:encore_sheets/features/share/score_package.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdfrx/pdfrx.dart';
 
@@ -52,6 +54,60 @@ void main() {
     expect(Library.shared.scores, isEmpty);
     return zip;
   }
+
+  /// The PDFs in the library folder, by name.
+  Map<String, List<int>> pdfs() => {
+    for (final f in Directory(AppStorage.file('scores').path).listSync())
+      if (f is File) f.uri.pathSegments.last: f.readAsBytesSync(),
+  };
+
+  test('a setlist file that stops leaves the restored scores alone', () async {
+    final zip = await backupOf(3);
+    final lib = Library.shared;
+    final ids = [
+      for (final name in ['A', 'B'])
+        (await lib.importPdf(
+          await fixturePdf(1, label: name),
+          fileName: '$name.pdf',
+          pages: 1,
+        )).id,
+    ];
+    final package = await setlistPackage(
+      Setlist(id: 'x', name: 'S', meta: '', scoreIds: ids),
+    );
+    lib.trashScores(ids);
+    ids.forEach(lib.eraseFromTrash);
+    // As when the library was new: its ids are the restored scores' own.
+    await AppStorage.flush();
+    AppStorage.remove('score_ids');
+    await AppStorage.flush();
+    await Library.load();
+
+    Future<void>? restoring;
+    final now = Library.shared;
+    await expectLater(
+      importPackage(
+        package,
+        cancelled: () {
+          // One of the two is in.
+          if (now.scores.isNotEmpty) {
+            restoring ??= Backups.restore(zip);
+          }
+          return false;
+        },
+      ),
+      throwsA(isA<LibraryGone>()),
+    );
+    await restoring;
+
+    expect(
+      {for (final s in Library.shared.scores) s.title},
+      {'Kept 1', 'Kept 2', 'Kept 3'},
+    );
+    expect(Library.shared.trash, isEmpty);
+    expect(Library.shared.setlists, isEmpty);
+    expect(pdfs(), hasLength(3));
+  });
 
   for (final open in [false, true]) {
     test(
