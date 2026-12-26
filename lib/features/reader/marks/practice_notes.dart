@@ -39,19 +39,8 @@ mixin ScoreNotes on ChangeNotifier {
   /// Newest first.
   final List<PracticeNote> notes = [];
 
-  /// What's typed for a new note and not added yet (not saved), and the
-  /// page it would go on (null: the whole score).
+  /// What's typed for a new note and not added yet (not saved).
   String noteDraft = '';
-  int? draftPage;
-
-  /// The app is closing: what's typed for a new note becomes one.
-  void keepDraft() {
-    final text = noteDraft.trim();
-    if (text.isEmpty) return;
-    noteDraft = '';
-    notes.insert(0, PracticeNote(text: text, page: draftPage));
-    notesChanged();
-  }
 
   /// Writes the score's marks, notes included, to storage.
   @protected
@@ -107,7 +96,6 @@ mixin ScoreNotes on ChangeNotifier {
   void takeOverNotes(ScoreNotes old, List<PracticeNote> was) {
     String say(PracticeNote n) => jsonEncode(n.toJson());
     noteDraft = old.noteDraft;
-    draftPage = old.draftPage;
     // Several may say the same: each is matched once.
     final mine = <String, List<PracticeNote>>{};
     for (final n in old.notes) {
@@ -191,13 +179,11 @@ mixin ScoreNotes on ChangeNotifier {
   }
 
   /// Moves the notes along with their pages ([to]: new page by old one);
-  /// those on deleted pages go, but for one still being typed ([draftPage]),
-  /// which is about the whole score then.
+  /// those on deleted pages go.
   @protected
   void remapNotes(Map<int, int> to) {
     notes.removeWhere((n) => n.page != null && to[n.page] == null);
     followPages(notes, to);
-    draftPage = to[draftPage];
   }
 
   /// As [remapNotes], for [notes] that hold what isn't saved yet: one on a

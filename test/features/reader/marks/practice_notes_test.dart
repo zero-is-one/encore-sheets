@@ -49,19 +49,6 @@ void main() {
     expect(shown(m), [('Stays', 2), ('Moved', 0), ('Score', null)]);
   });
 
-  test('a note being typed follows its page', () {
-    final m = ScoreMarks.of(id)
-      ..noteDraft = 'Typed'
-      ..draftPage = 2
-      ..remapPages([2, null, 0]);
-    expect(m.draftPage, 0);
-    // Its page is deleted.
-    m
-      ..remapPages([1, 2])
-      ..keepDraft();
-    expect(shown(m), [('Typed', null)]);
-  });
-
   test('a piece made from a bookmark takes only its pages’ notes', () {
     final m = ScoreMarks.of(id)
       ..bookmarks.clear()
@@ -135,7 +122,6 @@ void main() {
       ScoreMarks.forget(1);
       ScoreMarks.forget(2);
       UnsavedWork.savers.clear();
-      UnsavedWork.closers.clear();
       AppStorage.reset();
       await dir.delete(recursive: true);
     });
@@ -145,15 +131,11 @@ void main() {
       ..addListener(() => told++)
       ..noteTyped();
     ScoreMarks.of(2)
-      ..noteDraft = 'Not added yet'
-      ..draftPage = 3
       ..zooms[0] = const PageZoom(2, -0.5, -0.5)
       ..zoomed();
     await UnsavedWork.saveAll();
     expect(AppStorage.read('marks/1')?['notes'], hasLength(1));
     expect(AppStorage.read('marks/2')?['zooms'], hasLength(1));
-    expect(shown(ScoreMarks.of(2)), [('Not added yet', 3)]);
-    expect(AppStorage.read('marks/2')?['notes'], hasLength(1));
     expect(told, 0);
   });
 }

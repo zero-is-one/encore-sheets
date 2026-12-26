@@ -8,7 +8,6 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/library/library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
-import '../../../core/unsaved_work.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../settings/pages/ask_passcode.dart';
@@ -54,18 +53,6 @@ class _LayersPopoverState extends State<LayersPopover> {
   final _grips = <AnnotationLayer, FocusNode>{};
 
   @override
-  void initState() {
-    super.initState();
-    UnsavedWork.savers.add(_saveNow);
-  }
-
-  /// A name still being typed is kept when the app closes.
-  Future<bool>? _saveNow() {
-    _commitRename();
-    return null;
-  }
-
-  @override
   void didUpdateWidget(LayersPopover old) {
     super.didUpdateWidget(old);
     if (old.ink == widget.ink) return;
@@ -76,7 +63,6 @@ class _LayersPopoverState extends State<LayersPopover> {
 
   @override
   void dispose() {
-    UnsavedWork.savers.remove(_saveNow);
     _rename.dispose();
     for (final f in _grips.values) {
       f.dispose();

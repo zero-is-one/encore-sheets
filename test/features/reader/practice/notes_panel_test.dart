@@ -85,20 +85,6 @@ void main() {
     expect(marks.noteDraft, '');
   });
 
-  testWidgets('a note not added yet becomes one as the app closes', (
-    tester,
-  ) async {
-    await pump(tester);
-    await tester.enterText(composer, 'Count the rests');
-    await tester.tap(find.text('Whole score'));
-    marks.keepDraft();
-    await tester.pump();
-    expect(marks.notes.single.text, 'Count the rests');
-    expect(marks.notes.single.page, isNull);
-    // Still open: it isn't in the field too.
-    expect(tester.widget<TextField>(composer).controller!.text, '');
-  });
-
   testWidgets('other pages are folded, and open in place', (tester) async {
     note('Here', 1);
     note('Softer', 0);

@@ -270,9 +270,9 @@ extension _Actions on _ReaderScreenState {
   /// Not with another screen in front, nor once back from it: opening a
   /// score minutes later would only surprise.
   void _openFromMidi(int id) {
-    if (!mounted || id == _current.id) return;
+    if (!mounted || !_inFront || id == _current.id) return;
     final score = Library.shared.tryById(id);
-    if (score == null || !_mayLeave) return;
+    if (score == null) return;
     final l = _setlist;
     final inSetlist = l != null && l.scoreIds.contains(id);
     // A piece of this setlist: move on to it in place.

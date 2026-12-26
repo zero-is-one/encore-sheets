@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/motion.dart';
 import '../../core/sample_data/sample_library.dart';
-import '../../core/unsaved_work.dart';
 import 'reader_models.dart';
 import 'reader_screen.dart';
 import 'search/recent_searches.dart';
@@ -23,7 +22,6 @@ import 'tabs/reader_tabs.dart';
 /// [pop] opens with that toolbar popover open.
 /// A turn into a piece that isn't already beside this one slides
 /// the new reader in from that side.
-/// What's being typed over the reader (a loop's name) is saved first.
 void replaceReader(
   BuildContext context,
   Score score, {
@@ -39,8 +37,6 @@ void replaceReader(
   bool instant = false,
   ReaderPop? pop,
 }) {
-  // Not in a screen over the reader.
-  if (ModalRoute.isCurrentOf(context) ?? true) UnsavedWork.finishTyping();
   final g = GeneralSettings.shared;
   final slide =
       continuing &&

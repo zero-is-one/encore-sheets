@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
-import '../../../../core/unsaved_work.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../practice_tools.dart';
 
@@ -27,20 +26,7 @@ class _SavedLoopRowState extends State<SavedLoopRow> {
   bool _naming = false;
 
   @override
-  void initState() {
-    super.initState();
-    UnsavedWork.savers.add(_saveNow);
-  }
-
-  /// A name still being typed is kept when the app closes.
-  Future<bool>? _saveNow() {
-    _renamed();
-    return null;
-  }
-
-  @override
   void dispose() {
-    UnsavedWork.savers.remove(_saveNow);
     _name.dispose();
     super.dispose();
   }

@@ -95,7 +95,7 @@ extension _EnsembleReader on _ReaderScreenState {
     final to = SharedScores.shared.keptAs(_current.id);
     final score = to == null ? null : Library.shared.tryById(to);
     if (!mounted || score == null || _onToKept) return;
-    if (!_mayLeave) return _whenBackInFront(#kept, _sharedChanged);
+    if (!_inFront) return _whenBackInFront(#kept, _sharedChanged);
     _onToKept = true;
     replaceReader(
       context,
@@ -198,7 +198,7 @@ extension _EnsembleReader on _ReaderScreenState {
           turn: true,
         );
       }
-      if (!_mayLeave) return _whenBackInFront(#leader, _catchUp);
+      if (!_inFront) return _whenBackInFront(#leader, _catchUp);
       return replaceReader(
         context,
         match,

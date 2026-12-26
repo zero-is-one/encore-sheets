@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:encore_sheets/core/library/library.dart';
-import 'package:encore_sheets/core/unsaved_work.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/layers/score_layers.dart';
 import 'package:encore_sheets/features/reader/annotation/layers_popover.dart';
@@ -82,15 +81,6 @@ void main() {
     await tester.pumpAndSettle();
     expect([for (final l in SharedLayers.all) l.name], ['Cues', 'Performance']);
     expect(ink.ownLayers.single.visible, isFalse);
-  });
-
-  testWidgets('a name being typed is kept when the app closes', (tester) async {
-    final ink = await pump(tester);
-    await tester.tap(find.byTooltip('Add a layer to this score'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'Anna');
-    await UnsavedWork.saveAll();
-    expect(ink.ownLayers.single.name, 'Anna');
   });
 
   testWidgets('the menu moves a layer over, and Undo brings it back', (
