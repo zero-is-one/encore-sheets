@@ -100,9 +100,19 @@ abstract final class UnsavedWork {
     FocusManager.instance.applyFocusChangesIfNeeded();
   }
 
-  static Future<bool>? _runSavers() {
+  /// The screen in front goes on to something else without asking or
+  /// waiting (another score opens in the reader): what's being typed is
+  /// kept, and the [savers] run, all but the one that goes on with it
+  /// ([but]).
+  static void finishTyping({Future<bool>? Function()? but}) {
+    endTyping();
+    _runSavers(but: but)?.ignore();
+  }
+
+  static Future<bool>? _runSavers({Future<bool>? Function()? but}) {
     final waits = [
-      for (final s in [...savers]) ?s(),
+      for (final s in [...savers])
+        if (s != but) ?s(),
     ];
     if (waits.isEmpty) return null;
     return Future.wait(waits).then((all) => !all.contains(false));

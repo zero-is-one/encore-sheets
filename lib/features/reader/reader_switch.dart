@@ -31,6 +31,9 @@ extension _PieceSwitch on _ReaderScreenState {
       if (!turn && page == 0) _alternateOffset = false;
       return _goTo(page < 0 ? 0 : page);
     }
+    // Names and values being typed are this piece's. Crop goes on in the
+    // next, saved below.
+    if (_onTop) UnsavedWork.finishTyping(but: _cropSaver);
     // A turn still waiting for a piece to open is overtaken by this move
     // (its own arrival has stopped waiting by now).
     if (!turn || _pendingTurn != null) {

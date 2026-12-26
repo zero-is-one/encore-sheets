@@ -3,12 +3,13 @@ import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/core/unsaved_work.dart';
 import 'package:encore_sheets/features/ensemble/ensemble_session.dart';
 import 'package:encore_sheets/features/midi/midi_hub.dart';
+import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
+import 'package:encore_sheets/features/reader/annotation/layers_popover.dart';
 import 'package:encore_sheets/features/reader/annotation/stamps/stamp_draft.dart';
 import 'package:encore_sheets/features/reader/annotation/stamps/stamp_maker.dart';
 import 'package:encore_sheets/features/reader/browse/batch_edit_panel.dart';
 import 'package:encore_sheets/features/reader/reader_screen.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_top_bar.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show TextField;
@@ -120,6 +121,46 @@ void main() {
     });
   });
 
+  group('a layer name being typed is kept when', () {
+    void midi(Score s) {
+      MidiHub.shared.scores[s.id] = ScoreMidi(
+        trigger: MidiMessage.fromBytes(const [0xC0, 5]),
+      );
+      MidiHub.shared.receive((bytes: const [0xC0, 5], device: 'Pedal'));
+    }
+
+    for (final (what, setlist, goes) in [
+      ('a leader opens another score', false, leaderOn),
+      ('a leader goes on in the setlist', true, leaderOn),
+      ('MIDI opens another score', false, midi),
+      ('MIDI goes on in the setlist', true, midi),
+    ]) {
+      testWidgets(what, (tester) async {
+        ScoreInk.clearCache();
+        final [here, there] = sampleScores.take(2).toList();
+        openPdf(here, FakePdf(2));
+        openPdf(there, FakePdf(2));
+        await pumpReader(tester, setlist ? [here, there] : [here]);
+        await tap(tester, find.byTooltip('Annotate'));
+        await tap(tester, find.byTooltip('More'));
+        await tap(tester, find.text('Layers'));
+        await tap(tester, find.byTooltip('Add a layer to this score'));
+        await tester.enterText(
+          find.descendant(
+            of: find.byType(LayersPopover),
+            matching: find.byType(TextField),
+          ),
+          'Anna',
+        );
+        goes(there);
+        await settleReader(tester);
+        expect(openScore(tester), setlist ? here.id : there.id);
+        expect(ScoreInk.of(here.id).ownLayers.single.name, 'Anna');
+        await closeReader(tester);
+      });
+    }
+  });
+
   group('edits to several scores', () {
     final panel = find.byType(BatchEditPanel);
 
@@ -145,6 +186,20 @@ void main() {
       await tester.ensureVisible(grade);
       await settleReader(tester);
       await tap(tester, grade);
+    }
+
+    /// Types a tag, without Enter.
+    Future<void> type(WidgetTester tester) async {
+      await open(tester);
+      final add = find.descendant(of: panel, matching: find.text('Add'));
+      await tester.ensureVisible(add.last);
+      await settleReader(tester);
+      await tap(tester, add.last);
+      await tester.enterText(
+        find.descendant(of: panel, matching: find.byType(TextField)),
+        'Recital',
+      );
+      await settleReader(tester);
     }
 
     final question = find.text('Discard changes?');
@@ -175,16 +230,7 @@ void main() {
       testWidgets('$what asks about a first tag still being typed', (
         tester,
       ) async {
-        await open(tester);
-        final add = find.descendant(of: panel, matching: find.text('Add'));
-        await tester.ensureVisible(add.last);
-        await settleReader(tester);
-        await tap(tester, add.last);
-        await tester.enterText(
-          find.descendant(of: panel, matching: find.byType(TextField)),
-          'Recital',
-        );
-        await settleReader(tester);
+        await type(tester);
         final going = goes();
         expect(going, isNotNull);
         await settleReader(tester);
@@ -208,6 +254,20 @@ void main() {
       expect(panel, findsOneWidget);
       await closeReader(tester);
     });
+
+    testWidgets('a leader waits for a first tag still being typed', (
+      tester,
+    ) async {
+      await type(tester);
+      leaderOn(sampleScores[1]);
+      await settleReader(tester);
+      expect(openScore(tester), sampleScores.first.id);
+      expect(
+        find.descendant(of: panel, matching: find.textContaining('Recital')),
+        findsOneWidget,
+      );
+      await closeReader(tester);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
     testWidgets('a leader waits for them, a link or file asks', (tester) async {
       await edit(tester);
