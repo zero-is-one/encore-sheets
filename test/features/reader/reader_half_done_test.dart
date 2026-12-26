@@ -12,6 +12,7 @@ import 'package:encore_sheets/features/reader/browse/batch_edit_panel.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/reader_screen.dart';
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
+import 'package:encore_sheets/features/reader/tabs/reader_tabs.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_top_bar.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,6 +35,9 @@ void main() {
 
   int openScore(WidgetTester tester) =>
       tester.widget<ReaderScreen>(find.byType(ReaderScreen).last).score.id;
+
+  /// The score its tab shows: the setlist piece reached.
+  int? showing() => ReaderTabs.shared.current?.scoreId;
 
   /// The leader goes to [s].
   void leaderOn(Score s) {
@@ -182,7 +186,9 @@ void main() {
         );
         goes(there);
         await settleReader(tester);
+        // A setlist goes on in the same reader.
         expect(openScore(tester), setlist ? here.id : there.id);
+        expect(showing(), there.id);
         expect(ScoreInk.of(here.id).ownLayers.single.name, 'Anna');
         await closeReader(tester);
       });
@@ -193,8 +199,7 @@ void main() {
       ScoreInk.clearCache();
       final [here, there] = sampleScores.take(2).toList();
       openPdf(here, FakePdf(2));
-      final music = FakePdf(2);
-      openPdf(there, music);
+      openPdf(there, FakePdf(2));
       await pumpReader(tester, [here, there]);
       await tap(tester, find.byTooltip('Annotate'));
       await tap(tester, find.byTooltip('More'));
@@ -231,7 +236,7 @@ void main() {
       await tester.enterText(find.byKey(const ValueKey('passcode')), '12');
       leaderOn(there);
       await settleReader(tester);
-      expect(readerView(tester).document, same(music));
+      expect(showing(), there.id);
       expect(ScoreInk.of(here.id).ownLayers.single.name, 'Anna');
       expect(find.text('12'), findsOneWidget);
       expect(field.hasPrimaryFocus, isTrue);
