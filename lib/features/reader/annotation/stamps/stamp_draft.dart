@@ -142,7 +142,12 @@ class StampDraft extends ChangeNotifier {
       strokes.isNotEmpty ||
       source != null ||
       text.trim() != _openText.trim() ||
-      name.trim().isNotEmpty;
+      name.trim().isNotEmpty ||
+      // A stamp of the text it opened with, but styled.
+      (text.trim().isNotEmpty &&
+          (font != StampFont.serif ||
+              frame != TextFrame.none ||
+              size != StampPrefs.defaultSize));
 
   void set(VoidCallback change) {
     change();

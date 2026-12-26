@@ -7,6 +7,7 @@ import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/layers_popover.dart';
 import 'package:encore_sheets/features/reader/annotation/stamps/stamp_draft.dart';
 import 'package:encore_sheets/features/reader/annotation/stamps/stamp_maker.dart';
+import 'package:encore_sheets/features/reader/annotation/stamps/styled_text.dart';
 import 'package:encore_sheets/features/reader/browse/batch_edit_panel.dart';
 import 'package:encore_sheets/features/reader/reader_screen.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_top_bar.dart';
@@ -53,13 +54,13 @@ void main() {
   group('a stamp being made', () {
     final question = find.text('Discard changes?');
 
-    Future<void> make(WidgetTester tester) async {
+    Future<void> make(WidgetTester tester, {String text = ''}) async {
       final score = sampleScores.first;
       openPdf(score, FakePdf(4));
       addTearDown(() => stampMaker.value = null);
       await pumpReader(tester, [score]);
       await tap(tester, find.byTooltip('Annotate'));
-      openStampMaker();
+      openStampMaker(text: text);
       await settleReader(tester);
       expect(find.byType(StampStudio), findsOneWidget);
     }
@@ -105,6 +106,31 @@ void main() {
       expect(find.byType(StampStudio), findsNothing);
       await closeReader(tester);
     });
+
+    for (final (what, change) in <(String, void Function(StampDraft))>[
+      ('font', (d) => d.font = StampFont.values.last),
+      ('frame', (d) => d.frame = TextFrame.values.last),
+      ('size', (d) => d.size += 10),
+    ]) {
+      testWidgets('a link or file asks about the $what of a searched text', (
+        tester,
+      ) async {
+        await make(tester, text: 'dolce');
+        expect(UnsavedWork.save(), isNull);
+        final draft = stampMaker.value!..set(() => change(stampMaker.value!));
+        expect(draft.text, 'dolce');
+        final going = UnsavedWork.save();
+        await settleReader(tester);
+        expect(question, findsOneWidget);
+        await tap(tester, find.text('Keep editing'));
+        expect(await going, isFalse);
+        expect(stampMaker.value, draft);
+        await closeReader(tester);
+        // Left unfinished: not for the next test.
+        openStampMaker();
+        closeStampMaker();
+      });
+    }
 
     testWidgets('markup ending with it open keeps it for the next time', (
       tester,
