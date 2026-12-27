@@ -6,13 +6,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pdf/pdf.dart' as pw_pdf;
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdfrx/pdfrx.dart';
-import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/app_work.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/library/pdf_pages.dart';
-import '../../core/sample_data/sample_library.dart';
+import '../../core/models/score.dart';
 import '../../core/widgets/score_document.dart';
 import '../reader/annotation/ink/ink_model.dart';
 import '../reader/annotation/ink/ink_painter.dart';
@@ -21,43 +20,70 @@ import '../reader/annotation/layers/score_layers.dart';
 import '../reader/annotation/stamps/stamp_images.dart';
 import '../reader/marks/score_marks.dart';
 import '../reader/settings/general_settings.dart';
+import 'layer_choice.dart';
 import 'page_choice.dart';
 import 'score_package.dart';
-import 'share_formats.dart';
+
+/// [s]'s pages (or just [pages]) with the ink on [layers] (ids), and the
+/// music cut out or pasted if [pasted]. With none of that on them, they're
+/// the original pages.
+Future<Uint8List> scorePdf(
+  Score s, {
+  required Set<int> layers,
+  required bool pasted,
+  PageRange? pages,
+}) => _hasMarkings(s, layers: layers, pasted: pasted)
+    ? markedPdf(s, pages: pages, layers: layers, pasted: pasted)
+    : scorePdfBytes(s, pages: pages);
+
+bool _hasMarkings(Score s, {required Set<int> layers, required bool pasted}) =>
+    layers.any(ScoreInk.of(s.id).usesLayer) ||
+    (pasted && LayerChoice.hasPasted(s.id));
+
+/// [scores] in order, in one PDF, with the markings [scorePdf] would put on
+/// each.
+Future<Uint8List> scoresPdf(
+  List<Score> scores, {
+  required Set<int> layers,
+  required bool pasted,
+}) async {
+  if (scores.isEmpty) throw StateError('No scores');
+  final marked = <String, Uint8List>{};
+  for (final s in scores) {
+    if (marked.containsKey('marked:${s.id}') ||
+        !_hasMarkings(s, layers: layers, pasted: pasted)) {
+      continue;
+    }
+    marked['marked:${s.id}'] = await markedPdf(
+      s,
+      layers: layers,
+      pasted: pasted,
+    );
+  }
+  return assemblePdf(scores.first, [
+    for (final s in scores)
+      for (var p = 1; p <= s.pages; p++)
+        (
+          source: marked.containsKey('marked:${s.id}')
+              ? 'marked:${s.id}'
+              : 'score:${s.id}',
+          page: p,
+          quarterTurns: 0,
+        ),
+  ], files: marked);
+}
 
 /// [s]'s pages as you see them: each page rendered with its visible ink
 /// on top, one image per page. Just [pages] when given, and just the ink on
-/// [layers] (ids) instead of the visible ones.
+/// [layers] (ids) instead of the visible ones. Music that was cut out or
+/// pasted stays as it was printed unless [pasted].
 Future<Uint8List> markedPdf(
   Score s, {
   PageRange? pages,
   Set<int>? layers,
+  bool pasted = true,
 }) async {
   final out = pw.Document(title: s.title, author: s.composer);
-  await _addMarkedPages(out, s, pages: pages, layers: layers);
-  return out.save();
-}
-
-/// Every score of [l] in order, as you see them (with markings), in one
-/// PDF. Just the ink on [layers] (ids) when given.
-Future<Uint8List> markedSetlistPdf(Setlist l, {Set<int>? layers}) async {
-  final scores = l.scores;
-  if (scores.isEmpty) throw StateError('The setlist is empty');
-  final out = pw.Document(title: l.name);
-  for (final s in scores) {
-    await _addMarkedPages(out, s, layers: layers);
-  }
-  return out.save();
-}
-
-/// Adds [s]'s pages (or just [pages]) to [out], each with its visible ink
-/// (or just the ink on [layers]) on top.
-Future<void> _addMarkedPages(
-  pw.Document out,
-  Score s, {
-  PageRange? pages,
-  Set<int>? layers,
-}) async {
   final doc = await openScoreDocument(s);
   final ink = ScoreInk.of(s.id);
   try {
@@ -68,7 +94,13 @@ Future<void> _addMarkedPages(
     );
     for (var i = from; i <= to; i++) {
       final page = all[i];
-      final png = await pageWithInk(page, ink, i, layers: layers);
+      final png = await pageWithInk(
+        page,
+        ink,
+        i,
+        layers: layers,
+        pasted: pasted,
+      );
       out.addPage(
         pw.Page(
           pageFormat: pw_pdf.PdfPageFormat(page.width, page.height),
@@ -80,6 +112,7 @@ Future<void> _addMarkedPages(
   } finally {
     await doc.dispose();
   }
+  return out.save();
 }
 
 /// The longest side [pageWithInk] draws, in pixels: more than A3 has at 150
@@ -101,14 +134,15 @@ const _longestSide = 3500;
 
 /// Page [i] at about [dpi] (150 unless set, less for a huge page: see
 /// [inkPageSize]) with its markings, as a PNG: boxes cut out of the music,
-/// music pasted from other pages, then the visible ink (or just the ink on
-/// [layers]) on top.
+/// music pasted from other pages (neither, unless [pasted]), then the visible
+/// ink (or just the ink on [layers]) on top.
 Future<Uint8List> pageWithInk(
   PdfPage page,
   ScoreInk ink,
   int i, {
   double dpi = 150,
   Set<int>? layers,
+  bool pasted = true,
 }) async {
   final (width: w, height: h) = inkPageSize(page, dpi);
   final img = await page.render(
@@ -121,13 +155,15 @@ Future<Uint8List> pageWithInk(
   img.dispose();
   final rec = ui.PictureRecorder();
   final canvas = Canvas(rec)..drawImage(decoded, Offset.zero, Paint());
-  await _paintPrintedMarks(
-    canvas,
-    page,
-    ScoreMarks.of(ink.id),
-    i,
-    Size(w.toDouble(), h.toDouble()),
-  );
+  if (pasted) {
+    await _paintPrintedMarks(
+      canvas,
+      page,
+      ScoreMarks.of(ink.id),
+      i,
+      Size(w.toDouble(), h.toDouble()),
+    );
+  }
   final items = [
     for (final n in ink.drawOrder(ink.on(i), only: layers)) ink.on(i)[n],
   ];
@@ -167,17 +203,6 @@ Future<ui.Image> _toImage(Uint8List bgra, int w, int h) {
   });
 }
 
-/// Every score of [l] in order, in one PDF (no markings).
-Future<Uint8List> combinedPdf(Setlist l) async {
-  final scores = l.scores;
-  if (scores.isEmpty) throw StateError('The setlist is empty');
-  return assemblePdf(scores.first, [
-    for (final s in scores)
-      for (var p = 1; p <= s.pages; p++)
-        (source: 'score:${s.id}', page: p, quarterTurns: 0),
-  ]);
-}
-
 /// Hands [bytes] to the system share sheet as [name].
 Future<void> shareBytes(
   Uint8List bytes,
@@ -206,89 +231,16 @@ Future<ShareResult> shareFile(String path, String name, String mime) =>
 /// The name of [s]'s file or print job: its title, and which [pages] when
 /// it's only some of them.
 String scoreFileName(AppLocalizations l10n, Score s, {PageRange? pages}) =>
-    safeFileName(switch (pages) {
-      null => s.title,
-      (:final from, :final to) => l10n.sharePagesFileName(
-        to - from + 1,
-        s.title,
-        '${from + 1}',
-        '${to + 1}',
-      ),
-    });
+    safeFileName(pages == null ? s.title : pagesName(l10n, s.title, pages));
 
-/// Builds and shares [format] for a score (just its [pages], when given and
-/// the format can) or a setlist; [l10n] words the text list. A marked PDF
-/// has just the markings on [layers] (ids) when given.
-Future<void> shareFormat(
-  ShareFormat format, {
-  required AppLocalizations l10n,
-  Score? score,
-  PageRange? pages,
-  Set<int>? layers,
-  Setlist? setlist,
-}) async {
-  switch (format) {
-    case ShareFormat.markedPdf:
-      await shareBytes(
-        await markedPdf(score!, pages: pages, layers: layers),
-        '${scoreFileName(l10n, score, pages: pages)}.pdf',
-        'application/pdf',
-      );
-    case ShareFormat.cleanPdf:
-      await shareBytes(
-        await scorePdfBytes(score!, pages: pages),
-        '${scoreFileName(l10n, score, pages: pages)}.pdf',
-        'application/pdf',
-      );
-    case ShareFormat.encoreFile:
-      await shareBytes(
-        await scorePackage(score!),
-        '${safeFileName(score.title)}.encorescore',
-        'application/zip',
-      );
-    case ShareFormat.textList:
-      await AppWork.during(
-        () => SharePlus.instance.share(
-          ShareParams(
-            text: '${setlist!.name}\n\n${setlistAsText(l10n, setlist)}',
-          ),
-        ),
-      );
-    case ShareFormat.combinedPdf:
-      await shareBytes(
-        await combinedPdf(setlist!),
-        '${safeFileName(setlist.name)}.pdf',
-        'application/pdf',
-      );
-    case ShareFormat.package:
-      await shareBytes(
-        await setlistPackage(setlist!),
-        '${safeFileName(setlist.name)}.encoresetlist',
-        'application/zip',
-      );
-  }
-}
-
-/// Opens the system print dialog for [score] (just its [pages], when
-/// given), or for every score of [setlist] when given, with their markings
-/// (just those on [layers], when given) unless [markings] is false (the
-/// Tools menu's Print).
-Future<void> printScores({
-  required AppLocalizations l10n,
-  required Score score,
-  PageRange? pages,
-  Setlist? setlist,
-  bool markings = true,
-  Set<int>? layers,
-}) => Printing.layoutPdf(
-  name: setlist?.name ?? scoreFileName(l10n, score, pages: pages),
-  onLayout: (_) => switch ((setlist, markings)) {
-    (final l?, true) => markedSetlistPdf(l, layers: layers),
-    (final l?, false) => combinedPdf(l),
-    (null, true) => markedPdf(score, pages: pages, layers: layers),
-    (null, false) => scorePdfBytes(score, pages: pages),
-  },
-);
+/// "The Evening Songbook, pp. 12-13": [pages] of the score called [title].
+String pagesName(AppLocalizations l10n, String title, PageRange pages) =>
+    l10n.sharePagesFileName(
+      pages.to - pages.from + 1,
+      title,
+      '${pages.from + 1}',
+      '${pages.to + 1}',
+    );
 
 /// Paints page [i]'s boxes cut out of the music (in white) and the music
 /// pasted onto it from other pages, on a canvas of [size].

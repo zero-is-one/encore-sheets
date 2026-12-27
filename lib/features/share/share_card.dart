@@ -1,277 +1,325 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../../core/theme/encore_colors.dart';
-import '../../core/theme/encore_theme.dart';
+import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/encore_widgets.dart';
 import '../reader/settings/pages/ask_passcode.dart';
 import '../reader/settings/restrictions.dart';
-import '../reader/widgets/reader_dialogs.dart';
+import '../report/problem_messages.dart';
 import 'layer_choice.dart';
 import 'page_choice.dart';
-import 'share_export.dart';
+import 'score_columns.dart';
 import 'share_formats.dart';
-import 'widgets/layer_ticks.dart';
-import 'widgets/marked_page_preview.dart';
-import 'widgets/pages_row.dart';
-import 'widgets/share_option_row.dart';
-import 'widgets/text_segmented.dart';
+import 'share_job.dart';
+import 'widgets/page_fields.dart';
+import 'widgets/share_frame.dart';
+import 'widgets/share_menu.dart';
 
-/// Share card for a score (PDF with markings, Clean PDF, Encore file) or a
-/// setlist (Text list, Combined PDF, Package). A score open from a setlist
-/// gets This score / Setlist tabs, so either can be shared from the reader.
-/// A score's PDF can go out as just some of its pages, and with just the
-/// markings on some of its layers.
-/// Share builds the file and opens the system share sheet. Printing is in
-/// the Tools menu.
+part 'share_card_lines.dart';
+
+/// What a [ShareCard] is for: sharing scores, sharing the list of them, or
+/// printing.
+enum ShareKind { share, list, print }
+
+/// The card everything is shared and printed from: a score, several, a
+/// setlist, or the list of the library's scores. It has a line for each
+/// choice (what goes out, the format, its pages, markings or columns), each
+/// with its menu, and a button that says what it makes: for the system
+/// share sheet, a file on the computer, or the system print dialog.
 class ShareCard extends StatefulWidget {
-  const ShareCard.score({
-    required Score this.score,
+  /// One [score], or the setlist it's open from ([inSetlist]).
+  ShareCard.score({
+    required Score score,
     required this.onClose,
     this.openPages,
-    this.format,
-    this.inSetlist,
-    this.onToast,
-    this.onFailed,
+    Setlist? inSetlist,
     super.key,
-  }) : setlist = null;
+  }) : scores = [score],
+       setlist = inSetlist,
+       filtered = null,
+       kind = ShareKind.share;
+
+  /// Several [scores], selected in a list.
+  const ShareCard.scores({
+    required this.scores,
+    required this.onClose,
+    super.key,
+  }) : setlist = null,
+       openPages = null,
+       filtered = null,
+       kind = ShareKind.share;
 
   const ShareCard.setlist({
     required Setlist this.setlist,
     required this.onClose,
-    this.onToast,
     super.key,
-  }) : score = null,
+  }) : scores = const [],
        openPages = null,
-       format = null,
-       onFailed = null,
-       inSetlist = null;
+       filtered = null,
+       kind = ShareKind.share;
 
-  final Score? score;
+  /// All the library's [scores] as a spreadsheet, or just the ones the list
+  /// is narrowed to ([filtered], null when it isn't).
+  const ShareCard.library({
+    required this.scores,
+    required this.onClose,
+    this.filtered,
+    super.key,
+  }) : setlist = null,
+       openPages = null,
+       kind = ShareKind.list;
+
+  /// Prints one [score], or the setlist it's open from ([inSetlist]).
+  ShareCard.print({
+    required Score score,
+    required this.onClose,
+    this.openPages,
+    Setlist? inSetlist,
+    super.key,
+  }) : scores = [score],
+       setlist = inSetlist,
+       filtered = null,
+       kind = ShareKind.print;
+
+  final ShareKind kind;
+
+  /// Empty for a setlist on its own.
+  final List<Score> scores;
   final Setlist? setlist;
+  final List<Score>? filtered;
 
-  /// The pages of [score] showing in the reader; null when it isn't open.
+  /// The pages of the score showing in the reader; null when it isn't open.
   final PageRange? openPages;
-
-  /// The format selected at first (the first one when null).
-  final ShareFormat? format;
-
-  /// The setlist [score] is open from: adds tabs to share it instead.
-  final Setlist? inSetlist;
   final VoidCallback onClose;
-  final ValueChanged<String>? onToast;
-
-  /// Says that sharing failed, instead of [onToast].
-  final void Function(Object error, StackTrace stack)? onFailed;
 
   @override
   State<ShareCard> createState() => _ShareCardState();
 }
 
 class _ShareCardState extends State<ShareCard> {
-  /// Sharing the setlist rather than the score (the Setlist tab).
-  late bool _onSetlist = widget.score == null;
+  /// The second choice of the first line: the setlist rather than the
+  /// score, or the filtered scores rather than all.
+  bool _second = false;
 
-  late ShareFormat _format = widget.format ?? _formats.first;
+  ShareFormat _format = ShareFormat.pdf;
 
-  /// Which pages of the score to send.
   late PageChoice _pages = _allPages();
 
-  PageChoice _allPages() =>
-      PageChoice(widget.score?.pages ?? 1, open: widget.openPages);
+  /// One PDF of all scores, as a setlist is at first; several scores are at
+  /// first a PDF each.
+  late bool _oneFile = widget.setlist != null;
 
-  /// Which layers go on the PDF with markings.
-  late LayerChoice? _layers = _markedLayers();
+  /// The markings on what's shared now; null until they're looked up.
+  LayerChoice? _looked;
 
-  LayerChoice? _markedLayers() => switch (widget.score) {
-    final s? => LayerChoice.of(s),
-    null => null,
-  };
+  /// The spreadsheet's columns, and the ids of those that are on.
+  List<ScoreColumn>? _allColumns;
+  Set<String>? _on;
+
+  bool _busy = false;
+
+  PageChoice _allPages() => PageChoice(
+    widget.scores.length == 1 ? widget.scores.single.pages : 1,
+    open: widget.openPages,
+  );
 
   @override
   void didUpdateWidget(ShareCard old) {
     super.didUpdateWidget(old);
-    if (widget.score?.id != old.score?.id) _layers = _markedLayers();
-    if (widget.score?.id != old.score?.id ||
-        widget.score?.pages != old.score?.pages) {
+    List<int> ids(ShareCard c) => [
+      for (final s in c.scores) s.id,
+      ...?c.setlist?.scoreIds,
+    ];
+    if (!listEquals(ids(widget), ids(old))) _looked = null;
+    // No longer read from a setlist.
+    if (widget.setlist == null && widget.filtered == null) _second = false;
+    final (now, before) = (widget.scores.firstOrNull, old.scores.firstOrNull);
+    if (now?.id != before?.id || now?.pages != before?.pages) {
       _pages = _allPages();
     } else if (widget.openPages != old.openPages) {
       _pages = _pages.withOpen(widget.openPages);
     }
   }
 
-  Score? get _score => _onSetlist ? null : widget.score;
+  bool get _printing => widget.kind == ShareKind.print;
 
+  /// The setlist, when that's what goes out.
   Setlist? get _setlist =>
-      _onSetlist ? widget.setlist ?? widget.inSetlist : null;
+      _second || widget.scores.isEmpty ? widget.setlist : null;
 
-  List<ShareFormat> get _formats =>
-      _onSetlist ? ShareFormat.forSetlist : ShareFormat.forScore;
+  List<Score> get _scores =>
+      _setlist?.scores ?? (_second ? widget.filtered : null) ?? widget.scores;
 
-  String get _title => _score?.title ?? _setlist!.name;
+  /// A score on its own, which can go out in part.
+  bool get _single =>
+      _setlist == null && widget.kind != ShareKind.list && _scores.length == 1;
 
-  void _pickTab(int i) => setState(() {
-    _onSetlist = i == 1;
-    _format = _formats.first;
-  });
+  List<ShareFormat> get _formats => switch (widget.kind) {
+    ShareKind.list => const [ShareFormat.spreadsheet],
+    ShareKind.print => const [ShareFormat.pdf],
+    ShareKind.share => _single ? ShareFormat.forScore : ShareFormat.values,
+  };
 
-  bool _busy = false;
+  /// The format chosen, or the first one where it isn't offered.
+  ShareFormat get _made =>
+      _formats.contains(_format) ? _format : _formats.first;
 
-  Future<void> _share() async {
-    if (!await askPasscode(context, LockedTool.share) || !mounted) return;
-    final l10n = context.l10n;
+  LayerChoice get _layers => _looked ??= LayerChoice.of(_scores);
+
+  List<ScoreColumn> get _columns => _allColumns ??= scoreColumns(context.l10n);
+
+  Set<String> get _usual =>
+      usualColumns(_columns, library: widget.kind == ShareKind.list);
+
+  Set<String> get _columnsOn => _on ??= _usual;
+
+  void _change(VoidCallback change) {
+    if (mounted) setState(change);
+  }
+
+  ShareJob get _job {
+    final pdf = _made == ShareFormat.pdf;
+    return ShareJob(
+      format: _made,
+      scores: _scores,
+      name:
+          _setlist?.name ??
+          (_single ? _scores.single.title : scoresFileName(context.l10n)),
+      setlist: _setlist,
+      pages: pdf && _single ? _pages.pages : null,
+      layers: pdf ? _layers.layers : const {},
+      pasted: pdf && (_layers.pasted ?? false),
+      oneFile: _printing || _oneFile,
+      columns: _made == ShareFormat.spreadsheet
+          ? [
+              for (final c in _columns)
+                if (_columnsOn.contains(c.id)) c,
+            ]
+          : const [],
+    );
+  }
+
+  /// There is something to make. (A setlist can go out as an Encore file or
+  /// text without a score in it.)
+  bool get _can => switch (_made) {
+    ShareFormat.pdf => _scores.isNotEmpty,
+    ShareFormat.spreadsheet => _scores.isNotEmpty && _columnsOn.isNotEmpty,
+    ShareFormat.encoreFile || ShareFormat.textList => true,
+  };
+
+  /// Runs [work], the card waiting meanwhile, then closes it unless [work]
+  /// was cancelled (false). [failed] says that it went wrong, [where] the
+  /// same for a report.
+  Future<void> _run(
+    String where,
+    String Function(String reason) failed,
+    Future<bool> Function() work,
+  ) async {
+    final overlay = appOverlay(context);
+    if (!_printing &&
+        (!await askPasscode(context, LockedTool.share) || !mounted)) {
+      return;
+    }
     setState(() => _busy = true);
     try {
-      await shareFormat(
-        _format,
-        l10n: l10n,
-        score: _score,
-        pages: _format.takesPages ? _pages.pages : null,
-        layers: _layers?.layers,
-        setlist: _setlist,
-      );
-      if (mounted) widget.onClose();
+      if (await work() && mounted) widget.onClose();
     } on Object catch (e, stack) {
-      if (widget.onFailed case final failed?) {
-        failed(e, stack);
-      } else {
-        widget.onToast?.call(l10n.shareCouldNotShare);
-      }
+      showProblemToast(overlay, where, e, stack, failed);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
+  Future<void> _share(BuildContext button) {
     final l10n = context.l10n;
-    return ReaderDialog(
-      eyebrow: _onSetlist ? l10n.shareSetlistEyebrow : l10n.shareScoreEyebrow,
-      title: _title,
-      width: 480,
-      onClose: widget.onClose,
-      children: [
-        if (widget.inSetlist != null) ...[
-          const SizedBox(height: 16),
-          TextSegmented(
-            options: [l10n.shareTargetScore, l10n.shareTargetSetlist],
-            selected: _onSetlist ? 1 : 0,
-            onSelect: _pickTab,
-          ),
-        ],
-        const SizedBox(height: 18),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-          child: Text(l10n.shareFormatHeading, style: EncoreText.label()),
-        ),
-        for (final f in _formats) ...[
-          ShareOptionRow(
-            icon: f.icon,
-            title: f.title(l10n),
-            description: f.description(l10n),
-            selected: f == _format,
-            onTap: () => setState(() => _format = f),
-          ),
-          if (f == _format) ..._details(l10n, f),
-          const SizedBox(height: 8),
-        ],
-        if (_format.takesPages && _pages.count > 1) ...[
-          const SizedBox(height: 8),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-            child: Text(l10n.sharePagesHeading, style: EncoreText.label()),
-          ),
-          PagesRow(
-            choice: _pages,
-            onChanged: (c) => setState(() => _pages = c),
-          ),
-          const SizedBox(height: 8),
-        ],
-        const SizedBox(height: 8),
-        AmberButton(
-          label: _busy
-              ? l10n.sharePreparing
-              : _format.takesPages
-              ? l10n.sharePages(_pages.length)
-              : l10n.shareShareButton,
-          icon: TablerIcons.share,
-          height: 46,
-          radius: 12,
-          fontSize: 14,
-          expand: true,
-          onTap: _busy ? null : _share,
-        ),
-      ],
-    );
+    final box = button.findRenderObject()! as RenderBox;
+    final origin = box.localToGlobal(Offset.zero) & box.size;
+    return _run('sharing', l10n.browseShareFailed, () async {
+      await _job.share(l10n, origin: origin);
+      return true;
+    });
   }
 
-  /// Extra settings shown under the selected format.
-  List<Widget> _details(AppLocalizations l10n, ShareFormat f) => switch (f) {
-    ShareFormat.markedPdf => [
-      if (_layers case final layers? when layers.offered) ...[
-        const SizedBox(height: 12),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(width: 4),
-            SizedBox(
-              width: 140,
-              child: ExcludeSemantics(
-                child: MarkedPagePreview(
-                  score: _score!,
-                  pages: _pages.pages,
-                  layers: layers.layers,
+  Future<void> _save() {
+    final l10n = context.l10n;
+    final overlay = appOverlay(context);
+    return _run('saving a shared file', l10n.shareSaveFailed, () async {
+      final saved = await _job.save(l10n);
+      if (saved == null) return false;
+      if (overlay != null && overlay.mounted) {
+        showAppToastIn(
+          overlay,
+          saved.length == 1
+              ? l10n.shareSaved(saved.single)
+              : l10n.shareSavedFiles(saved.length),
+        );
+      }
+      return true;
+    });
+  }
+
+  Future<void> _print() {
+    final l10n = context.l10n;
+    return _run('printing', l10n.sharePrintFailed, () async {
+      await _job.print(l10n);
+      return true;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => ShareFrame(
+    title: _title,
+    onClose: widget.onClose,
+    lines: _lines(),
+    footer: _footer(),
+  );
+
+  Widget _footer() {
+    final l10n = context.l10n;
+    final able = _can && !_busy;
+    return Row(
+      children: [
+        if (!_printing && canSaveFiles) ...[
+          SizedBox.square(
+            dimension: 48,
+            child: Tap(
+              radius: 14,
+              tooltip: l10n.shareSaveFile,
+              color: able ? EncoreColors.fillRaised : EncoreColors.disabledFill,
+              border: Border.all(color: EncoreColors.border),
+              onTap: able ? () => unawaited(_save()) : null,
+              child: Center(
+                child: AppIcon(
+                  TablerIcons.device_floppy,
+                  size: 16,
+                  color: able ? Colors.white : EncoreColors.disabledText,
                 ),
               ),
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: LayerTicks(
-                heading: l10n.shareLayersHeading,
-                choice: layers,
-                onChanged: (c) => setState(() => _layers = c),
-              ),
+          ),
+          const SizedBox(width: 10),
+        ],
+        Expanded(
+          child: Builder(
+            builder: (button) => AmberButton(
+              label: _busy ? l10n.sharePreparing : _action,
+              icon: _printing ? TablerIcons.printer : TablerIcons.share,
+              radius: 14,
+              fontSize: 15,
+              expand: true,
+              onTap: !able
+                  ? null
+                  : () => unawaited(_printing ? _print() : _share(button)),
             ),
-          ],
+          ),
         ),
-        const SizedBox(height: 4),
       ],
-    ],
-    ShareFormat.textList => [
-      const SizedBox(height: 8),
-      _TextPreview(text: setlistAsText(l10n, _setlist!)),
-    ],
-    _ => const [],
-  };
-}
-
-/// A few lines of the setlist as text, in a quiet box.
-class _TextPreview extends StatelessWidget {
-  const _TextPreview({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: EncoreColors.night,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: EncoreColors.divider),
-      ),
-      child: Text(
-        text,
-        maxLines: 6,
-        overflow: TextOverflow.ellipsis,
-        style: EncoreText.sans(
-          size: TextSize.footnote,
-          height: 1.6,
-          color: EncoreColors.textSecondary,
-        ),
-      ),
     );
   }
 }

@@ -7,10 +7,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../../core/csv_file.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/pdf/pdf_text.dart';
 import '../share/share_export.dart';
-import 'export/practice_csv.dart';
+
 import 'logbook_math.dart';
 import 'logbook_models.dart';
 
@@ -118,7 +119,7 @@ Future<void> shareReport(
 );
 
 /// Shares [file] as a CSV; [origin] is the button, where iPad points.
-Future<void> sharePracticeCsv(PracticeCsv file, {Rect? origin}) => shareBytes(
+Future<void> sharePracticeCsv(CsvFile file, {Rect? origin}) => shareBytes(
   file.bytes(),
   '${safeFileName(file.name)}.csv',
   'text/csv',

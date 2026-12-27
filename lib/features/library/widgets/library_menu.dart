@@ -13,6 +13,7 @@ import '../../../core/window_mode.dart';
 import '../library_actions.dart';
 
 const _new = '+new';
+const _share = '+share';
 const _manage = '+manage:';
 const _rename = '+rename';
 const _delete = '+delete';
@@ -21,8 +22,12 @@ const _delete = '+delete';
 /// two or more) and every library with its score count and a check on the
 /// one shown, then New library. Each library's ⋯ opens Rename and Delete
 /// for it (no Delete for the last one). A score window only reads the
-/// library: there, the libraries alone.
-Future<void> showLibraryMenu(BuildContext anchor) async {
+/// library: there, the libraries alone. With [onShareList], Share score list…
+/// comes last.
+Future<void> showLibraryMenu(
+  BuildContext anchor, {
+  VoidCallback? onShareList,
+}) async {
   final l10n = anchor.l10n;
   final library = Library.shared;
   final one = library.hasOneLibrary;
@@ -50,10 +55,13 @@ Future<void> showLibraryMenu(BuildContext anchor) async {
     if (!WindowMode.scoreWindow) ...[
       const PopupMenuDivider(),
       _item(_new, l10n.libraryNew, icon: TablerIcons.plus),
+      if (onShareList != null)
+        _item(_share, l10n.shareListMenu, icon: TablerIcons.share),
     ],
   ]);
   if (v == null || !anchor.mounted) return;
   if (v == _new) return newLibrary(anchor);
+  if (v == _share) return onShareList?.call();
   if (v.startsWith(_manage)) {
     final l = library.libraryByUid(v.substring(_manage.length));
     if (l != null) await _showManage(anchor, l);

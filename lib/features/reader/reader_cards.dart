@@ -190,12 +190,16 @@ mixin _ReaderCards on State<ReaderScreen>, _ToolLocks, _PageTurns {
         openPages: _openPages,
         inSetlist: _savedSetlist,
         onClose: close,
-        onToast: _showToast,
       ),
       ToolCard.shareSetlist => ShareCard.setlist(
         setlist: _sharing ?? _savedSetlist ?? Library.shared.setlists.first,
         onClose: close,
-        onToast: _showToast,
+      ),
+      ToolCard.print => ShareCard.print(
+        score: _score,
+        openPages: _openPages,
+        inSetlist: _savedSetlist,
+        onClose: close,
       ),
       ToolCard.backup => BackupCard(
         onClose: close,
@@ -247,6 +251,7 @@ mixin _ReaderCards on State<ReaderScreen>, _ToolLocks, _PageTurns {
 enum ToolCard {
   shareScore,
   shareSetlist,
+  print,
   backup,
   sync,
   ensemble,

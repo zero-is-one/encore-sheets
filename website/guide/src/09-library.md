@@ -15,6 +15,10 @@
 
 Choose **Select multiple** in a row's **⋯** menu, then tick the scores. The bar at the bottom can edit their details, add them to a setlist, share them or delete them (they go to [Trash](#sync)). When you edit details, the fields you leave alone keep each score's own value. When the scores have many different values, tap the **+** number after the first ones to see more.
 
+### Share your score list
+
+Tap the library's name above the list in **Scores**, then **Share score list…**, to make a spreadsheet of your scores, one row for each, in the order the list has. When you've searched or set **Filters**, **Scores** on the card chooses between all of them and just the filtered ones. **Columns** says which details go in: the usual ones are the title, composers, genres, key, duration, your categories and tags. With several libraries the names are in a row, and **⋯** at its end opens the menu.
+
 ### Search everything
 
 **Search** in the top bar finds scores and setlists, the words printed inside your scores, and tools and settings too. Before you type, it shows your recent searches, settings, scores and setlists, plus the tools you opened from Search. With a keyboard, the up and down arrows move through the results and Enter opens one.

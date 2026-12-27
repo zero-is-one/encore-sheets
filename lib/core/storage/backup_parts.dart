@@ -6,8 +6,8 @@ import 'library_arrival.dart';
 /// alone (when restoring it). Everything else is the library, which always
 /// goes in and always comes back.
 enum BackupPart {
-  /// App settings: preferences, cloud accounts, search history, import and
-  /// print options, the piano and tuning, how scores and setlists are browsed,
+  /// App settings: preferences, cloud accounts, search history, import
+  /// options, the piano and tuning, how scores and setlists are browsed,
   /// Ensemble and sync options.
   settings,
 
@@ -30,6 +30,7 @@ abstract final class BackupContents {
     'piano',
     'sync_options',
     'tuning',
+    // From older versions, which remembered how you last printed.
     'print_options',
     'ensemble',
     'setlist-browse',

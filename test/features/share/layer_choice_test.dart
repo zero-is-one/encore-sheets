@@ -1,14 +1,10 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/layers/annotation_layer.dart';
+import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/share/layer_choice.dart';
-import 'package:encore_sheets/features/share/share_card.dart';
-import 'package:encore_sheets/features/share/widgets/print_choice_dialog.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../helpers/localized_app.dart';
 
 final _score = sampleScores[1];
 
@@ -31,93 +27,54 @@ AnnotationLayer _layer(String name, {bool visible = true, Score? score}) {
 }
 
 void main() {
-  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
-  setUp(ScoreInk.clearCache);
-  tearDown(ScoreInk.clearCache);
+  TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('only layers with marks count, and one is nothing to choose', () {
-    ScoreInk.of(_score.id).addOwnLayer(AnnotationLayer('Empty'));
-    expect(LayerChoice.of(_score).offered, isFalse);
-    _layer('Mine');
-    expect(LayerChoice.of(_score).offered, isFalse);
-    expect(LayerChoice.of(_score).layers, isNull);
-  });
-
-  test('shown layers start ticked; toggling picks what is sent', () {
-    final mine = _layer('Mine');
-    final teacher = _layer('Teacher', visible: false);
-    var choice = LayerChoice.of(_score);
-    expect([for (final r in choice.rows) r.name], ['Mine', 'Teacher']);
-    expect(choice.layers, {mine.id});
-    choice = choice.toggled(0).toggled(1);
-    expect(choice.layers, {teacher.id});
-  });
-
-  test('in a setlist, layers of the same name are one row', () {
-    final one = _layer('Mine');
-    final other = _layer('Mine', score: sampleScores[2]);
-    _layer('Teacher');
-    final choice = LayerChoice.ofAll([_score, sampleScores[2]]);
-    expect(choice.rows, hasLength(2));
-    expect(choice.toggled(1).layers, {one.id, other.id});
-  });
-
-  Future<void> pump(WidgetTester tester, Widget child) async {
-    tester.view.physicalSize = const Size(1200, 1600);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(LocalizedApp(home: Scaffold(body: child)));
-    await tester.pump();
+  void clear() {
+    ScoreInk.clearCache();
+    ScoreMarks.clearCache();
   }
 
-  testWidgets('the Share card lists the layers only with several', (
-    tester,
-  ) async {
+  setUp(clear);
+  tearDown(clear);
+
+  test('only layers with marks count', () {
+    ScoreInk.of(_score.id).addOwnLayer(AnnotationLayer('Empty'));
+    expect(LayerChoice.of([_score]).offered, isFalse);
     _layer('Mine');
-    Widget card() => Stack(
-      children: [
-        Positioned.fill(
-          child: ShareCard.score(
-            key: UniqueKey(),
-            score: _score,
-            onClose: () {},
-          ),
-        ),
-      ],
-    );
-    await pump(tester, card());
-    expect(find.text('LAYERS TO SEND'), findsNothing);
-    _layer('Teacher');
-    await pump(tester, card());
-    expect(find.text('LAYERS TO SEND'), findsOneWidget);
-    expect(find.text('Teacher'), findsOneWidget);
-    // Without the markings there is nothing to pick.
-    await tester.tap(find.text('Clean PDF'));
-    await tester.pump();
-    expect(find.text('LAYERS TO SEND'), findsNothing);
+    final choice = LayerChoice.of([_score]);
+    expect(choice.offered, isTrue);
+    expect((choice.count, choice.total), (1, 1));
   });
 
-  testWidgets('Print gives the ticked layers', (tester) async {
+  test('shown layers start on; toggling picks what is sent', () {
     final mine = _layer('Mine');
+    final teacher = _layer('Teacher', visible: false);
+    final first = LayerChoice.of([_score]);
+    expect([for (final r in first.rows) r.name], ['Mine', 'Teacher']);
+    expect([for (final r in first.rows) r.hidden], [false, true]);
+    expect(first.layers, {mine.id});
+    expect(first.toggled(0).toggled(1).layers, {teacher.id});
+    expect(first.all.layers, {mine.id, teacher.id});
+    expect(first.none.layers, isEmpty);
+    expect(first.none.visible.layers, {mine.id});
+  });
+
+  test('over several scores, layers of the same name are one row', () {
+    final one = _layer('Mine');
+    final other = _layer('Mine', score: sampleScores[2], visible: false);
     _layer('Teacher');
-    PrintChoice? choice;
-    await pump(
-      tester,
-      Builder(
-        builder: (context) => TextButton(
-          onPressed: () async =>
-              choice = await askPrintChoice(context, score: _score),
-          child: const Text('Ask'),
-        ),
-      ),
-    );
-    await tester.tap(find.text('Ask'));
-    await tester.pumpAndSettle();
-    expect(find.text('LAYERS TO PRINT'), findsOneWidget);
-    await tester.tap(find.text('Teacher'));
-    await tester.pump();
-    await tester.tap(find.textContaining(RegExp(r'^Print \d')));
-    await tester.pumpAndSettle();
-    expect(choice!.layers, {mine.id});
+    final choice = LayerChoice.of([_score, sampleScores[2]]);
+    expect(choice.rows, hasLength(2));
+    // Shown in one of them.
+    expect(choice.rows.first.hidden, isFalse);
+    expect(choice.none.toggled(0).layers, {one.id, other.id});
+  });
+
+  test('cut music counts as a marking of its own', () {
+    ScoreMarks.of(_score.id).cuts.add((page: 0, rect: Rect.zero));
+    final choice = LayerChoice.of([_score]);
+    expect(choice.pasted, isTrue);
+    expect(choice.withPasted(on: false).count, 0);
+    expect(choice.none.pasted, isFalse);
   });
 }

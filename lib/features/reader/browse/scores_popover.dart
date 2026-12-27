@@ -252,7 +252,11 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
           : null,
       header: BrowseHeader(
         key: ValueKey(_searchGeneration),
-        above: const LibraryPicker(),
+        above: LibraryPicker(
+          onShareList: Library.shared.visibleScores.isEmpty
+              ? null
+              : () => _shareList(scores),
+        ),
         tools: selected == null,
         title: selected == null
             ? l10n.browseScoresTitle
@@ -333,7 +337,7 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
                 _selected = null;
               }),
               onShare: () => unawaited(
-                shareScorePdfs(context, [
+                shareScores(context, [
                   for (final id in selected) scoreById(id),
                 ]),
               ),
