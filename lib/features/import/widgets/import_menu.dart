@@ -43,7 +43,8 @@ class ImportMenu extends StatelessWidget {
   /// Connected cloud accounts, each shown as a source.
   final List<CloudAccount> accounts;
 
-  /// No network: cloud accounts are dimmed and can't be opened.
+  /// No network: cloud accounts are dimmed and can't be opened, but for
+  /// those that may be reached all the same ([CloudService.usable]).
   final bool offline;
   final ValueChanged<CloudAccount>? onAccount;
 
@@ -152,7 +153,9 @@ class ImportMenu extends StatelessWidget {
             ? l10n.importCloudConnectAnother
             : l10n.importCloudConnect,
         detail: listed ? null : l10n.importCloudConnectDetail,
-        onTap: offline ? null : onConnectCloud,
+        onTap: CloudService.values.any((s) => s.usable(offline: offline))
+            ? onConnectCloud
+            : null,
       ),
     ];
   }
@@ -162,8 +165,9 @@ class ImportMenu extends StatelessWidget {
     final l10n = context.l10n;
     final open = onAccount;
     final reconnect = onReconnect;
+    final usable = a.service.usable(offline: offline);
     if (a.signedOut) {
-      final signIn = reconnect == null || offline ? null : () => reconnect(a);
+      final signIn = reconnect == null || !usable ? null : () => reconnect(a);
       return ImportMenuRow(
         icon: a.service.icon,
         tint: a.service.tint,
@@ -183,7 +187,7 @@ class ImportMenu extends StatelessWidget {
       tint: a.service.tint,
       title: a.service.label(l10n),
       detail: a.name,
-      onTap: open == null || offline ? null : () => open(a),
+      onTap: open == null || !usable ? null : () => open(a),
       // Google's files are picked on its own page, in the browser.
       trailing: _chevron(
         a.service == CloudService.googleDrive

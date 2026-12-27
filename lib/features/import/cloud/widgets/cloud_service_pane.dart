@@ -40,7 +40,8 @@ class CloudServicePane extends StatelessWidget {
 
   /// Whether another account can be connected (or the picker opened) now.
   bool get _canConnect =>
-      service.opensFilePicker || (service.available && !offline);
+      service.opensFilePicker ||
+      (service.available && service.usable(offline: offline));
 
   @override
   Widget build(BuildContext context) {
@@ -183,9 +184,9 @@ class CloudServicePane extends StatelessWidget {
             height: 40,
             radius: 10,
             horizontal: 14,
-            onTap: offline
-                ? null
-                : () => a.signedOut ? onReconnect(a) : onOpen(a),
+            onTap: service.usable(offline: offline)
+                ? () => a.signedOut ? onReconnect(a) : onOpen(a)
+                : null,
           ),
         ),
         Tap(

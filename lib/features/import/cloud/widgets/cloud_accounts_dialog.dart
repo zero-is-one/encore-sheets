@@ -78,8 +78,8 @@ class CloudAccountsPanel extends StatefulWidget {
 
   final List<CloudAccount> accounts;
 
-  /// No network: only iCloud Drive's file picker opens, and accounts can
-  /// still be disconnected.
+  /// No network: only iCloud Drive's file picker opens (and what's
+  /// [CloudService.usable]), and accounts can still be disconnected.
   final bool offline;
 
   /// The service shown first.
