@@ -6,6 +6,7 @@ import 'package:archive/archive.dart';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/library/library_import.dart';
 import 'package:encore_sheets/core/models/setlist.dart';
+import 'package:encore_sheets/core/models/setlist_note.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/features/import/import_options.dart';
 import 'package:encore_sheets/features/import/job/import_job.dart';
@@ -387,5 +388,22 @@ void main() {
     expect([for (final p in pieces) p.title], ['Here']);
     expect(pieces.single.libraries, source.libraries);
     expect(lib.byId(copy.id).libraries, source.libraries);
+  });
+
+  test("a setlist is sent with its program notes, not the player's own "
+      'notes', () async {
+    final lib = Library.shared;
+    final a = await lib.importPdf(pdf, fileName: 'A.pdf', pages: 1);
+    final l = Setlist(
+      id: 'x',
+      name: 'S',
+      meta: '',
+      scoreIds: [a.id],
+      notes: 'Doors at 7',
+      stickies: const [SetlistNote(id: 1, text: 'Own')],
+    );
+    await importPackage(await setlistPackage(l));
+    expect(lib.setlists.single.notes, 'Doors at 7');
+    expect(lib.setlists.single.stickies, isEmpty);
   });
 }

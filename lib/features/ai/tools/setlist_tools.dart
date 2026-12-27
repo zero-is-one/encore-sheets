@@ -1,5 +1,6 @@
 import '../../../core/library/library.dart';
 import '../../../core/models/setlist.dart';
+import '../../../core/models/setlist_note.dart';
 import '../ai_models.dart';
 import '../ai_store.dart';
 import 'backup_tools.dart';
@@ -101,14 +102,33 @@ abstract final class SetlistTools {
       for (final (i, e) in l.runningOrder.indexed)
         if (e.scoreId case final id?)
           if (Library.shared.tryById(id) case final s?)
-            {'position': i + 1, ...scoreJson(s)},
+            {
+              'position': i + 1,
+              ...scoreJson(s),
+              if (_notesAt(l, i) case final notes when notes.isNotEmpty)
+                'notes_in_setlist': notes,
+            },
     ],
+    if (_texts(l, null) case final more when more.isNotEmpty)
+      'more_notes': more,
     if (l.placeholders.isNotEmpty)
       'empty_slots': [
         for (final (i, e) in l.runningOrder.indexed)
           if (e.slot case final p?) {'position': i + 1, 'note': p.note},
       ],
   };
+
+  /// What the notes say about the piece at [row] of the running order.
+  static List<String> _notesAt(Setlist l, int row) {
+    final slot = l.runningOrder.take(row).where((e) => e.scoreId != null);
+    final place = l.placeAt(slot.length);
+    return place == null ? const [] : _texts(l, place);
+  }
+
+  static List<String> _texts(Setlist l, SetlistPlace? place) => [
+    for (final n in l.stickies)
+      if (n.place == place) n.text,
+  ];
 
   static String _name(String name) =>
       name.length > 120 ? name.substring(0, 120) : name;

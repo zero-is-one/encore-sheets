@@ -360,11 +360,13 @@ extension _Chrome on _ReaderScreenState {
         onOpenPop: (pop) => pop == ReaderPop.import
             ? _pickPop(pop)
             : _setChrome(() => _pop = pop),
-        onPickPiece: (slot) {
-          final i =
-              _pieces?.entries.indexWhere((entry) => entry.slot == slot) ?? -1;
-          if (i < 0) return _openLeftOut(slot);
-          _openPiece(i, direction: i > _pieceIndex ? 1 : -1);
+        onPickPiece: _pickPiece,
+        onGoToPiece: (slot) {
+          _pickPiece(slot, controls: _controls);
+          if (!mounted || _pieceSlot != slot) return;
+          // The popover stays open, on the notes of the piece it went to.
+          _practice.select(PracticeTool.notes);
+          _setChrome(() => _pop = ReaderPop.practice);
         },
         onEditMetadata: (s) => _update(() {
           _pop = null;

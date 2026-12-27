@@ -8,6 +8,7 @@ import '../annotation/stamps/stamps.dart';
 import '../display_modes.dart';
 import '../marks/link_look.dart';
 import '../practice/instrument_key.dart';
+import '../practice/notes/notes_tab.dart';
 import '../reader_models.dart';
 import '../tabs/reader_tabs.dart';
 import '../widgets/reader_tools.dart';
@@ -42,6 +43,7 @@ void resetSettings() {
   _resetDisplay();
   instrumentKey.value = 0;
   compactSetlists.value = false;
+  setlistNotesTab.value = false;
   pinnedToolsFromJson(null);
   appLanguage.value = 'Device';
   Profiles.shared.update(() => Profiles.shared.active = null);

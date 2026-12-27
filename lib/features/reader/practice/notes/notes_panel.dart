@@ -1,14 +1,11 @@
 import 'dart:math' as math;
 
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
-import '../../../../core/theme/encore_colors.dart';
-import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/app_toast.dart';
-import '../../../../core/widgets/encore_widgets.dart';
 import '../../marks/score_marks.dart';
+import 'notes_parts.dart';
 import 'sticky_note.dart';
 
 /// Notes: stickies about the open page or the whole score. A field for a
@@ -148,93 +145,43 @@ class _NotesPanelState extends State<NotesPanel> {
       : l10n.notesThesePages;
 
   @override
-  Widget build(BuildContext context) {
-    // What's left below the popover's heading, down to the keyboard.
-    final room =
-        MediaQuery.sizeOf(context).height -
-        widget.top -
-        math.max(
-          MediaQuery.paddingOf(context).bottom,
-          MediaQuery.viewInsetsOf(context).bottom,
-        ) -
-        70;
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: room.clamp(200, 560)),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _composer(context.l10n),
-          const SizedBox(height: 12),
-          Flexible(
-            child: ListenableBuilder(
-              listenable: _marks,
-              // Not a lazy list: a note being edited stays the same one as
-              // it moves between sections.
-              builder: (context, _) => SingleChildScrollView(
-                controller: _scroll,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: _list(context.l10n),
-                ),
-              ),
-            ),
-          ),
-        ],
+  Widget build(BuildContext context) => NotesLayout(
+    top: widget.top,
+    notes: _marks,
+    scroll: _scroll,
+    composer: NoteComposer(
+      draft: _draft,
+      focus: _draftFocus,
+      scope: _scope(
+        context.l10n,
+        page: widget.page,
+        whole: _wholeScore,
+        onPick: (whole) => setState(() {
+          _wholeScore = whole;
+          _marks.draftPage = _draftPage;
+        }),
       ),
-    );
-  }
-
-  Widget _composer(AppLocalizations l10n) => TextFieldTapRegion(
-    child: Container(
-      padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 8, 8),
-      decoration: BoxDecoration(
-        color: EncoreColors.fillRaised,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 10,
-        children: [
-          NoteField(
-            controller: _draft,
-            focusNode: _draftFocus,
-            color: EncoreColors.textPrimary,
-            hint: l10n.notesWrite,
-            onChanged: (text) => _marks
-              ..noteDraft = text
-              ..draftPage = _draftPage,
-            onEnter: _add,
-          ),
-          Row(
-            spacing: 8,
-            children: [
-              Expanded(
-                child: NoteScope(
-                  pageLabel: _pageLabel(l10n, widget.page),
-                  wholeScore: _wholeScore,
-                  onPick: (whole) => setState(() {
-                    _wholeScore = whole;
-                    _marks.draftPage = _draftPage;
-                  }),
-                ),
-              ),
-              ListenableBuilder(
-                listenable: _draft,
-                builder: (context, _) => AmberButton(
-                  label: l10n.commonAdd,
-                  height: 40,
-                  radius: 10,
-                  fontSize: TextSize.callout,
-                  horizontal: 14,
-                  onTap: _draft.text.trim().isEmpty ? null : _add,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+      onChanged: (text) => _marks
+        ..noteDraft = text
+        ..draftPage = _draftPage,
+      onAdd: _add,
     ),
+    list: _list,
+  );
+
+  /// The choice between [page] and the whole score.
+  Widget _scope(
+    AppLocalizations l10n, {
+    required int page,
+    required bool whole,
+    required ValueChanged<bool> onPick,
+    bool onPaper = false,
+  }) => NoteScope(
+    label: _pageLabel(l10n, page),
+    wholeLabel: l10n.notesWholeScore,
+    whole: whole,
+    onPaper: onPaper,
+    onPick: onPick,
   );
 
   List<Widget> _list(AppLocalizations l10n) {
@@ -252,21 +199,15 @@ class _NotesPanelState extends State<NotesPanel> {
       }
     }
     return [
-      _heading(_pageLabel(l10n, widget.page), first: true),
+      NotesHeading(_pageLabel(l10n, widget.page), first: true),
       if (here.isEmpty)
-        Text(
-          l10n.notesNoneHere(widget.lastPage - widget.page + 1),
-          style: EncoreText.sans(
-            size: TextSize.callout,
-            color: EncoreColors.textMuted,
-          ),
-        ),
+        NoNotes(l10n.notesNoneHere(widget.lastPage - widget.page + 1)),
       for (final n in here) _note(l10n, n),
-      if (score.isNotEmpty) _heading(l10n.notesWholeScore),
+      if (score.isNotEmpty) NotesHeading(l10n.notesWholeScore),
       for (final n in score) _note(l10n, n),
-      if (others.isNotEmpty) _heading(l10n.notesOtherPages),
+      if (others.isNotEmpty) NotesHeading(l10n.notesOtherPages),
       for (final p in others.keys.toList()..sort()) ...[
-        _PageLine(
+        NotesFold(
           key: ValueKey(p),
           label: l10n.notesPage(p + 1),
           notes: others[p]!,
@@ -278,39 +219,17 @@ class _NotesPanelState extends State<NotesPanel> {
         ),
         if (p == _openPage) ...[
           for (final n in others[p]!) _note(l10n, n),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: Tap(
-              onTap: () {
-                widget.onShowPage(p);
-                _toTop();
-              },
-              radius: 8,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 12,
-                ),
-                child: Text(
-                  l10n.notesGoToPage,
-                  style: EncoreText.sans(
-                    size: TextSize.callout,
-                    weight: FontWeight.w500,
-                    color: EncoreColors.amber,
-                  ),
-                ),
-              ),
-            ),
+          NotesGoTo(
+            label: l10n.notesGoToPage,
+            onTap: () {
+              widget.onShowPage(p);
+              _toTop();
+            },
           ),
         ],
       ],
     ];
   }
-
-  Widget _heading(String text, {bool first = false}) => Padding(
-    padding: EdgeInsets.only(top: first ? 0 : 8, bottom: 8),
-    child: Text(text.toUpperCase(), style: EncoreText.label()),
-  );
 
   Widget _note(AppLocalizations l10n, PracticeNote n) => Padding(
     key: ObjectKey(n),
@@ -319,9 +238,10 @@ class _NotesPanelState extends State<NotesPanel> {
         ? StickyNote(note: n, onTap: () => _edit(n))
         : NoteEditor(
             note: n,
-            scope: NoteScope(
-              pageLabel: _pageLabel(l10n, _home),
-              wholeScore: n.page == null,
+            scope: _scope(
+              l10n,
+              page: _home,
+              whole: n.page == null,
               onPaper: true,
               onPick: (whole) {
                 n.page = whole ? null : _home;
@@ -336,75 +256,5 @@ class _NotesPanelState extends State<NotesPanel> {
             onDone: _done,
             onDelete: () => _delete(n),
           ),
-  );
-}
-
-/// Another page that has notes: its number and, until it's [open], how
-/// the first one starts.
-class _PageLine extends StatelessWidget {
-  const _PageLine({
-    required this.label,
-    required this.notes,
-    required this.open,
-    required this.onTap,
-    super.key,
-  });
-
-  final String label;
-  final List<PracticeNote> notes;
-  final bool open;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
-    child: Semantics(
-      expanded: open,
-      child: Tap(
-        onTap: onTap,
-        radius: 10,
-        color: EncoreColors.fill,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-          child: Row(
-            spacing: 8,
-            children: [
-              AppIcon(
-                open ? TablerIcons.chevron_down : TablerIcons.chevron_right,
-                directional: !open,
-                color: EncoreColors.textSecondary,
-              ),
-              Text(
-                label,
-                style: EncoreText.sans(
-                  size: TextSize.callout,
-                  weight: FontWeight.w600,
-                  color: EncoreColors.textPrimary,
-                ),
-              ),
-              Expanded(
-                child: Text(
-                  open ? '' : notes.first.text.replaceAll('\n', ' '),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: EncoreText.sans(
-                    size: TextSize.callout,
-                    color: EncoreColors.textTertiary,
-                  ),
-                ),
-              ),
-              if (notes.length > 1)
-                Text(
-                  '${notes.length}',
-                  style: EncoreText.sans(
-                    size: TextSize.footnote,
-                    color: EncoreColors.textMuted,
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    ),
   );
 }

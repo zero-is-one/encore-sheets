@@ -67,7 +67,7 @@ class LibraryDb extends _$LibraryDb {
   static const fileName = 'library.db';
 
   /// The version of its tables.
-  static const version = 5;
+  static const version = 6;
 
   /// Whether the database file [f] (one nothing has open) was written by a
   /// newer version of the app, going by its header (`user_version`).
@@ -112,6 +112,11 @@ class LibraryDb extends _$LibraryDb {
       if (from < 4) await m.addColumn(musicLibraries, musicLibraries.folders);
       // 5: setlists in the Trash.
       if (from < 5) await m.addColumn(setlists, setlists.trashedAt);
+      // 6: notes that belong to a setlist.
+      if (from < 6) {
+        await m.addColumn(setlists, setlists.notesColor);
+        await m.addColumn(setlists, setlists.stickies);
+      }
     },
   );
 

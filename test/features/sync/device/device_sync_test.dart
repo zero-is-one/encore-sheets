@@ -364,7 +364,7 @@ void main() {
     final joiner = DeviceJoiner();
     await joiner.join(b);
     expect((await hello.future)['v'], DeviceProtocol.version);
-    expect(DeviceProtocol.version, 6);
+    expect(DeviceProtocol.version, 7);
 
     final uid = Library.shared.scores.single.uid;
     Future<SideScore> read() async => Snapshot.fromJson(

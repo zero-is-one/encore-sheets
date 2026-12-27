@@ -3257,6 +3257,29 @@ class $SetlistsTable extends Setlists
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _notesColorMeta = const VerificationMeta(
+    'notesColor',
+  );
+  @override
+  late final GeneratedColumn<int> notesColor = GeneratedColumn<int>(
+    'notes_color',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _stickiesMeta = const VerificationMeta(
+    'stickies',
+  );
+  @override
+  late final GeneratedColumn<String> stickies = GeneratedColumn<String>(
+    'stickies',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
   static const VerificationMeta _performMeta = const VerificationMeta(
     'perform',
   );
@@ -3372,6 +3395,8 @@ class $SetlistsTable extends Setlists
     folder,
     library,
     notes,
+    notesColor,
+    stickies,
     perform,
     playOrder,
     placeholders,
@@ -3437,6 +3462,18 @@ class $SetlistsTable extends Setlists
       context.handle(
         _notesMeta,
         notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('notes_color')) {
+      context.handle(
+        _notesColorMeta,
+        notesColor.isAcceptableOrUnknown(data['notes_color']!, _notesColorMeta),
+      );
+    }
+    if (data.containsKey('stickies')) {
+      context.handle(
+        _stickiesMeta,
+        stickies.isAcceptableOrUnknown(data['stickies']!, _stickiesMeta),
       );
     }
     if (data.containsKey('perform')) {
@@ -3535,6 +3572,14 @@ class $SetlistsTable extends Setlists
         DriftSqlType.string,
         data['${effectivePrefix}notes'],
       )!,
+      notesColor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}notes_color'],
+      ),
+      stickies: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}stickies'],
+      )!,
       perform: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}perform'],
@@ -3588,6 +3633,12 @@ class SetlistRow extends DataClass implements Insertable<SetlistRow> {
   final String folder;
   final String library;
   final String notes;
+
+  /// The paper of [notes] as a sticky; null: yellow.
+  final int? notesColor;
+
+  /// Its other notes: a small JSON list.
+  final String stickies;
   final bool perform;
   final String playOrder;
 
@@ -3609,6 +3660,8 @@ class SetlistRow extends DataClass implements Insertable<SetlistRow> {
     required this.folder,
     required this.library,
     required this.notes,
+    this.notesColor,
+    required this.stickies,
     required this.perform,
     required this.playOrder,
     required this.placeholders,
@@ -3629,6 +3682,10 @@ class SetlistRow extends DataClass implements Insertable<SetlistRow> {
     map['folder'] = Variable<String>(folder);
     map['library'] = Variable<String>(library);
     map['notes'] = Variable<String>(notes);
+    if (!nullToAbsent || notesColor != null) {
+      map['notes_color'] = Variable<int>(notesColor);
+    }
+    map['stickies'] = Variable<String>(stickies);
     map['perform'] = Variable<bool>(perform);
     map['play_order'] = Variable<String>(playOrder);
     map['placeholders'] = Variable<String>(placeholders);
@@ -3658,6 +3715,10 @@ class SetlistRow extends DataClass implements Insertable<SetlistRow> {
       folder: Value(folder),
       library: Value(library),
       notes: Value(notes),
+      notesColor: notesColor == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notesColor),
+      stickies: Value(stickies),
       perform: Value(perform),
       playOrder: Value(playOrder),
       placeholders: Value(placeholders),
@@ -3691,6 +3752,8 @@ class SetlistRow extends DataClass implements Insertable<SetlistRow> {
       folder: serializer.fromJson<String>(json['folder']),
       library: serializer.fromJson<String>(json['library']),
       notes: serializer.fromJson<String>(json['notes']),
+      notesColor: serializer.fromJson<int?>(json['notesColor']),
+      stickies: serializer.fromJson<String>(json['stickies']),
       perform: serializer.fromJson<bool>(json['perform']),
       playOrder: serializer.fromJson<String>(json['playOrder']),
       placeholders: serializer.fromJson<String>(json['placeholders']),
@@ -3713,6 +3776,8 @@ class SetlistRow extends DataClass implements Insertable<SetlistRow> {
       'folder': serializer.toJson<String>(folder),
       'library': serializer.toJson<String>(library),
       'notes': serializer.toJson<String>(notes),
+      'notesColor': serializer.toJson<int?>(notesColor),
+      'stickies': serializer.toJson<String>(stickies),
       'perform': serializer.toJson<bool>(perform),
       'playOrder': serializer.toJson<String>(playOrder),
       'placeholders': serializer.toJson<String>(placeholders),
@@ -3733,6 +3798,8 @@ class SetlistRow extends DataClass implements Insertable<SetlistRow> {
     String? folder,
     String? library,
     String? notes,
+    Value<int?> notesColor = const Value.absent(),
+    String? stickies,
     bool? perform,
     String? playOrder,
     String? placeholders,
@@ -3750,6 +3817,8 @@ class SetlistRow extends DataClass implements Insertable<SetlistRow> {
     folder: folder ?? this.folder,
     library: library ?? this.library,
     notes: notes ?? this.notes,
+    notesColor: notesColor.present ? notesColor.value : this.notesColor,
+    stickies: stickies ?? this.stickies,
     perform: perform ?? this.perform,
     playOrder: playOrder ?? this.playOrder,
     placeholders: placeholders ?? this.placeholders,
@@ -3769,6 +3838,10 @@ class SetlistRow extends DataClass implements Insertable<SetlistRow> {
       folder: data.folder.present ? data.folder.value : this.folder,
       library: data.library.present ? data.library.value : this.library,
       notes: data.notes.present ? data.notes.value : this.notes,
+      notesColor: data.notesColor.present
+          ? data.notesColor.value
+          : this.notesColor,
+      stickies: data.stickies.present ? data.stickies.value : this.stickies,
       perform: data.perform.present ? data.perform.value : this.perform,
       playOrder: data.playOrder.present ? data.playOrder.value : this.playOrder,
       placeholders: data.placeholders.present
@@ -3793,6 +3866,8 @@ class SetlistRow extends DataClass implements Insertable<SetlistRow> {
           ..write('folder: $folder, ')
           ..write('library: $library, ')
           ..write('notes: $notes, ')
+          ..write('notesColor: $notesColor, ')
+          ..write('stickies: $stickies, ')
           ..write('perform: $perform, ')
           ..write('playOrder: $playOrder, ')
           ..write('placeholders: $placeholders, ')
@@ -3815,6 +3890,8 @@ class SetlistRow extends DataClass implements Insertable<SetlistRow> {
     folder,
     library,
     notes,
+    notesColor,
+    stickies,
     perform,
     playOrder,
     placeholders,
@@ -3836,6 +3913,8 @@ class SetlistRow extends DataClass implements Insertable<SetlistRow> {
           other.folder == this.folder &&
           other.library == this.library &&
           other.notes == this.notes &&
+          other.notesColor == this.notesColor &&
+          other.stickies == this.stickies &&
           other.perform == this.perform &&
           other.playOrder == this.playOrder &&
           other.placeholders == this.placeholders &&
@@ -3855,6 +3934,8 @@ class SetlistsCompanion extends UpdateCompanion<SetlistRow> {
   final Value<String> folder;
   final Value<String> library;
   final Value<String> notes;
+  final Value<int?> notesColor;
+  final Value<String> stickies;
   final Value<bool> perform;
   final Value<String> playOrder;
   final Value<String> placeholders;
@@ -3873,6 +3954,8 @@ class SetlistsCompanion extends UpdateCompanion<SetlistRow> {
     this.folder = const Value.absent(),
     this.library = const Value.absent(),
     this.notes = const Value.absent(),
+    this.notesColor = const Value.absent(),
+    this.stickies = const Value.absent(),
     this.perform = const Value.absent(),
     this.playOrder = const Value.absent(),
     this.placeholders = const Value.absent(),
@@ -3892,6 +3975,8 @@ class SetlistsCompanion extends UpdateCompanion<SetlistRow> {
     this.folder = const Value.absent(),
     this.library = const Value.absent(),
     this.notes = const Value.absent(),
+    this.notesColor = const Value.absent(),
+    this.stickies = const Value.absent(),
     this.perform = const Value.absent(),
     this.playOrder = const Value.absent(),
     this.placeholders = const Value.absent(),
@@ -3914,6 +3999,8 @@ class SetlistsCompanion extends UpdateCompanion<SetlistRow> {
     Expression<String>? folder,
     Expression<String>? library,
     Expression<String>? notes,
+    Expression<int>? notesColor,
+    Expression<String>? stickies,
     Expression<bool>? perform,
     Expression<String>? playOrder,
     Expression<String>? placeholders,
@@ -3933,6 +4020,8 @@ class SetlistsCompanion extends UpdateCompanion<SetlistRow> {
       if (folder != null) 'folder': folder,
       if (library != null) 'library': library,
       if (notes != null) 'notes': notes,
+      if (notesColor != null) 'notes_color': notesColor,
+      if (stickies != null) 'stickies': stickies,
       if (perform != null) 'perform': perform,
       if (playOrder != null) 'play_order': playOrder,
       if (placeholders != null) 'placeholders': placeholders,
@@ -3954,6 +4043,8 @@ class SetlistsCompanion extends UpdateCompanion<SetlistRow> {
     Value<String>? folder,
     Value<String>? library,
     Value<String>? notes,
+    Value<int?>? notesColor,
+    Value<String>? stickies,
     Value<bool>? perform,
     Value<String>? playOrder,
     Value<String>? placeholders,
@@ -3973,6 +4064,8 @@ class SetlistsCompanion extends UpdateCompanion<SetlistRow> {
       folder: folder ?? this.folder,
       library: library ?? this.library,
       notes: notes ?? this.notes,
+      notesColor: notesColor ?? this.notesColor,
+      stickies: stickies ?? this.stickies,
       perform: perform ?? this.perform,
       playOrder: playOrder ?? this.playOrder,
       placeholders: placeholders ?? this.placeholders,
@@ -4009,6 +4102,12 @@ class SetlistsCompanion extends UpdateCompanion<SetlistRow> {
     }
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
+    }
+    if (notesColor.present) {
+      map['notes_color'] = Variable<int>(notesColor.value);
+    }
+    if (stickies.present) {
+      map['stickies'] = Variable<String>(stickies.value);
     }
     if (perform.present) {
       map['perform'] = Variable<bool>(perform.value);
@@ -4053,6 +4152,8 @@ class SetlistsCompanion extends UpdateCompanion<SetlistRow> {
           ..write('folder: $folder, ')
           ..write('library: $library, ')
           ..write('notes: $notes, ')
+          ..write('notesColor: $notesColor, ')
+          ..write('stickies: $stickies, ')
           ..write('perform: $perform, ')
           ..write('playOrder: $playOrder, ')
           ..write('placeholders: $placeholders, ')
@@ -7093,6 +7194,8 @@ typedef $$SetlistsTableCreateCompanionBuilder = SetlistsCompanion Function({
   Value<String> folder,
   Value<String> library,
   Value<String> notes,
+  Value<int?> notesColor,
+  Value<String> stickies,
   Value<bool> perform,
   Value<String> playOrder,
   Value<String> placeholders,
@@ -7112,6 +7215,8 @@ typedef $$SetlistsTableUpdateCompanionBuilder = SetlistsCompanion Function({
   Value<String> folder,
   Value<String> library,
   Value<String> notes,
+  Value<int?> notesColor,
+  Value<String> stickies,
   Value<bool> perform,
   Value<String> playOrder,
   Value<String> placeholders,
@@ -7188,6 +7293,16 @@ class $$SetlistsTableFilterComposer
 
   ColumnFilters<String> get notes => $composableBuilder(
     column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get notesColor => $composableBuilder(
+    column: $table.notesColor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get stickies => $composableBuilder(
+    column: $table.stickies,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7306,6 +7421,16 @@ class $$SetlistsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get notesColor => $composableBuilder(
+    column: $table.notesColor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get stickies => $composableBuilder(
+    column: $table.stickies,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get perform => $composableBuilder(
     column: $table.perform,
     builder: (column) => ColumnOrderings(column),
@@ -7381,6 +7506,14 @@ class $$SetlistsTableAnnotationComposer
 
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<int> get notesColor => $composableBuilder(
+    column: $table.notesColor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get stickies =>
+      $composableBuilder(column: $table.stickies, builder: (column) => column);
 
   GeneratedColumn<bool> get perform =>
       $composableBuilder(column: $table.perform, builder: (column) => column);
@@ -7472,6 +7605,8 @@ class $$SetlistsTableTableManager
                 Value<String> folder = const Value.absent(),
                 Value<String> library = const Value.absent(),
                 Value<String> notes = const Value.absent(),
+                Value<int?> notesColor = const Value.absent(),
+                Value<String> stickies = const Value.absent(),
                 Value<bool> perform = const Value.absent(),
                 Value<String> playOrder = const Value.absent(),
                 Value<String> placeholders = const Value.absent(),
@@ -7490,6 +7625,8 @@ class $$SetlistsTableTableManager
                 folder: folder,
                 library: library,
                 notes: notes,
+                notesColor: notesColor,
+                stickies: stickies,
                 perform: perform,
                 playOrder: playOrder,
                 placeholders: placeholders,
@@ -7510,6 +7647,8 @@ class $$SetlistsTableTableManager
                 Value<String> folder = const Value.absent(),
                 Value<String> library = const Value.absent(),
                 Value<String> notes = const Value.absent(),
+                Value<int?> notesColor = const Value.absent(),
+                Value<String> stickies = const Value.absent(),
                 Value<bool> perform = const Value.absent(),
                 Value<String> playOrder = const Value.absent(),
                 Value<String> placeholders = const Value.absent(),
@@ -7528,6 +7667,8 @@ class $$SetlistsTableTableManager
                 folder: folder,
                 library: library,
                 notes: notes,
+                notesColor: notesColor,
+                stickies: stickies,
                 perform: perform,
                 playOrder: playOrder,
                 placeholders: placeholders,

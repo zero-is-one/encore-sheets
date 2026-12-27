@@ -280,6 +280,27 @@ mixin _SetlistPages on State<ReaderScreen>, _InFront {
     if (pieces.documentAt(index) != null) open();
   }
 
+  /// Opens the setlist's piece at [slot], from its start.
+  void _pickPiece(int slot, {bool controls = false}) {
+    final i = _pieces?.entries.indexWhere((entry) => entry.slot == slot) ?? -1;
+    if (i < 0) return _openLeftOut(slot);
+    _openPiece(i, direction: i > _pieceIndex ? 1 : -1, controls: controls);
+  }
+
+  /// The piece that comes next while the last page of this one shows
+  /// ([last]: the last page showing, of [document]); null otherwise.
+  ({String title, int slot})? _pieceComingUp(PdfDocument document, int last) {
+    final pieces = _pieces;
+    final here = _pieceIndex;
+    if (pieces == null || here < 0 || last < document.pages.length - 1) {
+      return null;
+    }
+    final next = _adjacent(here, 1);
+    if (next >= pieces.entries.length) return null;
+    final (:slot, :score) = pieces.entries[next];
+    return (title: score.title, slot: slot);
+  }
+
   /// Opens the setlist's piece at [slot] that [SetlistPieces] left out (its
   /// PDF is missing): a reader of its own, which says so.
   void _openLeftOut(int slot) {

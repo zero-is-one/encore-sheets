@@ -13,6 +13,7 @@ import '../../core/unsaved_work.dart';
 import '../../core/widgets/app_toast.dart';
 import '../reader/display_modes.dart';
 import '../reader/marks/score_marks.dart';
+import '../reader/marks/setlist_notes.dart';
 import 'score_window_host.dart';
 import 'window_edits.dart';
 
@@ -28,7 +29,8 @@ typedef _WindowEdit = ({
 });
 
 /// How score windows hand the main app the edits they can't save
-/// themselves (bookmarks, practice notes, and the Display card: see [WindowEdit]).
+/// themselves (bookmarks, practice notes, setlists' notes, and the Display card: see
+/// [WindowEdit]).
 ///
 /// Every score window's engine runs in the main app's process, and so in
 /// its Dart VM: the main app registers a port by name ([mainPortName],
@@ -307,6 +309,8 @@ abstract final class ScoreWindowLink {
       if (uid == null) return;
       unawaited(_hand(marks, 'notes', notesEdit(marks, uid)));
     };
+    SetlistNotes.relay = (setlist, was, now) =>
+        unawaited(send(setlistNotesEdit(setlist, was, now)));
     _display = displayEdit();
     DisplayModes.relay = () async {
       final was = _display;
@@ -361,6 +365,7 @@ abstract final class ScoreWindowLink {
         ..keepDraft()
         ..saveTyped();
     }
+    SetlistNotes.keepTyped();
   }
 
   /// The window is closing: it takes no more edits. The main app hears of
@@ -375,6 +380,7 @@ abstract final class ScoreWindowLink {
     ScoreMarks.relay = null;
     ScoreMarks.onRead = null;
     ScoreNotes.relay = null;
+    SetlistNotes.relay = null;
     DisplayModes.relay = null;
     for (final p in _pending.values) {
       p.done.complete(false);
@@ -386,8 +392,11 @@ abstract final class ScoreWindowLink {
   static SendPort? get _mainPort =>
       IsolateNameServer.lookupPortByName(mainPortName);
 
-  static String _kind(Map<Object?, Object?> m) =>
-      m['type'] == WindowEdit.display ? 'display' : '${m['uid']}';
+  static String _kind(Map<Object?, Object?> m) => switch (m['type']) {
+    WindowEdit.display => 'display',
+    WindowEdit.setlistNotes => 'setlist ${m['setlist']}',
+    _ => '${m['uid']}',
+  };
 
   /// Hands [edit] to the main app. True once it's saved (after a sync that's
   /// writing, however long that takes); false, with a toast, if the main app
