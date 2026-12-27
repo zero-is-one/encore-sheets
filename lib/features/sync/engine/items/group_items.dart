@@ -6,10 +6,11 @@ import 'page_layout.dart' show missingFile;
 import 'score_items.dart'
     show docItem, fieldItem, fileOf, isMissing, lacksFile, linkItem;
 
-/// Names of items: a setlist's entries and slots, a library's categories,
+/// Names of items: a setlist's entries, slots and notes, a library's categories,
 /// the values in them, its setlist folders and their places, and
 /// arrangements ([isOrder]).
 const entryItem = 'e/', slotItem = 'n/', categoryItem = 'c/';
+const noteItem = 's/';
 const listedItem = 'cv/', folderItem = 'k/', placeItem = 'p/';
 const orderItem = 'order', categoriesOrder = 'corder', valuesOrder = 'vorder/';
 
@@ -54,6 +55,8 @@ Map<String, Object?> composeGroup(
         if (items[name] case final Map<Object?, Object?> e)
           {'u': ?e['u'], 't': ?e['~t'], 'n': ?e['n']},
     ],
+    if (_notes(items) case final notes when notes.isNotEmpty)
+      setlistNotesKey: notes,
   },
   GroupKind.library => _composeLibrary(items, foldersAt),
   GroupKind.paper => {
@@ -72,7 +75,10 @@ Items _fields(Map<String, Object?> data, Set<String> not) => {
 };
 
 Items _setlist(SideGroup g) {
-  final out = _fields(g.data, const {'entries'});
+  final out = {
+    ..._fields(g.data, const {'entries', setlistNotesKey}),
+    for (final n in g.setlistNotes) '$noteItem${n['id']}': {...n}..remove('id'),
+  };
   final order = <String>[];
   for (final e in g.entries) {
     final uid = e['u'] as String?;
@@ -92,6 +98,13 @@ Items _setlist(SideGroup g) {
   if (order.isNotEmpty) out[orderItem] = order;
   return out;
 }
+
+/// A setlist's notes, the newest first.
+List<Map<String, Object?>> _notes(Items items) => [
+  for (final e in _named(items, noteItem).entries)
+    if (e.value case final Map<Object?, Object?> n)
+      {'id': int.parse(e.key), ...n.cast<String, Object?>()},
+]..sort((a, b) => (b['id']! as int).compareTo(a['id']! as int));
 
 Items _library(SideGroup g) {
   final categories = [

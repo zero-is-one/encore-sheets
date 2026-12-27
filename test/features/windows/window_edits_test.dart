@@ -4,6 +4,7 @@ import 'dart:ui' show IsolateNameServer;
 
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
+import 'package:encore_sheets/core/models/setlist_note.dart';
 import 'package:encore_sheets/core/storage/backup.dart';
 import 'package:encore_sheets/core/storage/edit_hold.dart';
 import 'package:encore_sheets/core/unsaved_work.dart';
@@ -299,6 +300,22 @@ void main() {
       );
       expect(ok, isTrue);
       expect(ScoreMarks.of(book.id).bookmarks.single.title, 'Kept');
+    });
+
+    test("the main app saves a window's setlist notes", () async {
+      ScoreWindowLink.listen();
+      ScoreWindowLink.start();
+      final lib = Library.shared;
+      // The samples have no uid of their own.
+      final l = lib.saveSetlist(lib.setlists.first.copyWith(uid: 'gig'));
+      final own = SetlistNote(id: 1, text: 'Main', place: l.placeAt(1));
+      lib.saveSetlist(l.copyWith(stickies: [own]));
+      final typed = SetlistNote(id: 2, text: 'Window', place: l.placeAt(0));
+      final sent = setlistNotesEdit(l, l.allNotes, [typed, ...l.allNotes]);
+      expect(await ScoreWindowLink.send(sent), isTrue);
+      expect(lib.setlistById(l.id)!.stickies, unorderedEquals([own, typed]));
+      final gone = setlistNotesEdit(l.copyWith(uid: 'gone'), const [], [typed]);
+      expect(await ScoreWindowLink.send(gone), isFalse);
     });
 
     test('an edit made while a sync writes joins what came', () async {

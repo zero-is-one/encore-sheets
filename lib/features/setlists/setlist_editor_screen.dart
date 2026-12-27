@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/enter_key.dart';
+import '../../core/models/setlist_note.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../../core/storage/app_storage.dart';
 import '../../core/theme/encore_colors.dart';
@@ -105,6 +106,7 @@ class _SetlistEditorScreenState extends State<SetlistEditorScreen> {
     UnsavedWork.screens.add(_saveNow);
     // What it opened with, before anything can change it.
     _before;
+    _notes;
   }
 
   /// The app is closing, or a link takes the editor away.
@@ -145,14 +147,23 @@ class _SetlistEditorScreenState extends State<SetlistEditorScreen> {
   /// later saves keep it.
   Setlist get _edited {
     final l = _model.toSetlist();
-    return l.copyWith(id: _saved?.id ?? l.id);
+    final id = _saved?.id ?? l.id;
+    // Its notes may have been changed elsewhere meanwhile.
+    final all =
+        _library.setlistById(id)?.withNoteChanges(_notes, l.allNotes) ?? l;
+    return l.withNotes(all.allNotes).copyWith(id: id);
   }
+
+  /// The setlist's notes as opened or last saved.
+  late List<SetlistNote> _notes = _model.toSetlist().allNotes;
 
   /// Saves the setlist to the library if it was changed; whether it was.
   bool _save() {
     if (!_changed) return false;
     final l = _edited;
-    _before = _written(l);
+    final model = _model.toSetlist();
+    _before = _written(model);
+    _notes = model.allNotes;
     _saved = Library.shared.saveSetlist(l);
     return true;
   }

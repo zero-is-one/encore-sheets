@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/library/last_played.dart';
 import '../../core/models/setlist_folders.dart';
+import '../../core/models/setlist_note.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../reader/browse/index_collation.dart';
 
@@ -30,10 +31,16 @@ enum PlayOrder {
 /// placeholder made by an older version, with a [note] such as "Hymn TBC".
 /// [key] is stable across reorders.
 class SetlistEntry {
-  SetlistEntry.score(this.key, int this.scoreId) : note = '', waiting = null;
+  SetlistEntry.score(this.key, int this.scoreId, {this.notes = const []})
+    : note = '',
+      waiting = null;
 
-  SetlistEntry.placeholder(this.key, {this.note = '', this.waiting})
-    : scoreId = null;
+  SetlistEntry.placeholder(
+    this.key, {
+    this.note = '',
+    this.waiting,
+    this.notes = const [],
+  }) : scoreId = null;
 
   final int key;
   final int? scoreId;
@@ -42,6 +49,10 @@ class SetlistEntry {
   /// Uid of the score this slot waits for, if any (see [Setlist.waiting]).
   /// It moves with the slot, so the score still lands in its place.
   final String? waiting;
+
+  /// The notes about this piece in this setlist, the newest first. They go
+  /// wherever it goes.
+  final List<SetlistNote> notes;
 
   bool get isPlaceholder => scoreId == null;
 
@@ -60,6 +71,11 @@ class SetlistEditorModel extends ChangeNotifier {
       label = setlist?.meta ?? '',
       folder = setlist?.folder ?? '',
       notes = setlist?.notes ?? '',
+      _notesColor = setlist?.notesColor,
+      _notes = [
+        for (final n in setlist?.stickies ?? const <SetlistNote>[])
+          if (n.place == null) n,
+      ],
       perform = setlist?.perform ?? false,
       playOrder =
           PlayOrder.values.asNameMap()[setlist?.playOrder] ?? PlayOrder.manual {
@@ -68,7 +84,16 @@ class SetlistEditorModel extends ChangeNotifier {
       for (final p in setlist?.placeholders ?? const <SetlistPlaceholder>[])
         p.index: p.note,
     };
+    final about = <SetlistPlace, List<SetlistNote>>{};
+    for (final n in setlist?.allNotes ?? const <SetlistNote>[]) {
+      if (n.place case final p?) (about[p] ??= []).add(n);
+    }
+    final come = <String, int>{};
+    for (final uid in ids.map(SetlistPlaces.keyOf).nonNulls) {
+      come[uid] = (come[uid] ?? 0) + 1;
+    }
     final total = ids.length + slots.length;
+    var slot = 0;
     for (var i = 0; i < total; i++) {
       if (slots.containsKey(i)) {
         entries.add(
@@ -76,19 +101,39 @@ class SetlistEditorModel extends ChangeNotifier {
             _nextKey++,
             note: slots[i]!,
             waiting: setlist?.waiting[i],
+            notes: about[_nextPlace(setlist?.waiting[i], come)] ?? const [],
           ),
         );
       } else if (ids.isNotEmpty) {
-        entries.add(SetlistEntry.score(_nextKey++, ids.removeAt(0)));
+        entries.add(
+          SetlistEntry.score(
+            _nextKey++,
+            ids.removeAt(0),
+            notes: about[setlist?.placeAt(slot++)] ?? const [],
+          ),
+        );
       }
     }
+  }
+
+  /// The place of the next piece with score [uid], when [come] of each came
+  /// before it. Slots waiting for a score come after the scores here.
+  static SetlistPlace? _nextPlace(String? uid, Map<String, int> come) {
+    if (uid == null) return null;
+    final nth = come[uid] ?? 0;
+    come[uid] = nth + 1;
+    return (score: uid, nth: nth);
   }
 
   final String id;
   String name;
   String label;
   String folder;
+
+  /// The program notes, and what else is noted about the whole setlist.
   String notes;
+  final int? _notesColor;
+  final List<SetlistNote> _notes;
   PlayOrder playOrder;
   bool perform;
 
@@ -316,6 +361,23 @@ class SetlistEditorModel extends ChangeNotifier {
     return undo;
   }
 
+  /// Every note but the program notes, at its piece's place now.
+  List<SetlistNote> _stickies() {
+    final come = <String, int>{};
+    return [
+      ..._notes,
+      for (final waiting in [false, true])
+        for (final e in entries)
+          if (e.isPlaceholder == waiting)
+            if (_nextPlace(
+                  waiting ? e.waiting : SetlistPlaces.keyOf(e.scoreId!),
+                  come,
+                )
+                case final place?)
+              for (final n in e.notes) n.at(place),
+    ]..sort((a, b) => b.id.compareTo(a.id));
+  }
+
   /// The edited setlist: its scores in order, with the empty slots kept
   /// beside them.
   Setlist toSetlist() => Setlist(
@@ -325,6 +387,8 @@ class SetlistEditorModel extends ChangeNotifier {
     scoreIds: [for (final e in entries) ?e.scoreId],
     folder: cleanFolder(folder),
     notes: notes.trim(),
+    notesColor: notes.trim().isEmpty ? null : _notesColor,
+    stickies: _stickies(),
     perform: perform,
     playOrder: playOrder.name,
     placeholders: [

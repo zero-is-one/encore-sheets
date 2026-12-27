@@ -16,6 +16,7 @@ A setlist is a running order of scores that plays like one long score.
 - New scores go in at the **Next score goes here** row. Drag the row, or use its two buttons to jump it to the top or bottom. In a narrow window the list covers the running order, so the top of the list says where the next score goes, with the same two buttons.
 - Drag a piece by the dots on its left to move it, or use **Sort** to arrange them by title, least recently played or at random. Tap the line under the setlist's name for its label, folder and notes. Tap **Play** to start, or **Done** (a check mark on a phone) to close; the setlist is saved either way.
 - To see more of a long setlist at once, tap **Compact view**, the button with four lines beside **Sort**. Each piece then takes one line, without its cover. Tap it again to go back. It applies to every setlist and stays as you left it.
+- A note you wrote about a piece in this setlist shows under it, or as a small icon in **Compact view**. Write them while you play, in [**Practice** › **Notes** › **Setlist**](#practice).
 - A piece marked **Score not here yet** hasn't synced to this device. It keeps its place until the score arrives.
 
 ### Play a setlist

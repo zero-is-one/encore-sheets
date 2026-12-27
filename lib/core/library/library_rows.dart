@@ -99,6 +99,8 @@ db.SetlistsCompanion _setlistRow(
   folder: drift.Value(l.folder),
   library: drift.Value(l.library),
   notes: drift.Value(l.notes),
+  notesColor: drift.Value(l.notesColor),
+  stickies: drift.Value(jsonEncode([for (final n in l.stickies) n.toJson()])),
   perform: drift.Value(l.perform),
   playOrder: drift.Value(l.playOrder),
   placeholders: drift.Value(
@@ -126,6 +128,8 @@ Setlist _setlistOf(db.SetlistRow r, List<int> scoreIds) => Setlist(
   folder: r.folder,
   library: r.library,
   notes: r.notes,
+  notesColor: r.notesColor,
+  stickies: SetlistNote.listFromJson(jsonDecode(r.stickies)),
   perform: r.perform,
   playOrder: r.playOrder,
   placeholders: [

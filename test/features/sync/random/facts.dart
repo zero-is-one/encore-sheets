@@ -60,6 +60,9 @@ Facts factsOf(Snapshot s, MusicOf music) {
     for (final k in const ['name', 'notes', 'folder', 'library']) {
       out['$at/$k'] = '${g.data[k] ?? ''}';
     }
+    for (final n in g.setlistNotes) {
+      out['$at/note/${n['text']}'] = '${n['score'] ?? ''}';
+    }
     for (final e in g.entries) {
       out[e['u'] == null ? '$at/slot/${e['n']}' : '$at/entry/${e['u']}'] = '';
     }

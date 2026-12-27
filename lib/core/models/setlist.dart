@@ -1,5 +1,6 @@
 import '../library/library.dart';
 import 'score.dart';
+import 'setlist_note.dart';
 
 /// A slot in a saved setlist that has no score yet ("Hymn TBC").
 typedef SetlistPlaceholder = ({int index, String note});
@@ -13,6 +14,8 @@ class Setlist {
     folder: j['folder'] as String? ?? '',
     library: j['library'] as String? ?? '',
     notes: j['notes'] as String? ?? '',
+    notesColor: j['notesColor'] as int?,
+    stickies: SetlistNote.listFromJson(j['stickies']),
     perform: j['perform'] as bool? ?? false,
     playOrder: j['playOrder'] as String? ?? 'manual',
     placeholders: [
@@ -37,6 +40,8 @@ class Setlist {
     this.folder = '',
     this.library = '',
     this.notes = '',
+    this.notesColor,
+    this.stickies = const [],
     this.perform = false,
     this.playOrder = 'manual',
     this.placeholders = const [],
@@ -58,7 +63,14 @@ class Setlist {
   /// Uid of the library it (and so its [folder]) belongs to; empty: only
   /// in All Libraries.
   final String library;
+
+  /// Its program notes: the oldest note about all of it, on paper
+  /// [notesColor] (null: yellow) in the practice tools' Notes.
   final String notes;
+  final int? notesColor;
+
+  /// Its other notes, about one piece in it or all of it.
+  final List<SetlistNote> stickies;
 
   /// Play opens it in performance mode.
   final bool perform;
@@ -176,6 +188,8 @@ class Setlist {
     String? folder,
     String? library,
     String? notes,
+    int? Function()? notesColor,
+    List<SetlistNote>? stickies,
     bool? perform,
     String? playOrder,
     List<SetlistPlaceholder>? placeholders,
@@ -193,6 +207,8 @@ class Setlist {
     folder: folder ?? this.folder,
     library: library ?? this.library,
     notes: notes ?? this.notes,
+    notesColor: notesColor == null ? this.notesColor : notesColor(),
+    stickies: stickies ?? this.stickies,
     perform: perform ?? this.perform,
     playOrder: playOrder ?? this.playOrder,
     placeholders: placeholders ?? this.placeholders,
@@ -226,6 +242,8 @@ class Setlist {
     'folder': folder,
     if (library.isNotEmpty) 'library': library,
     'notes': notes,
+    'notesColor': ?notesColor,
+    if (stickies.isNotEmpty) 'stickies': [for (final n in stickies) n.toJson()],
     'perform': perform,
     'playOrder': playOrder,
     'placeholders': [

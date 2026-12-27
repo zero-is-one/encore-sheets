@@ -5,6 +5,7 @@ import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/music_library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/models/setlist_folders.dart';
+import 'package:encore_sheets/core/models/setlist_note.dart';
 import 'package:encore_sheets/core/storage/db/library_db.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -219,6 +220,9 @@ void main() {
       'ALTER TABLE music_libraries DROP COLUMN folders',
     );
     await old.customStatement('ALTER TABLE setlists DROP COLUMN trashed_at');
+    for (final column in ['notes_color', 'stickies']) {
+      await old.customStatement('ALTER TABLE setlists DROP COLUMN $column');
+    }
     await old.customStatement('PRAGMA user_version = 3');
     await old.close();
 
@@ -227,5 +231,24 @@ void main() {
     expect(back.libraries.single.folders.isEmpty, isTrue);
     expect(back.setlists.length, lib.setlists.length);
     expect(back.trashedSetlists, isEmpty);
+    expect(back.setlists.every((l) => l.stickies.isEmpty), isTrue);
+  });
+
+  test("a setlist's notes come back", () async {
+    final l = lib.setlists.first;
+    lib.saveSetlist(
+      l.copyWith(
+        notes: 'Doors at 7',
+        notesColor: () => 0xFF80C0FF,
+        stickies: [
+          SetlistNote(id: 5, text: 'Capo 2', place: l.placeAt(0)),
+          const SetlistNote(id: 4, text: 'Black shirts', color: 0xFFFF80C0),
+        ],
+      ),
+    );
+    await savedAndBack();
+    final back = (await LibraryStore(db).read())!.setlistById(l.id)!;
+    expect(back.stickies, lib.setlistById(l.id)!.stickies);
+    expect(back.notesColor, 0xFF80C0FF);
   });
 }

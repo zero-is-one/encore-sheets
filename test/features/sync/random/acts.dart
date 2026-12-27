@@ -6,6 +6,7 @@ import 'package:encore_sheets/core/library/page_ids.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/core/models/setlist.dart';
+import 'package:encore_sheets/core/models/setlist_note.dart';
 import 'package:encore_sheets/core/models/setlist_rearrange.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/replace_file.dart';
@@ -172,12 +173,24 @@ extension Acts on World {
         final l = list(a);
         if (l == null) return null;
         final n = next();
-        lib.saveSetlist(switch (b % 3) {
+        lib.saveSetlist(switch (b % 5) {
           0 => l.copyWith(name: 'List $n'),
           1 => l.copyWith(notes: 'notes $n'),
-          _ => l.copyWith(folder: 'Folder ${c % 3}'),
+          2 => l.copyWith(folder: 'Folder ${c % 3}'),
+          // About a piece, or all of it.
+          3 => l.copyWith(
+            stickies: [
+              ...l.stickies,
+              SetlistNote(
+                id: n,
+                text: 'note $n',
+                place: l.placeAt(c % (l.scoreIds.length + 1)),
+              ),
+            ],
+          ),
+          _ => l.copyWith(stickies: [...l.stickies.skip(1)]),
         });
-        return 'edit ${b % 3} of ${l.name} to $n';
+        return 'edit ${b % 5} of ${l.name} to $n';
       case 'delete list':
         final l = list(a);
         if (l == null) return null;

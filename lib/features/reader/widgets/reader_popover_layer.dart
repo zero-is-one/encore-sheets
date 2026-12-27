@@ -13,6 +13,8 @@ import '../browse/scores_popover.dart';
 import '../browse/setlists_popover.dart';
 import '../marks/score_marks.dart';
 import '../practice/notes/notes_panel.dart';
+import '../practice/notes/notes_tabs.dart';
+import '../practice/notes/setlist_notes_panel.dart';
 import '../practice/practice_popover.dart';
 import '../practice/practice_tools.dart';
 import '../reader_models.dart';
@@ -44,6 +46,7 @@ typedef ReaderPopoverActions = ({
   VoidCallback onDismiss,
   ValueChanged<ReaderPop> onOpenPop,
   ValueChanged<int> onPickPiece,
+  ValueChanged<int> onGoToPiece,
   ValueChanged<Score> onEditMetadata,
   ValueChanged<int> onGoTo,
   ValueChanged<int> onShowPage,
@@ -347,16 +350,20 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
       ReaderPop.practice => PracticePopover(
         tools: at.practice,
         onPinned: does.onDismiss,
-        notes: NotesPanel(
-          // A setlist's next piece has notes, and a half-typed one, of its
-          // own.
-          key: ValueKey(at.marks.id),
-          marks: at.marks,
-          page: at.page,
-          lastPage: at.lastPage,
-          top: top,
-          onShowPage: does.onShowPage,
-        ),
+        notes: switch (at.setlist) {
+          final setlist? => NotesTabs(
+            top: top,
+            score: _scoreNotes,
+            setlist: (top) => SetlistNotesPanel(
+              key: ValueKey(setlist.id),
+              setlist: setlist,
+              slot: at.setlistSlot,
+              top: top,
+              onGoToPiece: does.onGoToPiece,
+            ),
+          ),
+          null => _scoreNotes(top),
+        },
       ),
       ReaderPop.tools => ReaderToolsMenu(
         onClose: does.onDismiss,
@@ -370,4 +377,14 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
       ),
     };
   }
+
+  Widget _scoreNotes(double top) => NotesPanel(
+    // A setlist's next piece has notes, and a half-typed one, of its own.
+    key: ValueKey(widget.at.marks.id),
+    marks: widget.at.marks,
+    page: widget.at.page,
+    lastPage: widget.at.lastPage,
+    top: top,
+    onShowPage: widget.does.onShowPage,
+  );
 }

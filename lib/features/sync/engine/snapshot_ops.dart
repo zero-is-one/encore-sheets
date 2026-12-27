@@ -60,13 +60,23 @@ Set<String> renameScore(Snapshot s, String from, String to) {
   s.bookOf.updateAll((_, book) => book == from ? to : book);
   for (final g in s.setlists.values.toList()) {
     final entries = g.entries;
-    if (!entries.any((x) => x['u'] == from)) continue;
+    final notes = g.setlistNotes;
+    if (![
+      ...entries.map((x) => x['u']),
+      ...notes.map((n) => n['score']),
+    ].contains(from)) {
+      continue;
+    }
     final now = g.copyWith(
       data: {
         ...g.data,
         'entries': [
           for (final x in entries) x['u'] == from ? {...x, 'u': to} : x,
         ],
+        if (notes.isNotEmpty)
+          setlistNotesKey: [
+            for (final n in notes) n['score'] == from ? {...n, 'score': to} : n,
+          ],
       },
     );
     s.setlists[g.uid] = rerecorded(GroupKind.setlist, g, now, name);

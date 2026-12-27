@@ -246,28 +246,31 @@ class NoteField extends StatelessWidget {
   );
 }
 
-/// Where a note belongs: a page ([pageLabel]) or the whole score. On a
-/// sticky's paper ([onPaper]) it's drawn dark on light.
+/// Where a note belongs: a page or piece ([label]; null: there's none), or
+/// all of the score or setlist ([wholeLabel]). On a sticky's paper
+/// ([onPaper]) it's drawn dark on light.
 class NoteScope extends StatelessWidget {
   const NoteScope({
-    required this.pageLabel,
-    required this.wholeScore,
+    required this.label,
+    required this.wholeLabel,
+    required this.whole,
     required this.onPick,
     this.onPaper = false,
     super.key,
   });
 
-  final String pageLabel;
-  final bool wholeScore;
+  final String? label;
+  final String wholeLabel;
+  final bool whole;
 
-  /// Told whether it's now about the whole score.
+  /// Told whether it's now about the whole.
   final ValueChanged<bool> onPick;
   final bool onPaper;
 
   @override
   Widget build(BuildContext context) {
     Widget option(String label, {required bool whole}) {
-      final on = whole == wholeScore;
+      final on = whole == this.whole;
       return Expanded(
         child: SizedBox(
           height: 36,
@@ -308,8 +311,8 @@ class NoteScope extends StatelessWidget {
       ),
       child: Row(
         children: [
-          option(pageLabel, whole: false),
-          option(context.l10n.notesWholeScore, whole: true),
+          if (label case final label?) option(label, whole: false),
+          option(wholeLabel, whole: true),
         ],
       ),
     );

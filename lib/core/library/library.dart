@@ -17,6 +17,7 @@ import '../models/score_category.dart';
 import '../models/score_section.dart';
 import '../models/setlist.dart';
 import '../models/setlist_folders.dart';
+import '../models/setlist_note.dart';
 import '../models/setlist_rearrange.dart';
 import '../sample_data/sample_library.dart' as sample;
 import '../storage/app_storage.dart';
