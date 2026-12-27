@@ -31,6 +31,7 @@ class ListPopoverPanel extends StatefulWidget {
     this.railWidth = 0,
     this.pinHeader = false,
     this.minWidth = 420,
+    this.size,
     super.key,
   });
 
@@ -58,6 +59,10 @@ class ListPopoverPanel extends StatefulWidget {
 
   /// The least width, where the screen has it (see [sizeOf]).
   final double minWidth;
+
+  /// Its width and most height, instead of [sizeOf]'s: for one shown in
+  /// another's place.
+  final Size? size;
 
   /// About half the screen wide (never narrower than the header needs),
   /// at most reaching down to just above the bottom edge, or the keyboard while
@@ -96,11 +101,9 @@ class _ListPopoverPanelState extends State<ListPopoverPanel> {
   @override
   Widget build(BuildContext context) {
     const pad = ListPopoverPanel.pad;
-    final size = ListPopoverPanel.sizeOf(
-      context,
-      widget.top,
-      minWidth: widget.minWidth,
-    );
+    final size =
+        widget.size ??
+        ListPopoverPanel.sizeOf(context, widget.top, minWidth: widget.minWidth);
     final rail = widget.rail;
     final header = ReportHeaderHeight(
       into: _headerHeight,

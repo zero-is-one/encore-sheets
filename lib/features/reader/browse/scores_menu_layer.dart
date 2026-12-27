@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/sample_data/sample_library.dart';
 import '../../library/widgets/library_options.dart';
-import '../widgets/score_menus.dart';
+import 'add_to_setlist_menu.dart';
 import 'row_menu.dart';
 import 'row_menu_layer.dart';
 import 'row_menu_parts.dart';
@@ -29,13 +29,15 @@ typedef ScoresMenu = ({Rect anchor, List<int> scoreIds, ScoresMenuKind kind});
 /// fits in the popover's frame [box] and [height]; else the narrow one,
 /// inside the panel ([width]). Each action is given the score's id; one
 /// left out has no item. [onNewSetlist] gets a setlist made from the
-/// Add to setlist picker.
+/// Add to setlist picker ([AddToSetlistMenu], in the panel's place), whose
+/// back arrow calls [onBack].
 List<Widget> scoresMenuLayer({
   required ScoresMenu menu,
   required RenderBox box,
   required double width,
   required double height,
   required VoidCallback onClose,
+  required VoidCallback onBack,
   required ValueChanged<int> onOpen,
   ValueChanged<int>? onNewTab,
   ValueChanged<int>? onNewWindow,
@@ -53,6 +55,20 @@ List<Widget> scoresMenuLayer({
   final scoreId = scoreIds.first;
   // Gone for good since the menu opened (deleted on another device).
   if (Library.shared.tryById(scoreId) == null) return const [];
+  if (menu.kind == ScoresMenuKind.addTo) {
+    final size = Size(width, height);
+    return addToSetlistLayer(
+      size: size,
+      onClose: onClose,
+      child: AddToSetlistMenu(
+        scoreIds: scoreIds,
+        size: size,
+        onDone: onClose,
+        onBack: onBack,
+        onCreated: onNewSetlist,
+      ),
+    );
+  }
   VoidCallback? bind(ValueChanged<int>? f) =>
       f == null ? null : () => f(scoreId);
   const wideSize = Size(RowMenu.wideWidth, RowMenu.wideHeight);
@@ -79,14 +95,7 @@ List<Widget> scoresMenuLayer({
         onDelete: bind(onDelete),
       ),
     ),
-    ScoresMenuKind.addTo => (
-      const Size(280, 330),
-      AddToSetlistMenu(
-        scoreIds: scoreIds,
-        onDone: onClose,
-        onCreated: onNewSetlist,
-      ),
-    ),
+    ScoresMenuKind.addTo => throw StateError('shown above'),
     ScoresMenuKind.libraries => (
       const Size(RowMenuLibraries.width, RowMenuLibraries.height),
       RowMenuLibraries(
@@ -104,7 +113,6 @@ List<Widget> scoresMenuLayer({
     height: height,
     size: size,
     wide: wide,
-    fits: menu.kind == ScoresMenuKind.addTo,
     onClose: onClose,
     child: child,
   );

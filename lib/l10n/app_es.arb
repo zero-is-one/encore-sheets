@@ -363,7 +363,6 @@
   "scoreMenuAddToSetlist": "Añadir a un setlist…",
   "scoreMenuInSetlists": "{count, plural, =1{EN 1 SETLIST} other{EN {count} SETLISTS}}",
   "scoreMenuPosition": "{position} de {count}",
-  "scoreMenuAddToSetlistHeading": "AÑADIR A UN SETLIST",
   "scoreMenuNewSetlistWithThis": "Nuevo setlist con esto",
   "runningOrderNext": "Siguiente",
   "runningOrderPreviousPiece": "Obra anterior",

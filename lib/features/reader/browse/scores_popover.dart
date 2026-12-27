@@ -369,6 +369,16 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
       width: width,
       height: height,
       onClose: _closeMenu,
+      // Back to the row's menu, or to the selected rows.
+      onBack: _selected != null
+          ? _closeMenu
+          : () => setState(
+              () => _menu = (
+                anchor: menu.anchor,
+                scoreIds: menu.scoreIds,
+                kind: ScoresMenuKind.actions,
+              ),
+            ),
       onAddTo: (id) => setState(
         () => _menu = (
           anchor: menu.anchor,

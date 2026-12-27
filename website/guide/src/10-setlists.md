@@ -11,7 +11,8 @@ A setlist is a running order of scores that plays like one long score.
 3. The next score goes in at the **Next score goes here** row.
 4. Drag a piece by the dots on its left to move it.
 
-- Make a setlist from **Setlists** in the top bar, or with **New setlist with this** from a score.
+- Make a setlist from **Setlists** in the top bar, or with **New setlist with this** from a score: it’s the **+** in **Add to setlist**.
+- To put the score you’re reading in a setlist, tap its title in the top bar, then **Add to setlist…**. Your setlists show as they do in **Setlists**, with the same folders, sort, search and filters. Tap one to add the score at its end, and again to take it out. A ticked setlist says which piece the score is, such as **7 of 12**; a closed folder says how many of its setlists have it. The arrow goes back. **Add to setlist** in the **⋯** menu of a score or setlist, and for several selected scores, works the same way.
 - The setlist editor shows the running order. Tap **Add scores** to drop down your scores, then tap the **+** in front of each one you want, or drag it sideways into the running order (in a wide enough window); tap its number to take it out again. The list stays open until you tap **Hide scores** (a cross in a narrow window).
 - New scores go in at the **Next score goes here** row. Drag the row, or use its two buttons to jump it to the top or bottom. In a narrow window the list covers the running order, so the top of the list says where the next score goes, with the same two buttons.
 - Drag a piece by the dots on its left to move it, or use **Sort** to arrange them by title, least recently played or at random. Tap the line under the setlist's name for its label, folder and notes. Tap **Play** to start, or **Done** (a check mark on a phone) to close; the setlist is saved either way.

@@ -363,7 +363,6 @@
   "scoreMenuAddToSetlist": "Voeg toe aan setlijst…",
   "scoreMenuInSetlists": "{count, plural, =1{IN 1 SETLIJST} other{IN {count} SETLIJSTEN}}",
   "scoreMenuPosition": "{position} van {count}",
-  "scoreMenuAddToSetlistHeading": "VOEG TOE AAN SETLIJST",
   "scoreMenuNewSetlistWithThis": "Nieuwe setlijst hiermee",
   "runningOrderNext": "Volgende",
   "runningOrderPreviousPiece": "Vorig stuk",

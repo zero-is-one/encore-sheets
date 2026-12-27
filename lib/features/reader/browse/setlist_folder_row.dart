@@ -16,6 +16,7 @@ class SetlistFolderRow extends StatelessWidget {
     required this.open,
     required this.onTap,
     this.target = false,
+    this.holding = 0,
     this.onMenu,
     this.onLongPress,
     super.key,
@@ -27,6 +28,10 @@ class SetlistFolderRow extends StatelessWidget {
 
   /// A dragged row would go into it.
   final bool target;
+
+  /// In how many of its setlists the scores being added already are; said at
+  /// the end of the row.
+  final int holding;
 
   /// Opens its ⋯ menu, anchored to the button; no button without it.
   final ValueChanged<Rect>? onMenu;
@@ -68,6 +73,15 @@ class SetlistFolderRow extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(child: _text(l10n)),
               const SizedBox(width: 8),
+              if (holding > 0)
+                Text(
+                  l10n.setlistFolderHolding(holding),
+                  style: EncoreText.sans(
+                    size: TextSize.caption,
+                    weight: FontWeight.w600,
+                    color: EncoreColors.setlist,
+                  ),
+                ),
               if (onMenu case final menu?)
                 Builder(
                   builder: (context) => RoundIconButton(
@@ -81,7 +95,7 @@ class SetlistFolderRow extends StatelessWidget {
                   ),
                 )
               else
-                const SizedBox.square(dimension: 36),
+                SizedBox(width: holding > 0 ? 0 : 36, height: 36),
             ],
           ),
         ),

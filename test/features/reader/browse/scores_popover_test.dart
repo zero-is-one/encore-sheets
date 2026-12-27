@@ -1,4 +1,5 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/features/reader/browse/add_to_setlist_menu.dart';
 import 'package:encore_sheets/features/reader/browse/browse_models.dart';
 import 'package:encore_sheets/features/reader/browse/filters/filter_drawer.dart';
 import 'package:encore_sheets/features/reader/browse/menu_page_preview.dart';
@@ -324,7 +325,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Add to setlist'));
     await tester.pumpAndSettle();
-    expect(find.text('ADD TO SETLIST'), findsOneWidget);
+    expect(find.byType(AddToSetlistMenu), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AddToSetlistMenu), findsNothing);
+    expect(find.text('Select multiple'), findsOneWidget);
   });
 
   testWidgets('a row ⋯ Edit details asks for that score', (tester) async {

@@ -363,7 +363,6 @@
   "scoreMenuAddToSetlist": "إضافة إلى قائمة عزف…",
   "scoreMenuInSetlists": "{count, plural, zero{في {count} قائمة عزف} one{في قائمة عزف واحدة} two{في قائمتي عزف} few{في {count} قوائم عزف} many{في {count} قائمة عزف} other{في {count} قائمة عزف}}",
   "scoreMenuPosition": "{position} من {count}",
-  "scoreMenuAddToSetlistHeading": "إضافة إلى قائمة عزف",
   "scoreMenuNewSetlistWithThis": "قائمة عزف جديدة بهذا",
   "runningOrderNext": "النوتة التالية  ⏭",
   "runningOrderPreviousPiece": "القطعة السابقة",

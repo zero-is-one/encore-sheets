@@ -4022,26 +4022,9 @@
       }
     }
   },
-  "scoreMenuAddToSetlistHeading": "ADD TO SETLIST",
-  "@scoreMenuAddToSetlistHeading": {
-    "description": "Small all-caps heading of the popover listing setlists to add the chosen scores to (the score title or count is under it)."
-  },
   "scoreMenuNewSetlistWithThis": "New setlist with this",
   "@scoreMenuNewSetlistWithThis": {
-    "description": "Dashed button at the bottom of the 'Add to setlist' popover that makes a new setlist holding the chosen scores."
-  },
-  "scoreMenuSetlistMetaPlayed": "{count, plural, =1{1 score} other{{count} scores}} · Played: {when}",
-  "@scoreMenuSetlistMetaPlayed": {
-    "description": "Line under a setlist's name in the 'Add to setlist' popover: number of scores and when the setlist was last played. {when} is a relative time such as '3 days ago', 'Yesterday' or 'Never'.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "when": {
-        "type": "String",
-        "example": "3 days ago"
-      }
-    }
+    "description": "Tooltip of the + button in the 'Add to setlist' popover, and a dashed button in a score's details, that makes a new setlist holding the chosen scores."
   },
   "runningOrderNext": "Next",
   "@runningOrderNext": {
@@ -11617,6 +11600,16 @@
   "setlistLabelHint": "Label, e.g. Sunday recital",
   "@setlistLabelHint": {
     "description": "Placeholder of the setlist editor's Label field: a short label shown under the setlist's name."
+  },
+  "setlistFolderHolding": "in {count}",
+  "@setlistFolderHolding": {
+    "description": "At the end of a closed folder's row in Add to setlist: how many of the folder's setlists the score is already in. Short.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
   },
   "setlistFolderNew": "New folder",
   "@setlistFolderNew": {

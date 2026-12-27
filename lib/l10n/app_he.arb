@@ -363,7 +363,6 @@
   "scoreMenuAddToSetlist": "הוספה לסטליסט…",
   "scoreMenuInSetlists": "{count, plural, =1{בסטליסט אחד} two{בשני סטליסטים} other{ב־{count} סטליסטים}}",
   "scoreMenuPosition": "{position} מתוך {count}",
-  "scoreMenuAddToSetlistHeading": "הוספה לסטליסט",
   "scoreMenuNewSetlistWithThis": "סטליסט חדש עם זה",
   "runningOrderNext": "היצירה הבאה  ⏭",
   "runningOrderPreviousPiece": "היצירה הקודמת",

@@ -363,7 +363,6 @@
   "scoreMenuAddToSetlist": "Aggiungi a scaletta…",
   "scoreMenuInSetlists": "{count, plural, =1{IN 1 SCALETTA} other{IN {count} SCALETTE}}",
   "scoreMenuPosition": "{position} di {count}",
-  "scoreMenuAddToSetlistHeading": "AGGIUNGI A SCALETTA",
   "scoreMenuNewSetlistWithThis": "Nuova scaletta con questo",
   "runningOrderNext": "Spartito successivo  ⏭",
   "runningOrderPreviousPiece": "Brano precedente",

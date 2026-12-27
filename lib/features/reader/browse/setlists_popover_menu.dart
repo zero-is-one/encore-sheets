@@ -61,6 +61,22 @@ extension _SetlistMenu on _SetlistsPopoverState {
     if (menu == null || box == null) return const [];
     final panel = ListPopoverPanel.sizeOf(context, widget.top);
     final setlist = menu.setlist;
+    if (menu.kind == SetlistsMenuKind.addTo) {
+      return addToSetlistLayer(
+        size: panel,
+        onClose: _closeMenu,
+        child: AddToSetlistMenu(
+          scoreIds: {for (final e in setlist!.availableEntries) e.score.id}
+              .toList(),
+          size: panel,
+          except: setlist.id,
+          libraries: false,
+          onDone: _closeMenu,
+          onBack: () => _openMenu(menu.anchor, setlist),
+          onCreated: widget.onEdit,
+        ),
+      );
+    }
     const wideSize = Size(RowMenu.wideWidth, RowMenu.wideHeight);
     final wide =
         menu.kind == SetlistsMenuKind.actions &&
@@ -71,17 +87,7 @@ extension _SetlistMenu on _SetlistsPopoverState {
         wide ? wideSize : const Size(RowMenu.width, RowMenu.height),
         _rowMenu(menu.anchor, setlist!, wide: wide),
       ),
-      SetlistsMenuKind.addTo => (
-        const Size(280, 330),
-        AddToSetlistMenu(
-          scoreIds: {for (final e in setlist!.availableEntries) e.score.id}
-              .toList(),
-          except: setlist.id,
-          libraries: false,
-          onDone: _closeMenu,
-          onCreated: widget.onEdit,
-        ),
-      ),
+      SetlistsMenuKind.addTo => throw StateError('shown above'),
       SetlistsMenuKind.libraries => (
         const Size(RowMenuLibraries.width, RowMenuLibraries.height),
         RowMenuLibraries(
@@ -107,7 +113,6 @@ extension _SetlistMenu on _SetlistsPopoverState {
       height: panel.height,
       size: size,
       wide: wide,
-      fits: menu.kind == SetlistsMenuKind.addTo,
       onClose: _closeMenu,
       child: child,
     );

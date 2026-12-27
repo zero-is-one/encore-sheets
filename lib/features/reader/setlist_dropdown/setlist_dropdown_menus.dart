@@ -54,6 +54,10 @@ extension _Menus on _SetlistDropdownState {
       width: size.width,
       height: size.height,
       onClose: _closeMenu,
+      // Back to the row's menu, or to the selected rows.
+      onBack: _selected != null
+          ? _closeMenu
+          : () => switchTo(ScoresMenuKind.actions),
       onAddTo: (_) => switchTo(ScoresMenuKind.addTo),
       onNewSetlist: widget.onEditSetlist,
       onLibraries: (_) => switchTo(ScoresMenuKind.libraries),

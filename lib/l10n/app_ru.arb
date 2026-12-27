@@ -363,7 +363,6 @@
   "scoreMenuAddToSetlist": "Добавить в сет-лист…",
   "scoreMenuInSetlists": "{count, plural, one{В {count} СЕТ-ЛИСТЕ} few{В {count} СЕТ-ЛИСТАХ} many{В {count} СЕТ-ЛИСТАХ} other{В {count} СЕТ-ЛИСТАХ}}",
   "scoreMenuPosition": "{position} из {count}",
-  "scoreMenuAddToSetlistHeading": "ДОБАВИТЬ В СЕТ-ЛИСТ",
   "scoreMenuNewSetlistWithThis": "Новый сет-лист с ней",
   "runningOrderNext": "Следующая  ⏭",
   "runningOrderPreviousPiece": "Предыдущая пьеса",

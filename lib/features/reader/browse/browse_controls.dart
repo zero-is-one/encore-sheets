@@ -47,11 +47,13 @@ class SortChoice<T extends Object> {
         },
       );
 
-  /// The Setlists popover's, with its order button (none for Manual).
+  /// The Setlists popover's, with its order button (none for Manual, or
+  /// without [order]).
   static SortChoice<SetlistSort> setlists(
     SetlistBrowse view,
-    VoidCallback changed,
-  ) => SortChoice(
+    VoidCallback changed, {
+    bool order = true,
+  }) => SortChoice(
     options: SetlistSort.values,
     current: view.sort,
     label: (s, l10n) => s.label(l10n),
@@ -62,7 +64,7 @@ class SortChoice<T extends Object> {
       changed();
     },
     ascending: view.ascending,
-    onAscending: view.sort == SetlistSort.mine
+    onAscending: !order || view.sort == SetlistSort.mine
         ? null
         : (a) {
             view

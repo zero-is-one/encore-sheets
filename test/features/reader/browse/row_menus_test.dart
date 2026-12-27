@@ -1,10 +1,10 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/library/widgets/library_options.dart';
+import 'package:encore_sheets/features/reader/browse/add_to_setlist_menu.dart';
 import 'package:encore_sheets/features/reader/browse/row_menu.dart';
 import 'package:encore_sheets/features/reader/browse/scores_popover.dart';
 import 'package:encore_sheets/features/reader/browse/setlist_running_order.dart';
 import 'package:encore_sheets/features/reader/browse/setlists_popover.dart';
-import 'package:encore_sheets/features/reader/widgets/score_menus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -217,10 +217,7 @@ void main() {
     final menu = tester.getRect(find.byType(AddToSetlistMenu));
     expect(menu.top, greaterThanOrEqualTo(0));
     expect(menu.bottom, lessThanOrEqualTo(1000));
-    final button = find.byType(NewSetlistWithThisButton);
-    await tester.ensureVisible(button);
-    await tester.pump();
-    expect(tester.getRect(button).bottom, lessThanOrEqualTo(menu.bottom));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a menu open on a score that is gone for good closes', (

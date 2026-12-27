@@ -363,7 +363,6 @@
   "scoreMenuAddToSetlist": "Adicionar à setlist…",
   "scoreMenuInSetlists": "{count, plural, =1{EM 1 SETLIST} other{EM {count} SETLISTS}}",
   "scoreMenuPosition": "{position} de {count}",
-  "scoreMenuAddToSetlistHeading": "ADICIONAR À SETLIST",
   "scoreMenuNewSetlistWithThis": "Nova setlist com isto",
   "runningOrderNext": "Próxima partitura  ⏭",
   "runningOrderPreviousPiece": "Peça anterior",

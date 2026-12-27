@@ -363,7 +363,6 @@
   "scoreMenuAddToSetlist": "Προσθήκη σε σετλίστ…",
   "scoreMenuInSetlists": "{count, plural, =1{ΣΕ 1 ΣΕΤΛΙΣΤ} other{ΣΕ {count} ΣΕΤΛΙΣΤ}}",
   "scoreMenuPosition": "{position} από {count}",
-  "scoreMenuAddToSetlistHeading": "ΠΡΟΣΘΗΚΗ ΣΕ ΣΕΤΛΙΣΤ",
   "scoreMenuNewSetlistWithThis": "Νέα σετλίστ με την επιλογή",
   "runningOrderNext": "Επόμενο  ⏭",
   "runningOrderPreviousPiece": "Προηγούμενο κομμάτι",
