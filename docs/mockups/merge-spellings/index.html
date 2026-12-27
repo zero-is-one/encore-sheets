@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Five ways to merge spellings</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500;600&family=Work+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+/* The page around the app */
+:root{color-scheme:light dark;--pg:var(--background,light-dark(#f3f3f4,#26272c));--tx:var(--foreground,light-dark(#1b1d24,#eeeef0));--so:var(--muted-foreground,light-dark(#5a5e69,#b4b7bf));--li:var(--border,light-dark(#cfd1d4,#4a4d56));
+--serif:"EB Garamond",Georgia,serif;--sans:"Work Sans",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pg);color:var(--tx);font:16px/1.5 var(--sans)}
+main{max-width:1180px;margin:0 auto;padding:20px 8px 40px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:36px}h2{font-size:27px}h3{font-size:22px;margin:40px 0 10px}
+main>p,.intro p{margin:8px 0 0;max-width:70ch}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:22px 0 24px}
+.tabs button,.steps button,.sizes button,.again{font:inherit;color:inherit;background:none;border:1px solid var(--li);border-radius:10px;cursor:pointer;text-align:left}
+.tabs button{padding:9px 11px;font-size:14px;line-height:1.25;min-height:58px}
+.tabs b{display:block;font-weight:600}
+.tabs .on,.steps .on,.sizes .on{background:var(--tx);color:var(--pg);border-color:var(--tx)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:6px;margin:16px 0 14px;padding:0;list-style:none}
+.steps button{padding:9px 11px;font-size:13.5px;line-height:1.35;width:100%;height:100%;display:flex;flex-direction:column}
+.steps b{display:block;font-weight:600;font-size:14px}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-size:13.5px}
+.sizes{display:flex;gap:4px;flex-wrap:wrap}.sizes button,.again{padding:0 12px;min-height:40px;font-size:13.5px}
+.again{margin-left:auto}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:6px 28px;margin-top:14px;font-size:15px}.pc p{margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:14px;line-height:1.4;min-width:680px;width:100%}
+th,td{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-bottom:1px solid var(--li)}th{font-weight:600}
+ul.rules{margin:0;padding-left:20px;max-width:74ch}.rules li{margin:5px 0}
+@media(max-width:640px){.tabs{grid-template-columns:1fr 1fr}.pc{grid-template-columns:1fr}h1{font-size:30px}}
+#box{position:relative;overflow:hidden;border-radius:14px;margin:0 auto}
+
+/* The app */
+.app{--am:#f5b841;--ink:#15161b;--sky:#38bdf8;--rose:#fb7185;--t1:rgba(255,255,255,.85);--t2:rgba(255,255,255,.7);--t3:rgba(255,255,255,.6);--mu:rgba(255,255,255,.5);--fa:rgba(255,255,255,.3);--f0:rgba(255,255,255,.04);--f1:rgba(255,255,255,.08);--f2:rgba(255,255,255,.12);--dv:rgba(255,255,255,.08);--bd:rgba(255,255,255,.12);
+position:absolute;left:0;top:0;transform-origin:0 0;background:#24252b;color:var(--t1);font:400 14px/1.35 var(--sans);color-scheme:dark;container-type:inline-size;overflow:hidden;scrollbar-width:thin}
+.app *{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
+.app button,.app input{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:inherit}
+.app button{cursor:pointer}
+.app button:focus-visible,.app input:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.tabs :focus-visible,.steps :focus-visible,.tools :focus-visible{outline:2px solid var(--tx);outline-offset:2px}
+.app .ti{font-size:18px;line-height:1;flex:none}
+.bar{position:absolute;inset:0 0 auto;height:56px;background:var(--ink);display:flex;align-items:center;gap:4px;padding:0 10px;border-bottom:1px solid var(--dv)}
+.bar .i{width:44px;height:56px;display:grid;place-items:center;color:var(--t2)}.bar .i .ti{font-size:24px}
+.bar .i.on{box-shadow:inset 0 -2px var(--am);color:#fff}
+.bar .tt{flex:1;text-align:center;font:600 18px var(--serif);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.paper{position:absolute;left:50%;top:76px;width:min(620px,86%);height:1100px;transform:translateX(-50%);background:#fdfcf8;color:#24252b;padding:44px 50px}
+.paper h4{font:500 28px var(--serif);text-align:center;margin:0 0 4px}.paper p{text-align:right;margin:0 0 34px;font:italic 15px var(--serif)}
+.stf{height:33px;margin-bottom:44px;background:repeating-linear-gradient(#55565c 0 1px,transparent 1px 8px);border:solid #55565c;border-width:0 1px}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.pop{position:absolute;background:var(--ink);border:1px solid var(--bd);border-radius:16px;box-shadow:0 10px 24px rgba(0,0,0,.5);display:flex;flex-direction:column;overflow:hidden}
+.sp{left:12px;top:64px;bottom:14px;width:min(780px,calc(100% - 24px))}
+.win{left:50%;top:50%;transform:translate(-50%,-50%);width:min(900px,calc(100% - 32px));height:min(700px,calc(100% - 32px))}
+.hd{display:flex;align-items:center;gap:8px;padding:14px 10px 12px 20px;border-bottom:1px solid var(--dv);flex:none}
+.hd>div:first-of-type{flex:1;min-width:0}
+.h{font:600 22px/1.2 var(--serif);color:#fff}.h.s{font-size:18px}
+.app small,.mu{font-size:12px;color:var(--mu)}.app small{display:block}
+.app .sq{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--t2);flex:none}
+.app .sq:hover,.app .lk:hover,.app .row:hover,.app .nav button:hover{background:var(--f0)}
+.body{flex:1;min-height:0;overflow-y:auto;padding:14px 20px 20px}
+.ft{flex:none;border-top:1px solid var(--dv);padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.lab{font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:rgba(255,255,255,.55);display:flex;align-items:center;gap:6px}
+.lab .lk{margin-left:auto}
+.app .b{min-height:44px;border-radius:12px;padding:0 16px;font-weight:500;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.app .b.a{background:var(--am);color:var(--ink);font-weight:600}.app .b.o{background:var(--f1);border:1px solid var(--bd);color:#fff}
+.app .b:disabled{background:var(--f1);color:rgba(255,255,255,.35);cursor:default}
+.app .b.w{width:100%}
+.app .lk{min-height:40px;padding:0 10px;border-radius:8px;font-size:12.5px;font-weight:500;color:var(--t2);display:inline-flex;align-items:center;gap:6px;letter-spacing:0;text-transform:none}
+.app .lk.am{color:var(--am)}
+.sky{color:var(--sky)}
+.app .sug{border:1px solid rgba(56,189,248,.4);background:rgba(56,189,248,.07);border-radius:12px;margin-top:8px}
+.app .sug .top{width:100%;display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px}
+.sug .top>span:first-child{flex:1;min-width:0}
+.sug .in{padding:0 12px 12px}
+.ck{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--fa);display:grid;place-items:center;flex:none;color:var(--ink)}
+.app .ck .ti{font-size:15px}.ck.on{background:var(--am);border-color:var(--am)}
+.m{display:flex;align-items:center;border-bottom:1px solid var(--dv);min-height:54px}
+.m .l{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:54px}
+.m .g,.row .g{flex:1;min-width:0}.m .g>b{font-weight:500;color:#fff}.m .off{opacity:.5}
+.el{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app .kp{min-width:64px;min-height:40px;border-radius:20px;border:1px solid var(--bd);text-align:center;font-size:12px;padding:0 12px;color:var(--t2);margin-left:10px}
+.app .kp.on{background:rgba(245,184,65,.14);border-color:rgba(245,184,65,.5);color:var(--am);font-weight:600}
+.sum{margin:12px 0 0;font-size:13px;color:var(--t2)}.sum b{color:#fff;font-weight:600}
+.acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.fld{display:flex;align-items:center;gap:10px;height:44px;border:1px solid var(--bd);border-radius:12px;padding:0 12px;color:var(--mu)}
+.app .fld input{flex:1;min-width:0;height:100%;color:#fff;outline:none}.fld:focus-within{border-color:rgba(255,255,255,.5)}
+.fld .sq{margin-right:-12px}
+.app .row{display:flex;align-items:center;gap:11px;width:100%;min-height:48px;padding:0 12px;border-radius:12px}
+.app .val{background:var(--f0);margin-bottom:4px}.app div.val{padding-right:2px}
+.row .n{font-size:11px;color:var(--mu);white-space:nowrap}
+.split{display:flex;flex:1;min-height:0}
+.nav{width:250px;border-right:1px solid var(--dv);padding:10px;overflow:auto;flex:none}
+.app .nav button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 12px;border-radius:12px;margin-bottom:2px}
+.app .nav button.on{background:var(--f2);color:#fff}.nav button>span:nth-child(2){flex:1}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.pnl{flex:1;min-width:0;display:flex;flex-direction:column}
+.app .bk{display:none}
+@container(max-width:600px){.bar .x{display:none}.app .wide{display:none!important}
+.split .nav{width:100%;border:0}.split .pnl{display:none}.split.open .nav{display:none}.split.open .pnl{display:flex}.app .split.open .bk{display:block}.app .ftxt{flex-basis:100%!important}}
+.toast{position:absolute;left:0;right:0;bottom:84px;display:flex;justify-content:center;pointer-events:none;padding:0 20px;z-index:9}
+.toast div{pointer-events:auto;background:#15161b;border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:4px 6px 4px 16px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500;box-shadow:0 6px 18px #0008;min-height:40px}
+.app .toast button{min-width:56px;min-height:40px;color:var(--am);font-weight:600;font-size:13px;text-align:center}
+.menu{position:absolute;background:var(--ink);border:1px solid var(--bd);border-radius:12px;box-shadow:0 8px 22px #000a;padding:6px;min-width:230px;z-index:5}
+.app .menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border-radius:8px;font-size:13px}.app .menu button:hover{background:var(--f1)}.menu hr{border:0;border-top:1px solid var(--dv);margin:4px 0}
+.seg{display:inline-flex;background:rgba(255,255,255,.06);border-radius:10px;padding:2px}.app .seg button{min-height:40px;padding:0 14px;border-radius:8px;font-size:12.5px;font-weight:500;color:var(--t2);display:flex;align-items:center;gap:6px}.app .seg .on{background:#fff;color:var(--ink)}
+/* scores list */
+.sr{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 4px 0 12px;border-radius:10px}.sr b{font-weight:600;flex:0 1 auto}.sr .c{font-size:12px;color:var(--mu);flex:1 1 0;min-width:90px}
+.sr s{opacity:.7}.sr .new{color:#fff}
+.tg{font-size:11px;border-radius:9px;background:var(--f1);padding:2px 8px;color:var(--t2);white-space:nowrap}
+.drw{position:absolute;right:0;top:0;bottom:0;width:min(360px,calc(100% - 48px));background:var(--ink);border-left:1px solid var(--dv);display:flex;flex-direction:column}
+.drw .body{padding:10px 16px}.drw section{padding:10px 0;border-bottom:1px solid var(--dv)}
+.app .pill{min-height:32px;border-radius:18px;border:1px solid var(--bd);padding:0 11px;font-size:12px;font-weight:500;display:inline-flex;align-items:center;gap:6px}.app .pill.on{background:#fff;color:var(--ink)}
+.wrap{display:flex;flex-wrap:wrap;gap:6px}
+.app .af{display:inline-flex;align-items:center;gap:6px;min-height:32px;border-radius:16px;background:rgba(245,184,65,.14);border:1px solid rgba(245,184,65,.4);color:#f5d48a;font-size:12px;padding:0 10px 0 13px;max-width:100%}.app .af .ti{font-size:13px}
+.cnt{background:var(--am);color:var(--ink);border-radius:9px;font-size:11px;font-weight:600;padding:1px 6px}
+/* question cards */
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.q{border:1px solid var(--bd);background:var(--f0);border-radius:14px;padding:16px;display:flex;flex-direction:column}
+.q.on{border-color:var(--am);box-shadow:inset 0 0 0 1px var(--am)}.q.out{opacity:.5}
+.q .nm{font:600 21px/1.2 var(--serif);color:#fff}.q ul{list-style:none;margin:10px 0 14px;padding:0;font-size:13px;color:var(--t2);flex:1}.q li{padding:3px 0;display:flex;gap:8px;align-items:center}.app .q li .ti{font-size:14px;color:var(--fa)}
+.pg{height:4px;background:var(--f2);border-radius:2px;overflow:hidden}.pg i{display:block;height:100%;background:var(--am)}
+/* piles */
+.app .chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;border-radius:12px;background:var(--f1);border:1px solid var(--bd);padding:0 14px;touch-action:none;user-select:none;cursor:grab;color:#fff}
+.app .chip.sel{border-color:var(--am);box-shadow:inset 0 0 0 1px var(--am)}
+.app .over{outline:2px solid var(--am);outline-offset:2px}
+.app .pile{position:relative;background:#22242b;border:1px solid rgba(245,184,65,.5);border-radius:12px;padding:10px 14px;min-width:180px;max-width:280px;margin:0 8px 8px 0;box-shadow:4px 4px 0 -1px #1c1d23,4px 4px 0 0 rgba(245,184,65,.4),8px 8px 0 -1px #191a20,8px 8px 0 0 rgba(245,184,65,.25);touch-action:none;user-select:none}
+.pile b{display:block;font-weight:600;color:var(--am)}
+.dash{border:1.5px dashed rgba(56,189,248,.5);border-radius:14px;padding:10px;margin-top:8px}
+.ghost{position:fixed;z-index:99;pointer-events:none;background:#2c2e36;color:#fff;border:1px solid #f5b841;border-radius:12px;padding:11px 14px;font:500 14px var(--sans);box-shadow:0 10px 24px #000a;transform:translate(-50%,-60%)}
+.pr{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:11px 0;border-bottom:1px solid var(--dv)}.pr>.ti{color:var(--mu);margin-top:8px}.pr>span{width:88px;color:var(--t3);font-size:13px;padding-top:8px;flex:none}.pr>div{flex:1;min-width:0}
+.app .vc{display:inline-flex;align-items:center;gap:6px;min-height:36px;border-radius:18px;background:var(--f1);padding:0 12px;font-size:12.5px}.app .vc.c{background:rgba(245,184,65,.16);color:var(--am)}.app .vc .ti{font-size:13px}
+.hint{display:flex;align-items:center;gap:0 8px;flex-wrap:wrap;margin-top:8px;font-size:12.5px;color:var(--t2)}
+</style>
+</head>
+<body>
+<main>
+<div class="intro"><h1>Five ways to merge spellings</h1>
+<p>Each one covers merging by hand and reviewing look-alikes the app found. The app never merges anything by itself. Click a step to jump there, or just use the app below. It’s a small sample library of <span id="tot"></span> scores, so the counts are real and Undo works.</p></div>
+<nav class="tabs" id="tabs"></nav>
+<h2 id="wt"></h2><p id="wd"></p>
+<ol class="steps" id="steps"></ol>
+<div class="tools"><div class="sizes" id="sizes"></div><button class="again" id="again">Start over</button></div>
+<div id="box"><div class="app" id="app"></div></div>
+<div class="pc" id="pc"></div>
+<h3>Side by side</h3><div class="scroll"><table id="cmp"></table></div>
+<h3>The same in all five</h3>
+<ul class="rules">
+<li><b>You always see the name that’s kept and how many scores change</b> before you press Merge. The app proposes the fullest composer name, or the most used genre or tag. You can keep another one or type a new name.</li>
+<li><b>A score with two of the spellings</b> ends up with the name once. “Two Minuets” in the sample has both “J.S. Bach” and “Bach”.</li>
+<li><b>Undo</b> is on the message right after, as in Categories today. Past merges also keep an Undo of their own, for a mistake you notice later.</li>
+<li><b>Not the same</b> is remembered for those names, so they aren’t suggested together again. Past merges lists those answers too, with Ask again.</li>
+<li><b>An old spelling that comes back</b> with a new import isn’t changed. It shows up as a look-alike again.</li>
+<li><b>Which scores:</b> a merge covers the library you’re in. A score has one composer everywhere, so a score that is also in another library changes there too.</li>
+</ul>
+<h3>My pick: 1, the Categories window</h3>
+<p>It’s the only one where you can see all your names, clean them up by hand and work through the look-alikes in one place, and you already merge category values there. If you want a second one later, 5 fits well beside it: it catches a wrong name at the moment you notice it.</p>
+</main>
+<script>
+/* ---------- sample library: composer(s) > title / genre / tags ---------- */
+const RAW=`Johann Sebastian Bach>Air on the G String/Baroque/Wedding;Goldberg Aria/Baroque/Recital
+J.S. Bach>Prelude in C/Baroque/Teaching;Invention No. 1/Baroque/Teaching;Minuet in D minor/Barock/;Cello Suite No. 1/Baroque/Recital;Toccata and Fugue/Baroque/;Jesu, Joy of Man’s Desiring/Baroque/Weddings,Church;Little Fugue/Barock/;Wachet auf/Baroque/Church;Invention No. 8/Baroque/
+J.S. Bach,Bach>Two Minuets/Baroque/Teaching
+Bach>Musette in D/Baroque/Teaching;Sheep May Safely Graze/Baroque/Church;Arioso/Barock/Wedding
+C.P.E. Bach>Solfeggietto/Classical/Recital;March in D/Classical/Teaching
+Tchaikovsky>Swan Lake Theme/Romantic/;June: Barcarolle/Romantic/Recital;Waltz of the Flowers/Romantic/Christmas;Sweet Dream/Romantic/Teaching
+Tschaikowsky>Chanson triste/Romantic/
+Pyotr Ilyich Tchaikovsky>Sugar Plum Fairy/Romantic/Xmas;None but the Lonely Heart/Romantic/
+Rachmaninoff>Prelude in C-sharp minor/Romantic/Recital;Vocalise/Romantic/Recitals;Italian Polka/Romantic/
+Rachmaninov>Élégie/Romantic/Recitals
+Robert Schumann>Träumerei/Romantic/Recital;The Wild Horseman/Romantic/Teaching;Arabeske/Romantic/
+Schumann>The Happy Farmer/Romantic/Teaching;Soldiers’ March/Romantic/Teaching
+Clara Schumann>Nocturne in F/Romantic/Recital;Romance in A minor/Romantic/
+Johann Strauss I>Radetzky March/Waltz/
+Johann Strauss II>The Blue Danube/Waltz/Wedding;Emperor Waltz/Waltz/
+Traditional>Greensleeves/Folk/Christmas;Shenandoah/Folk/;Auld Lang Syne/Folk/
+Folk song>Scarborough Fair/Folk/;Danny Boy/Folk/Wedding
+Amy Beach>Dreaming/Romantic/;Scottish Legend/Romantic/
+Mrs. H.H.A. Beach>A Hermit Thrush at Eve/Romantic/Recital
+Franz Gruber>Silent Night/Folk/Xmas,Church
+Franz Schubert>Ave Maria/Romantic/Weddings,Church;Serenade/Romantic/
+Erik Satie>Gymnopédie No. 1/Modern/Recital;Gnossienne No. 1/Modern/
+Scott Joplin>Maple Leaf Rag/Rag/;The Entertainer/Ragtime/Teaching;Solace/Ragtime/`;
+const BASE=[];RAW.split('\n').forEach(l=>{const[c,ts]=l.split('>');ts.split(';').forEach(t=>{const[n,g,tg]=t.split('/');BASE.push({id:BASE.length,t:n,c:c.split(','),g:[g],k:tg?tg.split(','):[]})})});
+const SUG=[
+{f:'c',v:['Johann Sebastian Bach','J.S. Bach','Bach'],k:'Johann Sebastian Bach',w:'Same surname, and the initials fit. “C.P.E. Bach” is left out: other initials.'},
+{f:'c',v:['Pyotr Ilyich Tchaikovsky','Tchaikovsky','Tschaikowsky'],k:'Pyotr Ilyich Tchaikovsky',w:'Same surname, spelled two ways.'},
+{f:'c',v:['Rachmaninoff','Rachmaninov'],k:'Rachmaninoff',w:'One or two letters apart.'},
+{f:'c',v:['Robert Schumann','Schumann'],k:'Robert Schumann',w:'Same surname. It could also be “Clara Schumann”, so look at the titles.'},
+{f:'c',v:['Johann Strauss I','Johann Strauss II'],k:'Johann Strauss II',w:'One letter apart.'},
+{f:'g',v:['Baroque','Barock'],k:'Baroque',w:'A few letters apart.'},
+{f:'g',v:['Ragtime','Rag'],k:'Ragtime',w:'One starts with the other.'},
+{f:'k',v:['Wedding','Weddings'],k:'Wedding',w:'One letter apart.'},
+{f:'k',v:['Recital','Recitals'],k:'Recital',w:'One letter apart.'}];
+const FN={c:'Composer',g:'Genre',k:'Tags'},FP={c:'composers',g:'genres',k:'tags'},FI={c:'feather',g:'masks-theater',k:'tags'};
+/* ---------- helpers ---------- */
+const $=q=>document.getElementById(q),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const i=n=>`<i class="ti ti-${n}" aria-hidden="true"></i>`,a=(...x)=>`data-a="${esc(x.join('|'))}"`;
+const sc=n=>n==1?'1 score':n+' scores',list=v=>v.join(', '),surname=s=>s.replace(/ I+$/,'').split(' ').pop()+' '+s;
+const bt=(l,act,c='o',dis)=>`<button class="b ${c}" ${act} ${dis?'disabled':''}>${l}</button>`;
+const sq=(ic,l,act)=>`<button class="sq" title="${l}" aria-label="${l}" ${act}>${i(ic)}</button>`;
+const ck=on=>`<span class="ck ${on?'on':''}">${on?i('check'):''}</span>`;
+const has=(f,v)=>S.sc.filter(s=>s[f].includes(v));
+const vals=f=>[...new Set(S.sc.flatMap(s=>s[f]))].sort((x,y)=>f=='c'?surname(x).localeCompare(surname(y)):x.localeCompare(y));
+const sugs=f=>SUG.map((g,id)=>({...g,id,v:g.v.filter(v=>has(g.f,v).length)})).filter(g=>(!f||g.f==f)&&g.v.length>1&&!S.no.some(n=>n.f==g.f&&g.v.every(v=>n.v.includes(v)))).map(g=>({...g,k:g.v.includes(g.k)?g.k:g.v[0]}));
+let W=1,S,step=0,timer,size=innerWidth>1000?'l':'p';
+const SZ={l:[1080,720,'Tablet, landscape'],p:[744,960,'Tablet, portrait'],n:[430,760,'Small window']};
+const fresh=()=>{S={sc:structuredClone(BASE),mg:[],no:[],toast:null,f:'c',D:null,q:'',tick:{c:[],g:[],k:[]},piles:[],skip:[],ans:0,sel:null,menu:null}};
+/* ---------- merging ---------- */
+const mk=(f,v,k,w)=>({f,v:[...v],on:[...v],k:k||[...v].sort((x,y)=>f=='c'?y.length-x.length:has(f,y).length-has(f,x).length)[0],cu:null,w});
+const into=D=>D.cu!=null?D.cu.trim():D.k;
+const chg=(f,on,to)=>S.sc.filter(s=>s[f].some(v=>on.includes(v)&&v!=to));
+const dn=D=>chg(D.f,D.on,into(D)).length;
+const ok=D=>!!into(D)&&dn(D)>0;
+function merge(f,on,to,ids,quiet){const hit=chg(f,on,to).filter(s=>!ids||ids.includes(s.id)),from=on.filter(v=>v!=to);
+ const m={f,from,to,n:hit.length,b:hit.map(s=>[s.id,[...s[f]]])};hit.forEach(s=>s[f]=[...new Set(s[f].map(v=>on.includes(v)?to:v))]);S.mg.push(m);
+ if(!quiet)say(`${from.length==1?`“${from[0]}”`:from.length+' spellings'} merged into “${to}”, ${sc(hit.length)} changed`,1)}
+function say(msg,n){S.toast={msg,n};clearTimeout(timer);timer=setTimeout(()=>{if(S.toast){S.toast=null;draw()}},12000)}
+function undo(x){const m=S.mg[x];if(!m)return;m.b.forEach(([id,b])=>{const s=S.sc[id];s[m.f]=[...new Set(s[m.f].flatMap(v=>v==m.to?b.filter(o=>m.from.includes(o)||o==m.to):[v]))]});S.mg.splice(x,1)}
+const blocked=(m,x)=>S.mg.slice(x+1).some(o=>o.f==m.f&&o.from.includes(m.to));
+/* the names of one merge: tick what's in, pick what's kept */
+const cuField=D=>D.cu==null?`<button class="lk" style="margin:6px 0 0 -10px" ${a('dCu')}>${i('pencil')}Use another name…</button>`:`<div class="fld" style="margin-top:10px"><input id="cu" data-i="cu" value="${esc(D.cu)}" placeholder="Name to use" aria-label="Name to use"><button class="sq" aria-label="Back to the names" ${a('dCu')}>${i('x')}</button></div>`;
+function rows(D){return D.v.map(v=>{const on=D.on.includes(v),kp=on&&D.cu==null&&D.k==v,h=has(D.f,v);return `<div class="m"><button class="l ${on?'':'off'}" ${a('dOn',v)} aria-pressed="${on}">${ck(on)}<span class="g"><b>${esc(v)}</b><small class="el">${sc(h.length)} · ${esc(list(h.map(s=>s.t)))}</small></span></button><button class="kp ${kp?'on':''}" ${a('dKeep',v)}>${kp?'Kept':'Keep'}</button></div>`}).join('')+cuField(D)+sum(D)}
+function sum(D){const n=dn(D),two=S.sc.filter(s=>s[D.f].filter(v=>D.on.includes(v)).length>1).length;return `<p class="sum">${ok(D)?`<b>${sc(n)}</b> ${n==1?'changes':'change'} to <b>“${esc(into(D))}”</b>.${two?` ${sc(two)} ${two==1?'has':'have'} two of these and will have it once.`:''}`:'Tick at least two names, or type a new one.'}</p>`}
+const past=()=>`<div class="lab">Past merges</div>${S.mg.map((m,x)=>`<div class="m"><div class="g" style="padding:8px 0"><b>${esc(m.to)}</b><small>${FN[m.f]} · was ${esc(list(m.from))} · ${sc(m.n)}</small></div>${blocked(m,x)?'<small style="max-width:120px">Undo the later merge first</small>':`<button class="lk am" ${a('undo',x)}>Undo</button>`}</div>`).reverse().join('')||'<p class="mu">None yet.</p>'}
+<div class="lab" style="margin-top:22px">Not the same</div>${S.no.map((n,x)=>`<div class="m"><div class="g" style="padding:8px 0"><b>${esc(n.v.join(' · '))}</b><small>${FN[n.f]} · not suggested together again</small></div><button class="lk am" ${a('ask',x)}>Ask again</button></div>`).join('')||'<p class="mu">None yet.</p>'}`;
+const pastWin=()=>S.past?`<div class="dim"></div><div class="pop win" style="width:min(520px,calc(100% - 32px));height:min(520px,calc(100% - 48px))"><div class="hd"><div class="h">Past merges</div>${sq('x','Close',a('past'))}</div><div class="body">${past()}</div></div>`:'';
+/* ---------- shared screens ---------- */
+const reader=(on,s)=>{s=s||S.sc[0];return `<div class="bar">${[['music','sc'],['playlist','se'],['search','-']].map(([n,k])=>`<span class="i ${on==k?'on':''}">${i(n)}</span>`).join('')}<span class="tt">${esc(s.t)}</span>${[['pencil',''],['adjustments-horizontal','x']].map(([n,c])=>`<span class="i ${c}">${i(n)}</span>`).join('')}<span class="i ${on=='to'?'on':''}">${i('layout-grid')}</span></div><div class="paper"><h4>${esc(s.t)}</h4><p>${esc(list(s.c))}</p>${'<div class="stf"></div>'.repeat(12)}</div>`};
+const ons=()=>['g','c','k'].filter(f=>S.tick[f].length);
+const af=()=>ons().map(f=>`<button class="af" ${a('clr',f)}><span class="el">${esc(list(S.tick[f]))}</span>${i('x')}</button>`).join('');
+const hits=()=>S.sc.filter(s=>ons().every(f=>s[f].some(v=>S.tick[f].includes(v)))).sort((x,y)=>x.t.localeCompare(y.t));
+function scoresPop(over='',note=''){const h=hits(),D=S.D,old=s=>W==4&&D?s[D.f].filter(v=>D.on.includes(v)&&v!=into(D)):[];
+ return `<div class="pop sp"><div class="hd" style="padding-bottom:8px"><div><small>My Library</small><span class="h">Scores <span class="mu" style="font-family:var(--sans)">${h.length}</span></span></div>${sq('search','Search','')}${sq('arrows-sort','Sort by','')}<button class="b o" ${a('filt')}>${i('filter')}Filters ${ons().length?`<span class="cnt">${ons().length}</span>`:''}</button></div>
+ <div class="body" data-s="sl" style="padding:8px 10px">${note}${ons().length?`<div class="wrap" style="padding:0 4px 8px">${af()}</div>`:''}${h.map(s=>{const o=old(s);return `<div class="sr"><b class="el">${esc(s.t)}</b><span class="c el">${o.length?`<s>${esc(list(o))}</s> <span class="new">${esc(into(D))}</span>`:esc(list(s.c))}</span><span class="wrap wide">${s.g.concat(s.k).map(t=>`<span class="tg">${esc(t)}</span>`).join('')}</span><span class="sq mu">${i('dots')}</span></div>`}).join('')}</div>${over}</div>`}
+const others=()=>`<section><div class="lab">Created</div><p class="mu" style="margin:8px 0 4px">Any</p></section><section><div class="lab">Difficulty</div><div class="wrap" style="margin-top:8px">${['●','●●','●●●','●●●●','●●●●●'].map(x=>`<span class="pill">${x}</span>`).join('')}</div></section>`;
+const drawer=(inn,foot,t='Filters',back)=>`<div class="drw"><div class="hd" style="padding:8px 6px 4px ${back?6:16}px">${back?sq('chevron-left','Back',a(back)):''}<div class="h s">${t}</div>${back?'':`<button class="lk" ${a('reset')}>Reset</button>`}${sq('x','Close',a('filt'))}</div><div class="body" data-s="dr">${inn}</div><div class="ft">${foot}</div></div>`;
+const scrim='<div class="dim" style="background:rgba(0,0,0,.45)"></div>';
+/* one merge in its own small window */
+const mwin=()=>{const D=S.D;if(!S.mw)return'';const one=D.v.length<2;return `<div class="dim"></div><div class="pop win" style="width:min(480px,calc(100% - 32px));height:auto;max-height:calc(100% - 48px)"><div class="hd"><div class="h">${one?`Rename “${esc(D.v[0])}”`:`Merge ${D.v.length} ${FP[D.f]}`}</div>${sq('x','Close',a('mx'))}</div><div class="body">${one?'':'<small>Tick what belongs together and choose the name to keep.</small>'}${rows(D)}</div><div class="ft">${W==3?bt('Split up',a('split'))+bt('Done',a('pdone'),'a',!ok(D)):bt('Cancel',a('mx'))+bt(one?'Rename':'Merge',a('dGo'),'a',!ok(D))}</div></div>`};
+/* ---------- 1 Categories window ---------- */
+const v1=()=>{
+ const sec=f=>`<section><div class="lab">${FN[f]}<button class="lk" ${a('w1',f)}>Edit</button></div><p class="mu" style="margin:0 0 4px;display:flex;align-items:center;gap:8px"><span style="flex:1">Any</span>${vals(f).length} ${i('chevron-down')}</p></section>`;
+ const base=reader('sc')+scoresPop(scrim+drawer(sec('g')+sec('c')+`<section><div class="lab"><span class="dot" style="background:#7cc4fa;width:8px;height:8px"></span>Instrument<button class="lk">Edit</button></div><div class="wrap"><span class="pill">Piano</span><span class="pill">Violin</span></div></section>`+sec('k')+others(),bt(`Show ${sc(S.sc.length)}`,a('nop'),'a w')));
+ if(!S.w1)return base;
+ const f=S.f,g=sugs(f),all=vals(f).filter(v=>v.toLowerCase().includes(S.q.toLowerCase())),D=S.D;
+ const nav=['c','g','k'].map(x=>`<button class="${x==f?'on':''}" ${a('w1',x)}>${i(FI[x])}<span>${FN[x]}</span>${sugs(x).length?`<span class="sky" style="display:flex;align-items:center;gap:3px;font-size:12px" title="Look-alikes">${i('sparkles')}${sugs(x).length}</span>`:''}<small>${vals(x).length}</small></button>`).join('');
+ const det=`<div class="body" data-s="w1"><div style="display:flex;align-items:center;gap:4px"><span class="bk" style="margin-left:-14px">${sq('chevron-left','Back',a('w1b'))}</span><div class="h">${FN[f]}</div></div>
+ ${g.length&&!S.sel?`<div class="lab" style="margin-top:14px"><span class="sky">${i('sparkles')}</span>Look alike · ${g.length}</div>${g.map(x=>{const op=D&&!S.mw&&D.sg==x.id;return `<div class="sug"><button class="top" ${a('sg',x.id)} aria-expanded="${!!op}"><span class="el">${esc(x.v.join(' · '))}</span>${i(op?'chevron-up':'chevron-down')}</button>${op?`<div class="in"><small>${esc(x.w)}</small>${rows(D)}<div class="acts">${bt('Merge',a('dGo'),'a',!ok(D))}${bt('Not the same',a('no',x.id))}</div></div>`:''}</div>`}).join('')}`:''}
+ <div class="lab" style="margin-top:20px">${S.sel?'Tick the names to merge':`All · ${vals(f).length}`}<button class="lk ${S.sel?'':'am'}" ${a('selm')}>${S.sel?'Cancel':'Select to merge'}</button></div>
+ <div class="fld" style="margin:4px 0 8px">${i('search')}<input id="q" data-i="q" value="${esc(S.q)}" placeholder="Search" aria-label="Search names"></div>
+ ${S.sel&&S.sel.length?`<div class="wrap" style="margin-bottom:8px">${S.sel.map(v=>`<button class="af" ${a('tk',v)}>${esc(v)}${i('x')}</button>`).join('')}</div>`:''}${all.map(v=>S.sel?`<button class="row val" ${a('tk',v)} aria-pressed="${S.sel.includes(v)}">${ck(S.sel.includes(v))}<span class="g el">${esc(v)}</span><span class="n">${sc(has(f,v).length)}</span></button>`:`<div class="row val"><span class="g el">${esc(v)}</span><span class="n">${sc(has(f,v).length)}</span>${sq('dots','Value options',a('mn',v))}</div>${S.menu==v?`<div class="menu" style="position:relative;margin:0 0 6px auto;width:240px"><button ${a('selm',v)}>${i('arrow-merge')}Merge with…</button><button ${a('rn',v)}>${i('pencil')}Rename…</button></div>`:''}`).join('')}
+ <button class="lk" style="margin:10px 0 0 -10px" ${a('past')}>${i('history')}Past merges and “Not the same”</button></div>
+ ${S.sel?`<div class="ft"><span style="flex:1;color:var(--am);font-weight:600;font-size:13px">${S.sel.length} selected</span>${bt('Merge…',a('mwin'),'a',S.sel.length<2)}</div>`:''}`;
+ return base+`<div class="dim"></div><div class="pop win"><div class="hd"><div><span class="h">Categories</span><small>My Library · 5 categories</small></div>${sq('x','Close',a('w1x'))}</div><div class="split ${S.open?'open':''}"><div class="nav">${nav}<div style="border-top:1px solid var(--dv);margin:8px 0"></div>${[['Instrument','#7cc4fa',4],['Book','#34d399',6]].map(([n,c,k])=>`<button><span class="dot" style="background:${c}"></span><span>${n}</span><small>${k}</small></button>`).join('')}<button style="color:var(--am)">${i('plus')}<span>New category</span></button></div><div class="pnl">${det}</div></div></div>${mwin()}`};
+/* ---------- 2 One question at a time ---------- */
+const queue=()=>sugs().filter(g=>!S.skip.includes(g.id));
+const v2=()=>{const q=queue(),n=sugs().length;
+ const note=n&&!S.hid?`<div class="sug" style="margin:0 0 8px"><div class="top"><span><span class="sky" style="display:inline-block;vertical-align:-3px;margin-right:8px">${i('sparkles')}</span>${n==1?'1 group of names looks':n+' groups of names look'} alike</span><button class="lk am" ${a('q0')}>Review</button>${sq('x','Hide',a('hid'))}</div></div>`:'';
+ const base=reader('sc')+scoresPop('',note);if(!S.q2)return base;
+ let b,ft='',sub;const D=S.D;
+ if(S.man){const f=S.f,sel=S.sel;sub='Pick the names that belong together';b=`<div class="seg">${['c','g','k'].map(x=>`<button class="${x==f?'on':''}" ${a('mf',x)}>${FN[x]}</button>`).join('')}</div><div class="fld" style="margin:12px 0 8px">${i('search')}<input id="q" data-i="q" value="${esc(S.q)}" placeholder="Search" aria-label="Search names"></div>${sel.length?`<div class="wrap" style="margin-bottom:8px">${sel.map(v=>`<button class="af" ${a('tk',v)}>${esc(v)}${i('x')}</button>`).join('')}</div>`:''}${vals(f).filter(v=>v.toLowerCase().includes(S.q.toLowerCase())).map(v=>`<button class="row" ${a('tk',v)} aria-pressed="${sel.includes(v)}">${ck(sel.includes(v))}<span class="g el">${esc(v)}</span><span class="n">${sc(has(f,v).length)}</span></button>`).join('')}`;ft=bt('Back',a('man'))+bt(sel.length>1?`Compare ${sel.length} names`:'Compare',a('cmpr'),'a',sel.length<2)}
+ else if(D){const hand=D.sg==null;sub=hand?`${FN[D.f]} · your own pick`:`${FN[D.f]} · ${S.ans+1} of ${S.ans+q.length}`;
+  b=`${hand?'':`<div class="pg" style="margin-bottom:18px"><i style="width:${S.ans/(S.ans+q.length)*100}%"></i></div>`}<div class="h" style="font-size:26px">${hand?'Make these one name?':`Is this the same ${{c:'composer',g:'genre',k:'tag'}[D.f]}?`}</div><p class="mu" style="font-size:13px;margin:4px 0 16px">${esc(D.w||'Check the titles, then choose the name to keep.')}</p>
+  <div class="qs">${D.v.map(v=>{const on=D.on.includes(v),k=on&&D.cu==null&&D.k==v,h=has(D.f,v);return `<div class="q ${k?'on':''} ${on?'':'out'}"><span class="nm">${esc(v)}</span><small>${sc(h.length)}</small><ul>${h.slice(0,4).map(s=>`<li>${i('file-music')}<span class="el">${esc(s.t)}</span></li>`).join('')}${h.length>4?`<li class="mu">and ${h.length-4} more</li>`:''}</ul>${on?`<button class="kp ${k?'on':''}" style="margin:0;min-height:44px;border-radius:12px" ${a('dKeep',v)}>${k?'Kept':'Keep this name'}</button>`:bt('Put back',a('dOn',v),'o w')}${D.v.length>2&&on?`<button class="lk" style="justify-content:center;margin-top:4px" ${a('dOn',v)}>Leave out</button>`:''}</div>`}).join('')}</div>${cuField(D)}${sum(D)}`;
+  ft=hand?bt('Cancel',a('nextq'))+bt('Merge',a('dGo'),'a',!ok(D)):bt('Later',a('later',D.sg))+bt('Not the same',a('no',D.sg))+bt('Same, merge',a('dGo'),'a',!ok(D))}
+ else{sub='All reviewed';b=`<div class="h" style="font-size:26px">${S.skip.length?`${S.skip.length} left for later`:n?'Some look alike again':'No look-alikes left'}</div><p class="mu" style="font-size:13px;margin:4px 0 20px">Everything you answered is below. You can still take any of it back.</p>${past()}`;ft=(n?bt('Review the rest',a('q1')):'')+bt('Done',a('q2x'),'a')}
+ return base+`<div class="dim"></div><div class="pop win" style="height:min(740px,calc(100% - 32px))"><div class="hd"><div><span class="h">Same name?</span><small>${sub}</small></div>${S.man?'':`<button class="lk am" ${a('man')}>${i('hand-click')}Pick names myself</button>`}${sq('x','Close',a('q2x'))}</div><div class="body" data-s="q2">${b}</div><div class="ft">${ft}</div></div>`};
+/* ---------- 3 Piles ---------- */
+const v3=()=>{
+ if(!S.w3)return reader('to')+`<div class="menu" style="right:10px;top:62px;width:270px"><div class="lab" style="padding:10px 12px 4px">Library</div><button>${i('notebook')}Logbook</button><button>${i('users-group')}Ensemble</button><button ${a('w3')}>${i('stack-2')}<span style="flex:1">Tidy names</span>${sugs().length?`<span class="sky" style="font-size:12px;display:flex;align-items:center;gap:3px">${i('sparkles')}${sugs().length}</span>`:''}</button><button>${i('trash')}Trash</button><button>${i('refresh')}Sync</button><hr><button>${i('cloud-upload')}Backup</button></div>`;
+ const f=S.f,mine=S.piles.filter(p=>p.f==f),inP=new Set(mine.flatMap(p=>p.v)),g=sugs(f).filter(x=>!x.v.some(v=>inP.has(v))),inG=new Set(g.flatMap(x=>x.v));
+ const chip=v=>`<button class="chip ${S.pk==v?'sel':''}" data-drag="${esc(v)}" ${a('pk',v)}>${esc(v)} <small>${has(f,v).length}</small></button>`;
+ const n=S.piles.reduce((t,p)=>t+dn(p),0);
+ return reader('to')+`<div class="dim"></div><div class="pop win" style="height:min(760px,calc(100% - 32px))"><div class="hd"><div><span class="h">Tidy names</span><small>Drag a name onto another to pile them up. Or tap one, then the other.</small></div>${sq('history','Past merges',a('past'))}${sq('x','Close',a('w3'))}</div><div class="body" data-s="w3"><div class="seg">${['c','g','k'].map(x=>`<button class="${x==f?'on':''}" ${a('mf',x)}>${FN[x]}${S.piles.some(p=>p.f==x)?` · ${S.piles.filter(p=>p.f==x).length}`:''}</button>`).join('')}</div>
+ ${mine.length?`<div class="lab" style="margin:18px 0 8px">Your piles</div><div class="wrap">${mine.map(p=>{const x=S.piles.indexOf(p);return `<button class="pile" data-drag="#${x}" ${a('po',x)}><b class="el">${esc(into(p))}</b><small class="el">${esc(list(p.on.filter(v=>v!=into(p))))}</small><small>${sc(dn(p))} ${dn(p)==1?'changes':'change'}</small></button>`}).join('')}</div>`:''}
+ ${g.length?`<div class="lab" style="margin-top:18px"><span class="sky">${i('sparkles')}</span>Look alike · ${g.length}</div>${g.map(x=>`<div class="dash"><div class="wrap">${x.v.map(chip).join('')}</div><div style="display:flex;align-items:center;flex-wrap:wrap;margin-top:4px"><small style="flex:1;min-width:150px">${esc(x.w)}</small><button class="lk am" ${a('pg',x.id)}>Pile up</button><button class="lk" ${a('no',x.id)}>Not the same</button></div></div>`).join('')}`:''}
+ <div class="lab" style="margin:20px 0 8px">${mine.length||g.length?'All other':'All'} ${FP[f]}</div><div class="wrap">${vals(f).filter(v=>!inP.has(v)&&!inG.has(v)).map(chip).join('')}</div></div>
+ <div class="ft"><span class="ftxt" style="flex:1;font-size:13px">${S.piles.length?`<b style="font-weight:600;color:#fff">${S.piles.length==1?'1 pile':S.piles.length+' piles'}</b> · ${n==1?'1 change':n+' changes'}`:'<span class="mu">Nothing changes until you press Merge.</span>'}</span>${S.piles.length?bt('Clear',a('pc')):''}${bt('Merge…',a('rv'),'a',!S.piles.length)}</div></div>${mwin()}
+ ${S.rv?`<div class="dim"></div><div class="pop win" style="width:min(500px,calc(100% - 32px));height:auto;max-height:calc(100% - 48px)"><div class="hd"><div class="h">Merge ${S.piles.length==1?'1 pile':S.piles.length+' piles'}?</div></div><div class="body">${S.piles.map(p=>`<div class="m"><div class="g" style="padding:9px 0"><small>${FN[p.f]} · ${esc(list(p.on.filter(v=>v!=into(p))))}</small><b>${esc(into(p))}</b></div><span class="mu">${sc(dn(p))}</span></div>`).join('')}</div><div class="ft">${bt('Cancel',a('rv'))}${bt('Merge',a('pm'),'a')}</div></div>`:''}`};
+/* ---------- 4 Filters ---------- */
+const v4=()=>{const D=S.D;
+ if(!S.fo)return reader('sc')+scoresPop();
+ if(D)return reader('sc')+scoresPop(drawer(`<small>The list shows the ${sc(hits().length)} with these names.</small>${rows(D)}`,bt(ok(D)?`Merge, change ${sc(dn(D))}`:'Merge',a('dGo'),'a w',!ok(D)),`Merge ${D.v.length} ${FP[D.f]}`,'d0'));
+ const sec=f=>{const t=S.tick[f],vs=vals(f),op=S.cl==f,g=sugs(f),near=g.find(x=>x.v.some(v=>t.includes(v))&&x.v.some(v=>!t.includes(v))),full=g.find(x=>x.v.length==t.length&&x.v.every(v=>t.includes(v))),q=op?S.q.toLowerCase():'',pin=S.pin||[];
+  const box=vs.length>8?`<button class="row" style="padding:0 2px;min-height:40px" ${a('cl',f)} aria-expanded="${op}"><span class="g el" style="font-size:12px;color:${t.length?'var(--am)':'var(--t3)'}">${esc(t.length?list(t):'Any')}</span><span class="n">${vs.length}</span>${i(op?'chevron-up':'chevron-down')}</button>${op?`<div class="fld">${i('search')}<input id="q" data-i="q" value="${esc(S.q)}" placeholder="Search" aria-label="Search names"></div><div style="max-height:244px;overflow:auto;margin-top:4px" data-s="cl">${vs.filter(v=>v.toLowerCase().includes(q)).sort((x,y)=>pin.includes(y)-pin.includes(x)).map(v=>`<button class="row" style="min-height:40px;padding:0 4px" ${a('ft',f,v)} aria-pressed="${t.includes(v)}">${ck(t.includes(v))}<span class="g el">${esc(v)}</span><span class="n">${has(f,v).length}</span></button>`).join('')}</div>`:''}`:`<div class="wrap" style="margin-top:4px">${vs.map(v=>`<button class="pill ${t.includes(v)?'on':''}" ${a('ft',f,v)}>${esc(v)}</button>`).join('')}</div>`;
+  return `<section><div class="lab" style="min-height:40px">${FN[f]}${g.length?`<button class="lk" ${a('la',f)} aria-expanded="${S.la==f}"><span class="sky">${i('sparkles')}</span>${g.length} look alike ${i(S.la==f?'chevron-up':'chevron-down')}</button>`:''}</div>${S.la==f?g.map(x=>`<button class="sug" style="width:100%;margin:0 0 6px" ${a('tg',x.id)}><span class="top"><span>${esc(x.v.join(' · '))}</span><span class="mu">Tick</span></span></button>`).join(''):''}${box}
+  ${near?`<div class="sug"><div class="in" style="padding:10px 12px 2px"><span class="sky" style="display:inline-block;vertical-align:-3px">${i('sparkles')}</span> Looks the same: ${esc(list(near.v.filter(v=>!t.includes(v))))}<div><button class="lk am" style="margin-left:-10px" ${a('tg',near.id)}>Tick too</button><button class="lk" ${a('no',near.id)}>Not the same</button></div></div></div>`:''}
+  ${t.length>1?`<div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">${bt(i('arrow-merge')+`Merge these ${t.length}…`,a('fm',f),'o')}${full?`<button class="lk" ${a('no',full.id)}>Not the same</button>`:''}</div>`:''}</section>`};
+ return reader('sc')+scoresPop(scrim+drawer(sec('g')+sec('c')+sec('k')+others()+`<button class="lk" style="margin-left:-10px" ${a('past')}>${i('history')}Past merges</button>`,bt(`Show ${sc(hits().length)}`,a('filt'),'a w')))};
+/* ---------- 5 From a score ---------- */
+const v5=()=>{const s=S.sc[S.id??0],X=S.X;
+ const win=(hd,b,ft='')=>reader('',s)+`<div class="dim"></div><div class="pop win" style="width:min(620px,calc(100% - 32px));height:min(640px,calc(100% - 32px))">${hd}<div class="body" data-s="${X?'x5':'w5'}">${b}</div>${ft}</div>`;
+ if(!X){const line=f=>{const v=s[f].find(x=>sugs(f).some(g=>g.v.includes(x)));if(!v)return'';const g=sugs(f).find(g=>g.v.includes(v));return `<div class="hint"><span><span class="sky" style="display:inline-block;vertical-align:-3px">${i('sparkles')}</span> Also in your library as ${g.v.filter(x=>x!=v).map(x=>`“${esc(x)}”`).join(' and ')}</span><span><button class="lk am" style="margin-left:-10px" ${a('fx',f,v,1)}>Fix…</button><button class="lk" ${a('no',g.id)}>Not the same</button></span></div>`};
+  const pr=(f,l)=>`<div class="pr">${i(FI[f])}<span>${l}</span><div><div class="wrap">${s[f].map(v=>`<button class="vc ${f=='c'?'c':''}" ${a('vm',f,v)}>${esc(v)} ${i('chevron-down')}</button>`).join('')}<span class="vc" style="background:none;border:1px solid var(--fa)">${i('plus')}Add</span></div>${S.menu&&S.menu[0]==f?`<div class="menu" style="position:relative;margin-top:6px;max-width:310px"><button ${a('fx',f,S.menu[1],'')}>${i('pencil')}Fix this name everywhere…</button><button>${i('list-search')}Show ${sc(has(f,S.menu[1]).length)} with it</button><button ${a('past')}>${i('history')}Past merges</button><hr><button style="color:var(--rose)">${i('x')}Take off this score</button></div>`:''}${line(f)}</div></div>`;
+  return win(`<div class="hd"><div><span class="h">${esc(s.t)}</span><small>Metadata</small></div>${sq('x','Close',a('nop'))}</div>`,`<div class="seg" style="margin-bottom:8px"><button class="on">Properties</button><button>Setlists</button><button class="wide">MIDI</button><button>File</button></div>${pr('c','Composers')}${pr('g','Genres')}${pr('k','Tags')}<div class="pr">${i('star')}<span>Rating</span><div style="padding-top:7px;color:var(--fa)">${i('star').repeat(5)}</div></div><div class="pr">${i('circle-half')}<span>Difficulty</span><div class="mu" style="padding-top:8px">Add</div></div>`)}
+ const f=X.f,to=X.to.trim(),also=X.also.filter(v=>v!=to),hit=!to?[]:X.one?chg(f,[X.from],to).filter(x=>x.id==s.id):chg(f,[X.from,...also],to),g=sugs(f).find(g=>g.v.includes(X.from));
+ const cand=X.typed&&to?vals(f).filter(v=>v!=to&&v!=X.from&&v.toLowerCase().includes(to.toLowerCase())).slice(0,4):[];
+ const sg=(g?g.v:[]).filter(v=>v!=X.from),rest=[...new Set([...sg,...X.also])].filter(v=>v!=to);
+ const sm=v=>`<small class="el">${sc(has(f,v).length)} · ${esc(list(has(f,v).map(x=>x.t)))}</small>`;
+ const pick=cand.length?cand:sg.filter(v=>v!=to);
+ return win(`<div class="hd" style="padding-left:8px">${sq('chevron-left','Back',a('xb'))}<div><span class="h">Fix “${esc(X.from)}”</span><small>${FN[f]}</small></div></div>`,`<div class="lab" style="margin-bottom:8px">Right name</div><div class="fld"><input id="to" data-i="to" value="${esc(X.to)}" aria-label="Right name"></div>
+ ${pick.length?`<div class="wrap" style="margin-top:8px">${pick.map(v=>`<button class="pill" style="min-height:40px;border-color:rgba(56,189,248,.45);background:rgba(56,189,248,.08)" ${a('xt',v)}>${esc(v)} <span class="mu">${has(f,v).length}</span></button>`).join('')}</div>`:''}
+ <div class="lab" style="margin:20px 0 8px">Change it in</div><div class="seg"><button class="${X.one?'':'on'}" ${a('xo','')}>Every score</button><button class="${X.one?'on':''}" ${a('xo',1)}>This score only</button></div>
+ ${X.one?'':`<div class="lab" style="margin:20px 0 4px">Change these spellings</div><div class="m"><div class="l">${ck(true)}<span class="g"><b>${esc(X.from)}</b>${sm(X.from)}</span></div></div>${rest.map(v=>`<div class="m"><button class="l" ${a('xa',v)} aria-pressed="${X.also.includes(v)}">${ck(X.also.includes(v))}<span class="g"><b>${esc(v)}</b>${sg.includes(v)?' <span class="sky" style="font-size:12px;margin-left:4px">looks alike</span>':''}${sm(v)}</span></button></div>`).join('')}
+ ${X.add?`<div class="fld" style="margin-top:10px">${i('search')}<input id="q" data-i="q" value="${esc(S.q)}" placeholder="Search ${FP[f]}" aria-label="Search names"></div>${vals(f).filter(v=>v!=X.from&&v!=to&&!rest.includes(v)&&v.toLowerCase().includes(S.q.toLowerCase())).slice(0,6).map(v=>`<button class="row" ${a('xa',v)}>${ck(false)}<span class="g">${esc(v)}</span><span class="n">${sc(has(f,v).length)}</span></button>`).join('')}`:`<button class="lk am" style="margin:6px 0 0 -10px" ${a('xadd')}>${i('plus')}Another spelling…</button>`}`}`,
+ `<div class="ft"><span class="mu ftxt" style="flex:1;font-size:13px">${hit.length?`Becomes “${esc(to)}”`:'Type or pick the right name'}</span>${bt(hit.length?`Change ${sc(hit.length)}`:'Change',a('xgo'),'a',!hit.length)}</div>`)};
+const V=[,v1,v2,v3,v4,v5];
+/* ---------- actions ---------- */
+const nextQ=()=>{const g=queue()[0];S.man=false;S.sel=null;S.D=g?{...mk(g.f,g.v,g.k,g.w),sg:g.id}:null};
+const sel=id=>setTimeout(()=>$(id)?.select());
+const A={nop(){},filt(){if(W==4){S.fo=!S.fo;S.D=null}},reset(){S.tick={c:[],g:[],k:[]}},clr(f){S.tick[f]=[];S.D=null},past(){S.past=!S.past;if(W==5)S.menu=null},
+undo(x){undo(+x);S.toast=null},ask(x){S.no.splice(x,1);S.toast=null},undoT(){for(let k=S.toast.n;k--;)undo(S.mg.length-1);S.toast=null;if(S.back0){Object.assign(S,S.back0);S.back0=null}if(W==2&&S.q2&&!S.man){if(S.ans)S.ans--;nextQ()}},
+dOn(v){const D=S.D;D.on=D.on.includes(v)?D.on.filter(x=>x!=v):D.v.filter(x=>x==v||D.on.includes(x));if(!D.on.includes(D.k)&&D.on.length)D.k=D.on[0]},dKeep(v){const D=S.D;D.k=v;D.cu=null;if(!D.on.includes(v))D.on.push(v)},dCu(){S.D.cu=S.D.cu==null?S.D.k:null;sel('cu')},
+dGo(){const D=S.D,to=into(D),ts=structuredClone(S.tick);merge(D.f,D.on,to);S.D=null;S.mw=false;S.sel=null;S.q='';S.back0=null;if(W==4){S.back0={tick:ts};S.tick[D.f]=[to];S.fo=false;S.cl=null}if(W==2){if(D.sg!=null)S.ans++;nextQ()}},
+no(id){const g=sugs().find(x=>x.id==id);S.no.push({f:g.f,v:g.v});S.D=null;S.back0=null;if(W==2){S.ans++;nextQ()}say('Marked as not the same',0)},
+w1(f){S.w1=true;S.f=f;S.open=true;S.D=S.sel=S.menu=null;S.q='';const g=sugs(f)[0];if(g)A.sg(g.id)},w1b(){S.open=false},w1x(){S.w1=false;S.D=S.sel=null},
+sg(id){const g=sugs().find(x=>x.id==id);S.D=S.D&&S.D.sg==id?null:{...mk(g.f,g.v,g.k),sg:+id}},
+selm(v){S.sel=S.sel?null:v?[v]:[];S.menu=S.D=null},tk(v){S.sel=S.sel.includes(v)?S.sel.filter(x=>x!=v):[...S.sel,v]},mn(v){S.menu=S.menu==v?null:v},
+mwin(){S.D=mk(S.f,S.sel);S.mw=true},rn(v){S.menu=null;S.D=mk(S.f,[v]);S.D.cu=v;S.mw=true;sel('cu')},mx(){S.mw=false;S.D=null},
+q0(){S.q2=true;nextQ()},q1(){S.skip=[];nextQ()},q2x(){S.q2=false;S.D=null;S.man=false;S.skip=[]},hid(){S.hid=true},later(id){S.skip.push(+id);nextQ()},nextq(){nextQ()},
+man(){if(S.man)nextQ();else{S.man=true;S.sel=[];S.q='';S.D=null}},mf(f){S.f=f;S.q='';S.pk=null;if(S.sel)S.sel=[]},cmpr(){S.D=mk(S.f,S.sel);S.man=false},
+w3(){S.w3=!S.w3},pk(v){if(S.pk&&S.pk!=v)pile(S.pk,v);else S.pk=S.pk==v?null:v},pg(id){const g=sugs().find(x=>x.id==id);S.piles.push(mk(g.f,g.v,g.k));S.pk=null},
+po(x){if(S.pk)return pile(S.pk,'#'+x);S.pi=+x;S.D=structuredClone(S.piles[x]);S.mw=true},pdone(){const D=S.D;D.v=[...D.on];S.piles[S.pi]=D;S.mw=false;S.D=null},split(){S.piles.splice(S.pi,1);S.mw=false;S.D=null},pc(){S.piles=[]},rv(){S.rv=!S.rv},
+pm(){const ps=S.piles;S.back0={piles:ps};ps.forEach(p=>merge(p.f,p.on,into(p),null,1));const ids=new Set(S.mg.slice(-ps.length).flatMap(m=>m.b.map(b=>b[0])));S.piles=[];S.rv=false;say(`${ps.length==1?'1 pile':ps.length+' piles'} merged, ${sc(ids.size)} changed`,ps.length)},
+cl(f){S.cl=S.cl==f?null:f;S.pin=[...S.tick[f]];S.q=''},la(f){S.la=S.la==f?null:f},ft(f,v){const t=S.tick[f];S.tick[f]=t.includes(v)?t.filter(x=>x!=v):[...t,v]},tg(id){const g=sugs().find(x=>x.id==id);S.tick[g.f]=[...new Set([...S.tick[g.f],...g.v])];S.la=null},fm(f){S.D=mk(f,S.tick[f],(sugs(f).find(g=>S.tick[f].includes(g.k))||{}).k)},d0(){S.D=null},
+vm(f,v){S.menu=S.menu&&S.menu[1]==v?null:[f,v]},fx(f,v,h){const g=sugs(f).find(g=>g.v.includes(v));S.menu=null;S.q='';S.X={f,from:v,to:h&&g&&g.k!=v?g.k:v,also:[],one:false}},xt(v){S.X.to=v;S.X.typed=false},xo(o){S.X.one=!!o},xa(v){const X=S.X;X.also=X.also.includes(v)?X.also.filter(x=>x!=v):[...X.also,v];X.add=false;S.q=''},xadd(){S.X.add=true;sel('q')},xb(){S.X=null},
+xgo(){const X=S.X,to=X.to.trim();merge(X.f,X.one?[X.from]:[...new Set([X.from,...X.also])],to,X.one?[S.id??0]:null);S.X=null}};
+function pile(x,y){const f=S.f,get=k=>k[0]=='#'?S.piles[+k.slice(1)]:mk(f,[k]);if(x==y)return;const P=get(x),Q=get(y),n=mk(f,[...Q.v,...P.v],y[0]=='#'||P.v.length<2?Q.k:P.k);n.cu=Q.cu;S.piles=S.piles.filter(p=>p!=P&&p!=Q);S.piles.push(n);S.pk=null}
+/* ---------- workflows and their steps ---------- */
+const at=t=>S.sc.findIndex(s=>s.t==t);
+const WF=[,
+{n:'Categories window',s:'All your names in one place',d:'Composer, Genre and Tags join the window that already merges your own categories. Look-alikes sit on top of the full list.',
+ good:'One place for everything, including later clean-ups. It builds on the window and merge you already have.',bad:'You have to go there yourself, and a big library makes a long list.',
+ st:[['Start in Filters','Composer, Genre and Tags get Edit, like your own categories.',()=>{}],['Review a look-alike','Untick a name that doesn’t belong and choose the one to keep.',()=>A.w1('c')],['Pick by hand','Select to merge ticks any names, here “Folk song” and “Traditional”.',()=>{A.w1('c');A.selm();S.sel=['Folk song','Traditional']}],['Choose the name','The same choice for both routes: what’s in, what’s kept, how many change.',()=>{A.w1('c');A.selm();S.sel=['Folk song','Traditional'];A.mwin()}],['Result','Merged, with Undo. Past merges is at the end of the list.',()=>{A.w1('c');A.dGo()}]]},
+{n:'One question at a time',s:'A short review with the titles',d:'The app asks about one group of look-alikes at a time and shows the scores behind each name, so you can judge. Your own picks get the same question.',
+ good:'The easiest to answer safely: you see the titles. You can stop halfway.',bad:'It asks for your attention, and merging by hand takes a step more. There’s no list where you simply browse and rename.',
+ st:[['A line in Scores','It shows only when names look alike. Tools gets a “Same name?” item too, for when it’s hidden.',()=>{}],['Answer the question','Same, Not the same or Later. The next question follows.',()=>A.q0()],['A doubtful one','“Schumann” could be Robert or Clara. The titles tell.',()=>{A.q0();while(S.D.sg!=3)A.dGo();S.toast=null}],['Pick by hand','Pick names myself: tick any names, then compare them.',()=>{A.q0();A.man();S.sel=['Amy Beach','Mrs. H.H.A. Beach']}],['Result','What you answered, each with its own Undo or Ask again.',()=>{A.q0();while(S.D)S.D.sg==4?A.no(4):A.dGo();S.toast=null}]]},
+{n:'Piles',s:'Drag names together, merge at the end',d:'All names lie on a board. You drag names onto each other or accept a suggested pile, and nothing changes until you merge all piles in one go.',
+ good:'Quick for a big first clean-up, and nothing changes while you sort.',bad:'Dragging across hundreds of names is work, and it’s a new tool for something you do rarely.',
+ st:[['Start in Tools','A new item in the Library group.',()=>{}],['Suggested piles','Look-alikes lie together. Pile up accepts a group.',()=>A.w3()],['Pile up by hand','Drag “Folk song” onto “Traditional”, or tap one and then the other.',()=>{A.w3();A.pg(0);A.pg(1);pile('Folk song','Traditional')}],['Change a pile','Tap a pile to choose the name on top or take a name out.',()=>{A.w3();A.pg(0);A.pg(1);A.po(0)}],['Check and merge','All piles, from every tab, in one list.',()=>{A.w3();A.pg(0);A.pg(1);pile('Folk song','Traditional');S.f='k';pile('Xmas','Christmas');S.f='c';A.rv()}],['Result','One Undo takes them all back. Past merges is the clock at the top.',()=>{A.w3();A.pg(0);A.pg(1);pile('Folk song','Traditional');A.pm()}]]},
+{n:'Tick them in Filters',s:'See the scores, then merge',d:'You can already tick “Bach” and “J.S. Bach” in Filters to see all of them. Now you can make them one from there, with the real list behind it.',
+ good:'No new screen, and you see every score that will change.',bad:'Filters gets busier, and merging is hidden until you tick two names. Cleaning up everything in one sitting is slow.',
+ st:[['Tick a name','The app says which others look the same.',()=>{S.fo=true;S.cl='c';S.tick.c=['Bach'];S.q='bach'}],['Or start from look-alikes','Each group ticks its names at once.',()=>{S.fo=true;S.la='c'}],['Pick by hand','Tick any names, then Merge these.',()=>{S.fo=true;S.cl='c';S.pin=S.tick.c=['Folk song','Traditional']}],['Choose the name','The list behind shows old and new for each score.',()=>{S.fo=true;S.tick.c=['Bach','J.S. Bach','Johann Sebastian Bach'];A.fm('c')}],['Result','The list now has one name, still filtered by it.',()=>{S.fo=true;S.tick.c=['Bach','J.S. Bach','Johann Sebastian Bach'];A.fm('c');A.dGo()}]]},
+{n:'Fix it from a score',s:'When you see a wrong name',d:'You’re in a score’s Metadata and the name is wrong. Fix it there, for every score that has it, and take other spellings along.',
+ good:'You fix a name the moment you see it, on a screen you know.',bad:'No overview: you only meet a look-alike if you open one of its scores.',
+ st:[['See it in Metadata','A line says the name is spelled differently elsewhere.',()=>{S.id=at('Sheep May Safely Graze')}],['Fix it everywhere','The right name is filled in. Tick the other spelling to take it along.',()=>{S.id=at('Sheep May Safely Graze');A.fx('c','Bach',1);S.X.also=['J.S. Bach']}],['Fix by hand','Tap any name. “Xmas” has no look-alike.',()=>{S.id=at('Silent Night');A.vm('k','Xmas')}],['Type the right name','Type or pick it. Another spelling… adds more.',()=>{S.id=at('Silent Night');A.fx('k','Xmas','');S.X.to='Christmas'}],['Result','This score and all the others have the new name.',()=>{S.id=at('Sheep May Safely Graze');A.fx('c','Bach',1);S.X.also=['J.S. Bach'];A.xgo()}]]}];
+/* ---------- page ---------- */
+function draw(){const app=$('app'),pos={},fo=document.activeElement,fid=app.contains(fo)&&fo.id,c=fid&&fo.selectionStart;app.querySelectorAll('[data-s]').forEach(e=>pos[e.dataset.s]=e.scrollTop);
+ app.innerHTML=V[W]()+pastWin()+(S.toast?`<div class="toast" role="status"><div><span>${esc(S.toast.msg)}</span>${S.toast.n?`<button ${a('undoT')}>Undo</button>`:'<span></span>'}</div></div>`:'');
+ app.querySelectorAll('[data-s]').forEach(e=>{if(pos[e.dataset.s])e.scrollTop=pos[e.dataset.s]});if(fid&&$(fid)){$(fid).focus();try{$(fid).setSelectionRange(c,c)}catch{}}}
+function fit(){const[w,h]=SZ[size],k=Math.min(1,(document.querySelector('main').clientWidth-16)/w);$('app').style.cssText=`width:${w}px;height:${h}px;transform:scale(${k})`;$('box').style.cssText=`width:${w*k}px;height:${h*k}px`}
+function go(n){step=n;clearTimeout(timer);fresh();WF[W].st[n][2]();$('app').innerHTML='';draw();page()}
+function page(){const w=WF[W];$('tabs').innerHTML=WF.slice(1).map((x,k)=>`<button data-w="${k+1}" class="${k+1==W?'on':''}"><b>${k+1}. ${x.n}</b>${x.s}</button>`).join('');$('wt').textContent=W+'. '+w.n;$('wd').textContent=w.d;$('steps').innerHTML=w.st.map((x,k)=>`<li><button data-st="${k}" class="${k==step?'on':''}"><b>${k+1}. ${x[0]}</b>${x[1]}</button></li>`).join('');
+ $('sizes').innerHTML=Object.entries(SZ).map(([k,x])=>`<button data-z="${k}" class="${k==size?'on':''}">${x[2]}</button>`).join('');$('pc').innerHTML=`<p><b>Good:</b> ${w.good}</p><p><b>Less good:</b> ${w.bad}</p>`}
+let drag=null,noClick=false;
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;if(d.w){W=+d.w;go(0)}else if(d.st)go(+d.st);else if(d.z){size=d.z;fit();page()}else if(t.id=='again')go(0)});
+$('app').addEventListener('click',e=>{if(noClick){noClick=false;return}const t=e.target.closest('[data-a]');if(!t||t.disabled)return;const[n,...x]=t.dataset.a.split('|');if(!A[n])return;A[n](...x);if(step>=0){step=-1;page()}draw()});
+$('app').addEventListener('input',e=>{const k=e.target.dataset.i,v=e.target.value;if(k=='q')S.q=v;if(k=='cu')S.D.cu=v;if(k=='to'){S.X.to=v;S.X.typed=true}draw()});
+$('app').addEventListener('pointerdown',e=>{noClick=false;const t=e.target.closest('[data-drag]');if(t)drag={v:t.dataset.drag,x:e.clientX,y:e.clientY,t:t.innerText.split('\n')[0]}});
+addEventListener('pointermove',e=>{if(!drag)return;if(!drag.g){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;drag.g=document.createElement('div');drag.g.className='ghost';drag.g.textContent=drag.t;document.body.append(drag.g)}
+ drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px';document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));const o=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drag]');drag.o=o&&o.dataset.drag!=drag.v?o.dataset.drag:null;if(drag.o)o.classList.add('over')});
+addEventListener('pointerup',()=>{if(!drag)return;const d=drag;drag=null;if(!d.g)return;d.g.remove();noClick=true;setTimeout(()=>noClick=false,50);if(d.o){pile(d.v,d.o);step=-1;page()}draw()});
+addEventListener('pointercancel',()=>{drag?.g?.remove();drag=null});
+$('tot').textContent=BASE.length;
+$('cmp').innerHTML=`<tr><th></th>${WF.slice(1).map((w,k)=>`<th>${k+1}. ${w.n}</th>`).join('')}</tr>`+[['Starts in','Filters, Edit beside Composer','A line in Scores','Tools','Filters','A score’s Metadata'],['Look-alikes','On top of the full list','One question each','Loose piles to accept','Beside the names you tick','On the score you’re in'],['By hand','Tick names, or ⋯ on one','Tick names, then compare','Drag, or tap two','Tick names','Type the right name'],['Changes happen','Per merge','Per answer','All piles at once','Per merge','Per fix'],['Best for','Any clean-up, now and later','Being sure','A first big clean-up','Checking the scores','One wrong name'],['Work to build','Medium','Medium','Large','Medium','Small to medium']].map(r=>`<tr><th>${r[0]}</th>${r.slice(1).map(x=>`<td>${x}</td>`).join('')}</tr>`).join('');
+addEventListener('resize',fit);const hs=/^#(\d)(?:\.(\d))?/.exec(location.hash);if(hs)W=+hs[1];fit();go(hs&&hs[2]?hs[2]-1:0);
+</script>
+</body>
+</html>
