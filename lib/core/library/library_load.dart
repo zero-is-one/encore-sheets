@@ -137,23 +137,25 @@ Future<void> _close() async {
   await store.close();
 }
 
-Future<void> _reloadIfChanged() async {
+Future<bool> _reloadIfChanged() async {
   final store = _store;
-  if (store == null) return;
+  if (store == null) return false;
   try {
     final version = await store.base.dataVersion();
-    if (version == _seenVersion) return;
+    if (version == _seenVersion) return false;
     final mark = await store.savedMark();
     if (mark != _seenMark) {
       final fresh = await store.read();
-      if (!identical(store, _store)) return;
+      if (!identical(store, _store)) return false;
       if (fresh != null) Library.shared.adopt(fresh);
     }
     // Only now: failing that, the next look tries again.
     _seenVersion = version;
     _seenMark = mark;
+    return true;
   } on Object catch (e) {
     debugPrint('Could not reload the library: $e');
+    return false;
   }
 }
 

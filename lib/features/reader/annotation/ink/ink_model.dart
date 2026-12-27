@@ -96,6 +96,28 @@ class ScoreInk extends ChangeNotifier {
     }
   }
 
+  /// A score window, which changes no ink itself: takes in what the main app
+  /// saved behind the ink on screen.
+  static void readAgain() {
+    _all.removeWhere((_, ink) => !ink.hasListeners);
+    _covers.removeWhere((_, ink) => !ink.hasListeners);
+    for (final ink in [..._all.values]) {
+      if (!ink._asSaved) ink._takeIn(AppStorage.read('ink/${ink.id}'));
+    }
+    for (final ink in [..._covers.values]) {
+      ink._takeIn({
+        '0': ?AppStorage.readInkPage(ink.id, 0),
+        'layers': AppStorage.readInkLayers(ink.id),
+      });
+    }
+  }
+
+  void _takeIn(Map<String, Object?>? saved) {
+    pages.clear();
+    _read(saved ?? const {});
+    notifyListeners();
+  }
+
   /// What's saved is this ink.
   bool get _asSaved {
     final saved = ScoreInk._(id).._read(AppStorage.read('ink/$id') ?? const {});

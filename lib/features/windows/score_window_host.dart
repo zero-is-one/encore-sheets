@@ -10,6 +10,7 @@ import '../../core/models/score.dart';
 import '../../core/models/setlist.dart';
 import '../../core/storage/app_storage.dart';
 import '../../core/window_mode.dart';
+import '../reader/annotation/ink/ink_model.dart';
 import '../reader/practice/audio_library.dart';
 import 'score_window_link.dart';
 import 'score_windows.dart';
@@ -42,9 +43,13 @@ abstract final class ScoreWindowHost {
     });
   }
 
-  static void _look() {
-    unawaited(Library.reloadIfChanged());
+  static void _look() => unawaited(look());
+
+  @visibleForTesting
+  static Future<void> look() async {
     AudioLibrary.reloadIfChanged();
+    final changed = await Library.reloadIfChanged();
+    if (changed && !released.value) ScoreInk.readAgain();
   }
 
   @visibleForTesting
