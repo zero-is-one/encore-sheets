@@ -8,9 +8,9 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/kept_popover.dart';
 import '../../ensemble/shared/shared_scores.dart';
+import '../browse/add_to_setlist_menu.dart';
 import '../browse/list_popover_panel.dart';
 import '../open_reader.dart';
-import 'score_menus.dart';
 import 'score_summary.dart';
 
 /// The reader's title dropdown for the open score: the score on top
@@ -49,7 +49,7 @@ class ScoreDropdown extends StatefulWidget {
 }
 
 class _ScoreDropdownState extends State<ScoreDropdown> with ReopenAware {
-  /// Showing the "add to setlist" checklist instead.
+  /// Showing the Add to setlist picker instead.
   bool _adding = false;
 
   /// Opens on the score again, however it was left.
@@ -67,10 +67,16 @@ class _ScoreDropdownState extends State<ScoreDropdown> with ReopenAware {
   Widget _panel(BuildContext context) {
     final s = widget.score;
     if (_adding) {
-      return AddToSetlistMenu(
-        scoreIds: [s.id],
-        onDone: widget.onDismiss,
-        onCreated: widget.onEditSetlist,
+      final size = ListPopoverPanel.sizeOf(context, widget.top);
+      return SizedBox(
+        width: size.width,
+        child: AddToSetlistMenu(
+          scoreIds: [s.id],
+          size: size,
+          onDone: widget.onDismiss,
+          onBack: () => setState(() => _adding = false),
+          onCreated: widget.onEditSetlist,
+        ),
       );
     }
     return FrostedPanel(

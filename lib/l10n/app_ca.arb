@@ -363,7 +363,6 @@
   "scoreMenuAddToSetlist": "Afegeix al repertori…",
   "scoreMenuInSetlists": "{count, plural, =1{EN 1 REPERTORI} other{EN {count} REPERTORIS}}",
   "scoreMenuPosition": "{position} de {count}",
-  "scoreMenuAddToSetlistHeading": "AFEGEIX AL REPERTORI",
   "scoreMenuNewSetlistWithThis": "Repertori nou amb aquesta",
   "runningOrderNext": "Següent",
   "runningOrderPreviousPiece": "Obra anterior",

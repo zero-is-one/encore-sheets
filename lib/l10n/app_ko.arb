@@ -363,7 +363,6 @@
   "scoreMenuAddToSetlist": "세트리스트에 추가…",
   "scoreMenuInSetlists": "{count, plural, =1{세트리스트 1개에 포함} other{세트리스트 {count}개에 포함}}",
   "scoreMenuPosition": "{position}/{count}",
-  "scoreMenuAddToSetlistHeading": "세트리스트에 추가",
   "scoreMenuNewSetlistWithThis": "이 악보로 새 세트리스트",
   "runningOrderNext": "다음",
   "runningOrderPreviousPiece": "이전 곡",

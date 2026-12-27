@@ -363,7 +363,6 @@
   "scoreMenuAddToSetlist": "セットリストに追加…",
   "scoreMenuInSetlists": "{count, plural, =1{1 件のセットリストに収録} other{{count} 件のセットリストに収録}}",
   "scoreMenuPosition": "{position}/{count}",
-  "scoreMenuAddToSetlistHeading": "セットリストに追加",
   "scoreMenuNewSetlistWithThis": "これで新しいセットリストを作成",
   "runningOrderNext": "次へ",
   "runningOrderPreviousPiece": "前の曲",

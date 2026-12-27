@@ -23,10 +23,35 @@ class SetlistListRow extends StatelessWidget {
     this.folder = '',
     this.icon = false,
     super.key,
-  });
+  }) : partly = false,
+       place = null,
+       _choice = false;
+
+  /// One to tick (Add to setlist): it always leads with a check, and says
+  /// nothing of what's open in the reader.
+  const SetlistListRow.choice({
+    required this.setlist,
+    required bool this.selected,
+    required this.onTap,
+    this.partly = false,
+    this.place,
+    this.folder = '',
+    this.icon = false,
+    super.key,
+  }) : onMenu = null,
+       onLongPress = null,
+       _choice = true;
 
   final Setlist setlist;
   final VoidCallback onTap;
+
+  final bool _choice;
+
+  /// A choice only some of the scores are in.
+  final bool partly;
+
+  /// The score's place in a ticked choice ("7 of 12"), at the end of the row.
+  final String? place;
 
   /// The path of the folder it's in, to say beside it.
   final String folder;
@@ -50,7 +75,7 @@ class SetlistListRow extends StatelessWidget {
     final l10n = context.l10n;
     final selected = this.selected;
     final open = setlist.placeOf(setlist.position - 1);
-    return Tap(
+    final row = Tap(
       onTap: onTap,
       onLongPress: switch (onLongPress) {
         final long? => () => long(rectOf(context)),
@@ -59,17 +84,17 @@ class SetlistListRow extends StatelessWidget {
       radius: 10,
       color: selected ?? false
           ? EncoreColors.amber.withValues(alpha: 0.14)
-          : setlist.active
+          : _here
           ? EncoreColors.hereFill
           : Colors.transparent,
       child: HereBar(
-        here: setlist.active,
+        here: _here,
         child: Padding(
           padding: EdgeInsetsDirectional.fromSTEB(icon ? 26 : 12, 10, 16, 10),
           child: Row(
             children: [
               if (selected != null) ...[
-                SelectCheck(selected: selected),
+                SelectCheck(selected: selected, partly: partly),
                 const SizedBox(width: 12),
               ] else if (icon) ...[
                 const AppIcon(
@@ -80,10 +105,10 @@ class SetlistListRow extends StatelessWidget {
                 const SizedBox(width: 10),
               ],
               Expanded(child: _text(l10n)),
-              if (setlist.active) ...[
+              if (_here || place != null) ...[
                 const SizedBox(width: 12),
                 Text(
-                  l10n.setlistOpenPosition(open.number, open.of),
+                  place ?? l10n.setlistOpenPosition(open.number, open.of),
                   style: EncoreText.sans(
                     size: TextSize.caption,
                     weight: FontWeight.w600,
@@ -92,7 +117,9 @@ class SetlistListRow extends StatelessWidget {
                 ),
               ],
               const SizedBox(width: 8),
-              if (selected != null)
+              if (_choice)
+                const SizedBox(height: 36)
+              else if (selected != null)
                 const SizedBox.square(dimension: 36)
               else if (onMenu case final menu?)
                 Builder(
@@ -118,7 +145,12 @@ class SetlistListRow extends StatelessWidget {
         ),
       ),
     );
+    if (!_choice) return row;
+    return Semantics(checked: selected, mixed: partly, child: row);
   }
+
+  /// The one open in the reader, where that's said.
+  bool get _here => setlist.active && !_choice;
 
   Widget _name() => Text(
     setlist.name,
@@ -143,7 +175,7 @@ class SetlistListRow extends StatelessWidget {
   Widget _text(AppLocalizations l10n) => Row(
     children: [
       Flexible(flex: 3, child: _name()),
-      if (setlist.active) _openPill(),
+      if (_here) _openPill(),
       const SizedBox(width: 10),
       Flexible(
         flex: folder.isEmpty ? 2 : 3,

@@ -363,7 +363,6 @@
   "scoreMenuAddToSetlist": "Lisää settilistaan…",
   "scoreMenuInSetlists": "{count, plural, =1{1 SETTILISTASSA} other{{count} SETTILISTASSA}}",
   "scoreMenuPosition": "{position}/{count}",
-  "scoreMenuAddToSetlistHeading": "LISÄÄ SETTILISTAAN",
   "scoreMenuNewSetlistWithThis": "Uusi settilista tällä",
   "runningOrderNext": "Seuraava",
   "runningOrderPreviousPiece": "Edellinen kappale",

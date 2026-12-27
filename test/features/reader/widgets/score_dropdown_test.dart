@@ -1,7 +1,8 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/core/widgets/kept_popover.dart';
+import 'package:encore_sheets/features/reader/browse/add_to_setlist_menu.dart';
 import 'package:encore_sheets/features/reader/widgets/score_dropdown.dart';
-import 'package:encore_sheets/features/reader/widgets/score_menus.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -80,10 +81,6 @@ void main() {
     await tester.tap(add);
     await tester.pumpAndSettle();
     expect(tester.getRect(find.byType(AddToSetlistMenu)).bottom, lessThan(600));
-    final last = find.byType(NewSetlistWithThisButton);
-    await tester.ensureVisible(last);
-    await tester.pumpAndSettle();
-    expect(tester.getRect(last).bottom, lessThan(600));
     expect(tester.takeException(), isNull);
   });
 
@@ -95,16 +92,16 @@ void main() {
         home: Scaffold(
           body: AddToSetlistMenu(
             scoreIds: [sampleScores[0].id, sampleScores[1].id],
+            size: const Size(500, 500),
             onDone: () {},
+            onBack: () {},
           ),
         ),
       ),
     );
     await tester.pumpAndSettle();
     final before = {for (final l in Library.shared.setlists) l.id};
-    final button = find.byType(NewSetlistWithThisButton);
-    await tester.ensureVisible(button);
-    await tester.tap(button);
+    await tester.tap(find.byIcon(TablerIcons.plus));
     final made = Library.shared.setlists.firstWhere(
       (l) => !before.contains(l.id),
     );

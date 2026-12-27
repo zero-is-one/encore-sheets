@@ -363,7 +363,6 @@
   "scoreMenuAddToSetlist": "Set listesine ekle…",
   "scoreMenuInSetlists": "{count, plural, =1{1 SET LİSTESİNDE} other{{count} SET LİSTESİNDE}}",
   "scoreMenuPosition": "{position} / {count}",
-  "scoreMenuAddToSetlistHeading": "SET LİSTESİNE EKLE",
   "scoreMenuNewSetlistWithThis": "Bununla yeni set listesi",
   "runningOrderNext": "Sonraki nota  ⏭",
   "runningOrderPreviousPiece": "Önceki parça",

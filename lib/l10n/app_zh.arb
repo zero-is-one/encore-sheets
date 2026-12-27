@@ -363,7 +363,6 @@
   "scoreMenuAddToSetlist": "添加到曲目单…",
   "scoreMenuInSetlists": "{count, plural, =1{在 1 个曲目单中} other{在 {count} 个曲目单中}}",
   "scoreMenuPosition": "第 {position}/{count} 首",
-  "scoreMenuAddToSetlistHeading": "添加到曲目单",
   "scoreMenuNewSetlistWithThis": "用它新建曲目单",
   "runningOrderNext": "下一首",
   "runningOrderPreviousPiece": "上一首",

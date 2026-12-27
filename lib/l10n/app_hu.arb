@@ -363,7 +363,6 @@
   "scoreMenuAddToSetlist": "Hozzáadás setlistához…",
   "scoreMenuInSetlists": "{count, plural, =1{1 SETLISTÁBAN} other{{count} SETLISTÁBAN}}",
   "scoreMenuPosition": "{position}/{count}",
-  "scoreMenuAddToSetlistHeading": "HOZZÁADÁS SETLISTÁHOZ",
   "scoreMenuNewSetlistWithThis": "Új setlista ezzel",
   "runningOrderNext": "Következő",
   "runningOrderPreviousPiece": "Előző darab",

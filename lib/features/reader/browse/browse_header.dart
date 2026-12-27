@@ -26,6 +26,8 @@ class BrowseHeader extends StatefulWidget {
     this.onClearFilters,
     this.sort,
     this.above,
+    this.leading,
+    this.detail,
     this.tools = true,
     super.key,
   });
@@ -36,6 +38,12 @@ class BrowseHeader extends StatefulWidget {
 
   /// Shown over the heading (the library picker).
   final Widget? above;
+
+  /// Shown before [title] (a back arrow).
+  final Widget? leading;
+
+  /// A line under the heading.
+  final Widget? detail;
 
   final String title;
 
@@ -84,6 +92,7 @@ class _BrowseHeaderState extends State<BrowseHeader> {
         ?widget.above,
         Row(
           children: [
+            ?widget.leading,
             Expanded(child: _title()),
             const SizedBox(width: 8),
             if (widget.tools) ...[
@@ -108,6 +117,10 @@ class _BrowseHeaderState extends State<BrowseHeader> {
             widget.action,
           ],
         ),
+        if (widget.detail case final detail?) ...[
+          const SizedBox(height: 4),
+          detail,
+        ],
         if (_searching) ...[
           const SizedBox(height: 14),
           PopoverSearchField(

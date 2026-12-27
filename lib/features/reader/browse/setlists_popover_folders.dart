@@ -6,11 +6,7 @@ extension _SetlistFolders on _SetlistsPopoverState {
   Library get _library => Library.shared;
 
   /// How folders and setlists are ordered where they show as a tree.
-  NodeOrder get _nodeOrder => _view.sort == SetlistSort.mine
-      ? byPlace(_library.folderPlaces)
-      : byNodeName(
-          ascending: _view.sort != SetlistSort.name || _view.ascending,
-        );
+  NodeOrder get _nodeOrder => setlistNodeOrder(_view);
 
   /// The rows showing: those in open folders.
   List<SetlistTreeRow> get _treeRows =>

@@ -363,7 +363,6 @@
   "scoreMenuAddToSetlist": "Adaugă în setlist…",
   "scoreMenuInSetlists": "{count, plural, =1{ÎN 1 SETLIST} few{ÎN {count} SETLISTURI} other{ÎN {count} DE SETLISTURI}}",
   "scoreMenuPosition": "{position} din {count}",
-  "scoreMenuAddToSetlistHeading": "ADAUGĂ ÎN SETLIST",
   "scoreMenuNewSetlistWithThis": "Setlist nou cu aceasta",
   "runningOrderNext": "Partitura următoare  ⏭",
   "runningOrderPreviousPiece": "Piesa anterioară",

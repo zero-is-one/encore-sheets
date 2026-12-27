@@ -363,7 +363,6 @@
   "scoreMenuAddToSetlist": "Føj til setliste…",
   "scoreMenuInSetlists": "{count, plural, =1{I 1 SETLISTE} other{I {count} SETLISTER}}",
   "scoreMenuPosition": "{position} af {count}",
-  "scoreMenuAddToSetlistHeading": "FØJ TIL SETLISTE",
   "scoreMenuNewSetlistWithThis": "Ny setliste med dette",
   "runningOrderNext": "Næste",
   "runningOrderPreviousPiece": "Forrige stykke",

@@ -14,8 +14,7 @@ const _wideShift = 120.0;
 /// one may reach past it toward the screen's edge, and sits further right
 /// than its button, out over the space beside the panel, so less of the
 /// list is covered; it is placed by the height it turns out to have, not
-/// [size]'s. One that [fits] stays inside the panel but is placed by its
-/// own height too, and is given no more than the panel's, so it must scroll.
+/// [size]'s.
 /// [height] is the panel's height.
 List<Widget> rowMenuLayer({
   required Rect anchor,
@@ -26,24 +25,22 @@ List<Widget> rowMenuLayer({
   required bool wide,
   required VoidCallback onClose,
   required Widget child,
-  bool fits = false,
 }) {
   final topLeft = box.globalToLocal(anchor.topLeft);
   final bottomRight = box.globalToLocal(anchor.bottomRight);
   final scrim = Positioned.fill(
     child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onClose),
   );
-  if (wide || fits) {
+  if (wide) {
     return [
       scrim,
       Positioned.fill(
         child: CustomSingleChildLayout(
           delegate: _WideMenuLayout(
-            right: bottomRight.dx + (wide ? _wideShift : 0),
+            right: bottomRight.dx + _wideShift,
             buttonTop: topLeft.dy,
             buttonBottom: bottomRight.dy,
-            frame: Size(wide ? box.size.width : width, height),
-            margin: wide ? 0 : 8,
+            frame: Size(box.size.width, height),
           ),
           child: child,
         ),
@@ -74,28 +71,23 @@ List<Widget> rowMenuLayer({
 
 /// Places a wide menu in [frame] by its own size: its right edge at
 /// [right], under the button if it fits there, else above it, else as low
-/// as it fits. It is given [frame] less [margin] above and below.
+/// as it fits.
 class _WideMenuLayout extends SingleChildLayoutDelegate {
   const _WideMenuLayout({
     required this.right,
     required this.buttonTop,
     required this.buttonBottom,
     required this.frame,
-    this.margin = 0,
   });
 
   final double right;
   final double buttonTop;
   final double buttonBottom;
   final Size frame;
-  final double margin;
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
-      BoxConstraints(
-        maxWidth: frame.width,
-        maxHeight: math.max(0, frame.height - 2 * margin),
-      );
+      BoxConstraints(maxWidth: frame.width, maxHeight: frame.height);
 
   @override
   Offset getPositionForChild(Size size, Size childSize) {
@@ -119,8 +111,7 @@ class _WideMenuLayout extends SingleChildLayoutDelegate {
       right != old.right ||
       buttonTop != old.buttonTop ||
       buttonBottom != old.buttonBottom ||
-      frame != old.frame ||
-      margin != old.margin;
+      frame != old.frame;
 }
 
 /// Whether a wide menu of [size] fits the popover: its frame [box] (to

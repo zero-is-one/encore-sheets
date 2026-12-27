@@ -363,7 +363,6 @@
   "scoreMenuAddToSetlist": "Přidat do setlistu…",
   "scoreMenuInSetlists": "{count, plural, one{V {count} SETLISTU} few{VE {count} SETLISTECH} many{V {count} SETLISTU} other{V {count} SETLISTECH}}",
   "scoreMenuPosition": "{position} z {count}",
-  "scoreMenuAddToSetlistHeading": "PŘIDAT DO SETLISTU",
   "scoreMenuNewSetlistWithThis": "Nový setlist s touto partiturou",
   "runningOrderNext": "Další",
   "runningOrderPreviousPiece": "Předchozí skladba",

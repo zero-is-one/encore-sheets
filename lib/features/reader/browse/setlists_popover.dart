@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/models/setlist_folders.dart';
 import '../../../core/sample_data/sample_library.dart';
-import '../../../core/values/value_match.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/kept_popover.dart';
 import '../../../core/window_mode.dart';
@@ -11,7 +10,7 @@ import '../../library/widgets/library_options.dart';
 import '../../library/widgets/library_picker.dart';
 import '../annotation/ink/ink_text_dialog.dart';
 import '../open_reader.dart';
-import '../widgets/score_menus.dart';
+import 'add_to_setlist_menu.dart';
 import 'browse_controls.dart';
 import 'browse_header.dart';
 import 'browse_models.dart';
@@ -27,12 +26,12 @@ import 'row_menu.dart';
 import 'row_menu_layer.dart';
 import 'row_menu_parts.dart';
 import 'select_header_actions.dart';
+import 'setlist_browse_list.dart';
 import 'setlist_folder_menus.dart';
 import 'setlist_folder_row.dart';
 import 'setlist_list_row.dart';
 import 'setlist_row_menu.dart';
 import 'setlist_select_bar.dart';
-import 'setlist_sort.dart';
 import 'setlist_tree.dart';
 import 'setlist_tree_list.dart';
 
@@ -177,20 +176,12 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
     // The tree already orders its rows. Count and Select all only need
     // membership, including setlists inside collapsed folders.
     if (_inFolders) return _library.visibleSetlists;
-    final q = foldValue(_query);
-    final now = DateTime.now();
-    final all = _view.sort == SetlistSort.mine
-        ? setlistsIn(setlistTreeRows(_library.folderTree, _nodeOrder))
-        : _library.visibleSetlists;
-    return sortSetlists(
-      [
-        for (final l in all)
-          if (_filters.matches(l, now: now) &&
-              (q.isEmpty || foldValue('${l.name} ${l.meta}').contains(q)))
-            l,
-      ],
-      sort: _view.sort,
-      ascending: _view.ascending,
+    return narrowSetlists(
+      _library.visibleSetlists,
+      tree: _library.folderTree,
+      view: _view,
+      query: _query,
+      filters: _filters,
     );
   }
 
