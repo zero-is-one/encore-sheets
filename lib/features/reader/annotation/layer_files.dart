@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../core/app_work.dart';
 import '../../../core/library/library.dart';
+import '../../../core/system_share.dart';
 import '../../share/share_export.dart';
 import 'ink/ink_model.dart';
 import 'layers/annotation_layer.dart';
@@ -20,7 +21,7 @@ Future<void> shareLayer(ScoreInk ink, AnnotationLayer l) async {
     jsonEncode(ink.exportLayer(l.id, l.name, pages: pages)),
   );
   await AppWork.during(
-    () => SharePlus.instance.share(
+    () => systemShare(
       ShareParams(
         files: [
           XFile.fromData(

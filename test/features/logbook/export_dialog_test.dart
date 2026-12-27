@@ -110,7 +110,7 @@ void main() {
       }
     });
     await tester.pumpAndSettle();
-    expect(shared.single, matches(r'/Practice log [\d-]+ to [\d-]+\.csv$'));
+    expect(shared.single, matches(r'[\\/]Practice log [\d-]+ to [\d-]+\.csv$'));
     expect(find.byType(ExportDialog), findsOneWidget);
   });
 }

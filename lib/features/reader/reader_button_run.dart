@@ -139,9 +139,7 @@ extension _ActButtons on _ReaderScreenState {
     final uri = p.startsWith('file://') ? Uri.parse(p) : Uri.file(p);
     try {
       if (Platform.isAndroid || Platform.isIOS) {
-        await SharePlus.instance.share(
-          ShareParams(files: [XFile(uri.toFilePath())]),
-        );
+        await systemShare(ShareParams(files: [XFile(uri.toFilePath())]));
       } else if (!await launchUrl(uri)) {
         if (mounted) _showToast(l10n.marksFileCouldNotOpen);
       }

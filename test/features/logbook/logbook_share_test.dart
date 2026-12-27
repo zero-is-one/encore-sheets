@@ -48,7 +48,7 @@ void main() {
       ),
       const [],
     );
-    expect(shared.single, endsWith('/Lesson 3-4- week-.pdf'));
+    expect(shared.single, matches(r'[\\/]Lesson 3-4- week-\.pdf$'));
   });
 
   testWidgets('so is a goal picture', (tester) async {
@@ -57,6 +57,6 @@ void main() {
       RepaintBoundary(key: key, child: const SizedBox(width: 10, height: 10)),
     );
     await tester.runAsync(() => shareWidgetImage(key, 'Prelude 1/2'));
-    expect(shared.single, endsWith('/Prelude 1-2.png'));
+    expect(shared.single, matches(r'[\\/]Prelude 1-2\.png$'));
   });
 }

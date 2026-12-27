@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/library/library.dart';
+import '../../../../core/system_share.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
@@ -144,9 +145,7 @@ class _SourceMenuPopOutState extends State<SourceMenuPopOut> {
             l10n.audioShareFile,
             onTap: () {
               widget.close();
-              unawaited(
-                SharePlus.instance.share(ShareParams(files: [XFile(path)])),
-              );
+              unawaited(systemShare(ShareParams(files: [XFile(path)])));
             },
           ),
         if (audioEditable) ...[

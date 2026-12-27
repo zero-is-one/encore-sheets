@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../core/error_log.dart';
 import '../../core/storage/library_recovery.dart';
+import '../../core/system_share.dart';
 import '../share/share_export.dart';
 
 /// Saves the damaged database where the user chooses: a save dialog on
@@ -35,6 +36,5 @@ Future<bool> saveDamagedFile() async {
 }
 
 /// Hands the error log to the share sheet.
-Future<void> shareErrorLog(String subject) => SharePlus.instance.share(
-  ShareParams(subject: subject, text: ErrorLog.report()),
-);
+Future<void> shareErrorLog(String subject) =>
+    systemShare(ShareParams(subject: subject, text: ErrorLog.report()));

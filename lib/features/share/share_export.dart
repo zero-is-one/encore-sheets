@@ -13,6 +13,7 @@ import '../../core/app_work.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/library/pdf_pages.dart';
 import '../../core/sample_data/sample_library.dart';
+import '../../core/system_share.dart';
 import '../../core/widgets/score_document.dart';
 import '../reader/annotation/ink/ink_model.dart';
 import '../reader/annotation/ink/ink_painter.dart';
@@ -185,7 +186,7 @@ Future<void> shareBytes(
   String mime, {
   Rect? origin,
 }) => AppWork.during(
-  () => SharePlus.instance.share(
+  () => systemShare(
     ShareParams(
       files: [XFile.fromData(bytes, name: name, mimeType: mime)],
       fileNameOverrides: [name],
@@ -196,7 +197,7 @@ Future<void> shareBytes(
 
 /// Shares the file at [path] (named [name]) through the share sheet.
 Future<ShareResult> shareFile(String path, String name, String mime) =>
-    SharePlus.instance.share(
+    systemShare(
       ShareParams(
         files: [XFile(path, name: name, mimeType: mime)],
         fileNameOverrides: [name],
@@ -248,7 +249,7 @@ Future<void> shareFormat(
       );
     case ShareFormat.textList:
       await AppWork.during(
-        () => SharePlus.instance.share(
+        () => systemShare(
           ShareParams(
             text: '${setlist!.name}\n\n${setlistAsText(l10n, setlist)}',
           ),

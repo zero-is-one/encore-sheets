@@ -4,6 +4,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/library/library.dart';
 import '../../core/models/score.dart';
+import '../../core/system_share.dart';
 import '../../core/widgets/app_toast.dart';
 import '../reader/marks/bookmark_items.dart';
 import '../reader/marks/score_marks.dart';
@@ -65,7 +66,7 @@ Future<void> shareScorePdfs(BuildContext context, List<Score> scores) async {
   }
   final names = pdfNames([for (final s in scores) s.title]);
   try {
-    await SharePlus.instance.share(
+    await systemShare(
       ShareParams(
         files: [
           for (final (i, s) in scores.indexed)
