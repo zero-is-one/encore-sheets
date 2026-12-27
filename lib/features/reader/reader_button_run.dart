@@ -78,7 +78,7 @@ extension _ActButtons on _ReaderScreenState {
         if (v.isEmpty || uri == null) {
           return _showToast(l10n.readerNoWebAddress);
         }
-        _openUrl(uri);
+        unawaited(_openUrl(uri));
       case ButtonAction.file:
         unawaited(_openFile(b.value));
       case ButtonAction.note:
@@ -87,8 +87,15 @@ extension _ActButtons on _ReaderScreenState {
     }
   }
 
-  void _openUrl(Uri uri) =>
-      unawaited(launchUrl(uri, mode: LaunchMode.externalApplication));
+  Future<void> _openUrl(Uri uri) async {
+    final failed = context.l10n.supportLinkFailed('$uri');
+    try {
+      if (await launchUrl(uri, mode: LaunchMode.externalApplication)) return;
+    } on Object {
+      // Said below.
+    }
+    if (mounted) _showToast(failed);
+  }
 
   /// Half a page on or back: a half turn in Half page view, half a screen
   /// when the pages scroll, else a whole turn.
