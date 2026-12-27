@@ -43,6 +43,19 @@ class WebDavDrive implements CloudDrive {
     return uri.path.endsWith('/') ? uri : uri.replace(path: '${uri.path}/');
   }
 
+  /// [address] of [server] as it may be saved, and the login typed into it
+  /// ("https://name:password@server"), each part '' when it has none.
+  static ({Uri address, String user, String password}) split(String server) {
+    final uri = address(server);
+    final info = uri.userInfo;
+    final colon = info.indexOf(':');
+    return (
+      address: info.isEmpty ? uri : uri.replace(userInfo: ''),
+      user: _decoded(colon < 0 ? info : info.substring(0, colon)),
+      password: colon < 0 ? '' : _decoded(info.substring(colon + 1)),
+    );
+  }
+
   /// The login, for a request to [uri]: none for one that isn't on the
   /// account's own server (or not as secure), whatever a listing or a
   /// redirect says.

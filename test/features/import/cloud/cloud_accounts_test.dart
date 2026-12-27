@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:encore_sheets/core/library/pdf_sources.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/save_trouble.dart';
 import 'package:encore_sheets/core/storage/secret_store.dart';
@@ -44,6 +45,45 @@ void main() {
     expect(again.all, isEmpty);
     expect(CloudAccounts.load().all, isEmpty);
     expect(secrets, isEmpty);
+  });
+
+  test('a login saved in an address moves to where it belongs', () async {
+    SecretStore.reset();
+    AppStorage.write('cloud-accounts', {
+      'accounts': [
+        {
+          'id': 'nas',
+          'service': 'webDav',
+          'name': 'nas.example',
+          'server': 'https://anna:s3cr%40t@nas.example/dav/',
+        },
+      ],
+    });
+    AppStorage.write('pdf-sources', {
+      'some-score': {
+        'now': {
+          'origin': 'cloud',
+          'account': 'nas',
+          'file': 'https://anna:s3cr%40t@nas.example/dav/A.pdf',
+        },
+        'same': true,
+      },
+    });
+    final store = CloudAccounts.load();
+    PdfSources.shared.load();
+    final a = store.all.single;
+    expect(a.server, 'https://nas.example/dav/');
+    expect(a.user, 'anna');
+    expect(await store.secret(a), 's3cr@t');
+    expect(
+      PdfSources.shared.of('some-score')!.file,
+      'https://nas.example/dav/A.pdf',
+    );
+    await pumpEventQueue();
+    await AppStorage.flush();
+    for (final doc in ['cloud-accounts', 'pdf-sources']) {
+      expect('${AppStorage.read(doc)}', isNot(contains('s3cr')), reason: doc);
+    }
   });
 
   test('restored sources and folders go by the account here', () async {

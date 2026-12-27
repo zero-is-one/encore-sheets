@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:encore_sheets/core/library/pdf_sources.dart';
@@ -190,6 +191,38 @@ void main() {
     expect(account.name, 'anna@cloud.example.com');
     expect(account.server, 'https://cloud.example.com/dav/');
     expect(await store.secret(account), 'pw');
+  });
+
+  testWidgets('a login typed into the address is kept as any other', (
+    tester,
+  ) async {
+    final store = CloudAccounts.load();
+    final result = await _launch(
+      tester,
+      (context) => connectWebDav(
+        context,
+        accounts: store,
+        client: MockClient(
+          (r) async => http.Response(
+            '<d:multistatus xmlns:d="DAV:"/>',
+            r.headers['Authorization'] ==
+                    'Basic ${base64.encode(utf8.encode('anna:s3cret'))}'
+                ? 207
+                : 401,
+          ),
+        ),
+      ),
+    );
+    await tester.enterText(
+      find.byType(TextField).first,
+      'https://anna:s3cret@nas.example/dav',
+    );
+    await tester.tap(find.text('Connect'));
+    await tester.pumpAndSettle();
+    final account = result()!;
+    expect(account.server, 'https://nas.example/dav/');
+    expect(account.user, 'anna');
+    expect(await store.secret(account), 's3cret');
   });
 
   testWidgets('browses folders and downloads the ticked files', (tester) async {

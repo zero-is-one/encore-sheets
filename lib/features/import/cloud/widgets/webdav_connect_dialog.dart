@@ -53,12 +53,16 @@ class _WebDavConnectFormState extends State<WebDavConnectForm> {
       _error = null;
     });
     try {
-      final address = WebDavDrive.address(_server);
-      final user = _user.trim();
+      // A login typed into the address goes where the others do.
+      final (:address, user: named, password: given) = WebDavDrive.split(
+        _server,
+      );
+      final user = _user.trim().isEmpty ? named : _user.trim();
+      final password = _password.isEmpty ? given : _password;
       await WebDavDrive(
         server: address.toString(),
         user: user,
-        password: _password,
+        password: password,
         client: widget.client,
       ).check();
       // Cancelled while the server was answering: keep nothing.
@@ -68,7 +72,7 @@ class _WebDavConnectFormState extends State<WebDavConnectForm> {
         name: user.isEmpty ? address.host : '$user@${address.host}',
         server: address.toString(),
         user: user,
-        secret: _password,
+        secret: password,
       );
       if (mounted) closeOwnRoute(context, account);
     } on Object catch (e) {

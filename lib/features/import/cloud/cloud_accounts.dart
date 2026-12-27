@@ -7,24 +7,65 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/storage/save_trouble.dart';
 import '../../../core/storage/secret_store.dart';
+import 'cloud_drive.dart';
 import 'cloud_service.dart';
+import 'webdav_drive.dart';
 
 /// The connected cloud accounts (`cloud-accounts.json`). Each account's
 /// password or token is kept in secure storage, not in that file.
 class CloudAccounts extends ChangeNotifier {
   CloudAccounts._() {
     final j = AppStorage.read(_doc) ?? const {};
-    _all = _read(j);
+    final logins = <String, String>{};
+    _all = _read(j, logins);
+    if (logins.isNotEmpty && !AppStorage.readOnly) {
+      unawaited(_keepLogins(logins));
+    }
   }
 
   /// Reads `cloud-accounts.json` afresh (tests; the app uses [shared]).
   @visibleForTesting
   factory CloudAccounts.load() => CloudAccounts._();
 
-  static List<CloudAccount> _read(Map<String, Object?> j) => [
+  /// Saves passwords found in `cloud-accounts.json` ([_withoutLogin]), by
+  /// account id, where they belong, and the file without them.
+  Future<void> _keepLogins(Map<String, String> logins) async {
+    for (final MapEntry(key: id, value: password) in logins.entries) {
+      if (byId(id) case final a? when password.isNotEmpty) {
+        await setSecret(a, password);
+      }
+    }
+    _save();
+  }
+
+  static List<CloudAccount> _read(
+    Map<String, Object?> j, [
+    Map<String, String>? logins,
+  ]) => [
     for (final a in (j['accounts'] as List?) ?? const [])
-      if (a is Map) CloudAccount.fromJson(a.cast()),
+      if (a is Map) _withoutLogin(CloudAccount.fromJson(a.cast()), logins),
   ];
+
+  /// [a] without the login typed into its address, which earlier versions
+  /// saved with it: the name becomes the account's, and the password goes in
+  /// [logins]. An account with a login of its own keeps that.
+  static CloudAccount _withoutLogin(
+    CloudAccount a,
+    Map<String, String>? logins,
+  ) {
+    if (!a.server.contains('@')) return a;
+    try {
+      final (:address, :user, :password) = WebDavDrive.split(a.server);
+      if (user.isEmpty && password.isEmpty) return a;
+      logins?[a.id] = a.user.isEmpty ? password : '';
+      return a.copyWith(
+        server: address.toString(),
+        user: a.user.isEmpty ? user : a.user,
+      );
+    } on CloudError {
+      return a;
+    }
+  }
 
   static final shared = CloudAccounts._();
 
