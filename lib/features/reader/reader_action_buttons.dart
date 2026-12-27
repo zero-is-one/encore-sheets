@@ -51,7 +51,7 @@ extension _ActionButtons on _ReaderScreenState {
   /// (Ensemble spread) count too: turns go past them.
   Set<int> get _visiblePages => {
     _page,
-    if (_twoUp || _half) _page + 1,
+    if ((_twoUp || _half) && _page + 1 < _pageCount) _page + 1,
     if (Ensemble.shared.leadsSpread && !_opts.continuous && !_opts.reflow)
       for (final side in Ensemble.shared.spreadSides)
         if (_page + side case final p when p >= 0 && p < _pageCount) p,
