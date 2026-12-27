@@ -70,8 +70,9 @@ class OutgoingScore {
   final OutgoingFile pdf;
   final OutgoingFile extra;
 
-  /// Reads [s]'s PDF and markings (its ink only with [markings]). Null if
-  /// it can't be read.
+  /// Reads [s]'s PDF and markings (without [markings], neither
+  /// its ink nor what's the leader's own: practice notes, bookmarks, tags
+  /// and rating). Null if it can't be read.
   static Future<OutgoingScore?> of(Score s, {required bool markings}) async {
     final key = await PdfKey.of(s);
     if (key == null) return null;
@@ -87,14 +88,18 @@ class OutgoingScore {
     final marks = marksToJson(ScoreMarks.of(s.id));
     // What it keeps for pages of its book it no longer shows.
     if (s.isItem) clipMarks(marks, s.pages);
+    if (!markings) {
+      marks
+        ..remove('notes')
+        ..remove('bookmarks');
+    }
     final extra = {
       'score': {
         'title': s.title,
         'composer': s.composer,
         'era': s.era,
         'pages': s.pages,
-        'tags': s.tags,
-        'rating': s.rating,
+        if (markings) ...{'tags': s.tags, 'rating': s.rating},
         'difficulty': s.difficulty,
         'key': s.keySignature,
         'seconds': s.seconds,
