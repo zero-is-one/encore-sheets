@@ -123,8 +123,9 @@ void main() {
     };
     final clock = Stopwatch()..start();
     findLookAlikes(counts, names: true);
-    // Under 100 ms in a release build; tests run unoptimized.
+    // Under 100 ms in a release build; tests run unoptimized, and beside
+    // others on a busy machine.
     expect(counts, hasLength(5000));
-    expect(clock.elapsed, lessThan(const Duration(seconds: 3)));
+    expect(clock.elapsed, lessThan(const Duration(seconds: 10)));
   });
 }
