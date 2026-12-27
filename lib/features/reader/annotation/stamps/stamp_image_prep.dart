@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
 
+import '../../../../core/system_picture.dart';
+
 /// Longest side of a stamp picture, in pixels.
 const stampImageMax = 480;
 
@@ -21,7 +23,13 @@ Future<PreparedImage?> prepareStampImage(
   required bool inkOnly,
   double paper = 0.5,
   int turns = 0,
-}) => compute(_prepare, (bytes, inkOnly, paper, turns));
+}) async {
+  final made = await compute(_prepare, (bytes, inkOnly, paper, turns));
+  if (made != null || img.findDecoderForData(bytes) != null) return made;
+  final converted = await systemDecoded(bytes);
+  if (converted == null) return null;
+  return compute(_prepare, (converted, inkOnly, paper, turns));
+}
 
 PreparedImage? _prepare((Uint8List, bool, double, int) job) =>
     prepareStampImageNow(job.$1, inkOnly: job.$2, paper: job.$3, turns: job.$4);

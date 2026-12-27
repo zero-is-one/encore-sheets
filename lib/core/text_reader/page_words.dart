@@ -6,6 +6,7 @@ import 'dart:ui';
 import 'package:image/image.dart' as img;
 import 'package:pdfrx/pdfrx.dart';
 
+import '../system_picture.dart';
 import 'text_reader.dart';
 import 'text_word.dart';
 
@@ -50,7 +51,13 @@ Future<GrayPicture> _graysOf(
 
 /// A photo or picture file in grays, upright, for reading; null when it
 /// isn't one.
-Future<GrayPicture?> pictureOfPhoto(Uint8List photo) => Isolate.run(() {
+Future<GrayPicture?> pictureOfPhoto(Uint8List photo) async {
+  if (await _graysOfPhoto(photo) case final read?) return read;
+  final converted = await systemDecoded(photo);
+  return converted == null ? null : _graysOfPhoto(converted);
+}
+
+Future<GrayPicture?> _graysOfPhoto(Uint8List photo) => Isolate.run(() {
   img.Image? image;
   try {
     image = img.decodeImage(photo);

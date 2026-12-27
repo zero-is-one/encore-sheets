@@ -94,4 +94,21 @@ void main() {
       isNull,
     );
   });
+
+  testWidgets('a picture only the system reads is converted', (tester) async {
+    // A WBMP, 32 by 16, standing in for HEIC on a Mac: black, but for its
+    // upper half.
+    final photo = Uint8List.fromList([
+      ...[0, 0, 32, 16],
+      ...List.filled(32, 255),
+      ...List.filled(32, 0),
+    ]);
+    expect(prepareStampImageNow(photo, inkOnly: true), isNull);
+    final made = await tester.runAsync(
+      () => prepareStampImage(photo, inkOnly: true),
+    );
+    final png = img.decodePng(made!.png)!;
+    expect(png.width, 32);
+    expect(png.height, closeTo(8, 1));
+  });
 }

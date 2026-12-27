@@ -7,6 +7,7 @@ import 'package:encore_sheets/core/text_reader/text_word.dart';
 import 'package:encore_sheets/features/import/naming/first_page.dart';
 import 'package:encore_sheets/features/reader/bookmarks/contents/contents_import.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdfrx/pdfrx.dart';
 
@@ -76,5 +77,19 @@ void main() {
     final rows = await readContentsPage(doc.pages.first);
     expect(rows.take(2).map((r) => r.first), ['Misty', 'Nardis']);
     expect(reader.reads, 0);
+  });
+
+  testWidgets('a photo only the system reads is converted', (tester) async {
+    // A WBMP, 32 by 16, standing in for HEIC on a Mac.
+    final photo = Uint8List.fromList([
+      ...[0, 0, 32, 16],
+      ...List.filled(64, 255),
+    ]);
+    expect(img.decodeImage(photo), isNull);
+    final picture = await tester.runAsync(() => pictureOfPhoto(photo));
+    expect((picture!.width, picture.height), (32, 16));
+    expect(picture.gray[5], greaterThan(250));
+    final none = Uint8List.fromList(List.filled(100, 7));
+    expect(await tester.runAsync(() => pictureOfPhoto(none)), isNull);
   });
 }
