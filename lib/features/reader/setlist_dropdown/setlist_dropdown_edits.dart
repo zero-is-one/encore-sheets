@@ -54,6 +54,14 @@ extension _Edits on _SetlistDropdownState {
     }
   }
 
+  /// Pieces that went to the Trash leave the selection.
+  void _leaveTrashed() {
+    final selected = _selected;
+    if (selected == null || selected.isEmpty) return;
+    selected.retainAll({for (final e in _setlist.availableEntries) e.slot});
+    if (selected.isEmpty) _editing = false;
+  }
+
   /// The slot in [ids] where score [id] comes after [skip] others of it.
   static int? _slotOf(List<int> ids, int id, int skip) {
     var left = skip;
@@ -68,15 +76,14 @@ extension _Edits on _SetlistDropdownState {
     for (var s = 0; s < _setlist.scoreIds.length; s++) s,
   ];
 
-  /// A dragged row: the piece at [from] of [all] goes to [to]. Slots
-  /// without a playable score stay where they are.
+  /// A dragged row: the piece at [from] of [all] goes to [to]. Those in the
+  /// Trash stay after the piece they followed.
   void _reorder(List<SetlistPiece> all, int from, int to) {
     if (to == from) return;
     final moved = [for (final p in all) p.slot];
     moved.insert(to, moved.removeAt(from));
-    final playable = moved.toSet();
-    var k = 0;
-    _rearrange([for (final s in _slots) playable.contains(s) ? moved[k++] : s]);
+    final shown = moved.toSet();
+    _rearrange(withHidden(_slots, moved, (s) => !shown.contains(s)));
   }
 
   /// "Move to…": the selected pieces, in running order, go right after the
@@ -128,10 +135,10 @@ extension _Edits on _SetlistDropdownState {
     replaceReader(context, score, page: widget.page, instant: true);
   }
 
-  /// Moves score [id] to the Trash and takes it out of the setlist, every
-  /// time it comes, with the pieces of it if it's a book (they go to the
-  /// Trash too). Undo puts all of it back. If the open piece went, the
-  /// reader moves on; with no other left, to the library.
+  /// Moves score [id] to the Trash, with the pieces of it if it's a book:
+  /// they show in no setlist there, but keep their places for when they're
+  /// recovered. If the open piece went, the reader moves on; with no other
+  /// left, to the library.
   void _delete(int id) {
     final library = Library.shared;
     final book = library.liveScore(id);
@@ -141,29 +148,13 @@ extension _Edits on _SetlistDropdownState {
         for (final s in library.scores)
           if (s.isItem && s.parent == book.uid) s.id,
     };
-    final (before, open) = (_setlist, _openSlot);
-    final drop = {
-      for (final (slot, x) in before.scoreIds.indexed)
-        if (gone.contains(x)) slot,
-    };
-    final left = [
-      for (final s in _slots)
-        if (!drop.contains(s)) s,
-    ];
-    // A setlist that was deleted stays as it was.
-    final saved = _inLibrary;
-    _rearrange(left);
-    trashScoresWithUndo(
-      context,
-      {id},
-      openTrash: library.scores.any((s) => !gone.contains(s.id)),
-      onUndo: saved ? () => library.saveSetlist(before) : null,
-      until: saved ? _untilChanged() : null,
-    );
+    final open = _openSlot;
+    trashScoresWithUndo(context, {
+      id,
+    }, openTrash: library.scores.any((s) => !gone.contains(s.id)));
+    if (!gone.contains(_openId)) return;
     // An open piece taken out of the setlist before has no slot in it.
-    if (!drop.contains(open) && !gone.contains(_openId)) return;
-    final on = saved ? _setlist : before.rearranged(left);
-    if (!_moveOn(on, open < 0 ? widget.slot : open, drop)) {
+    if (!_moveOn(_setlist, open < 0 ? widget.slot : open, const {})) {
       leaveForLibrary(context);
     }
   }

@@ -103,7 +103,10 @@ class Setlist {
   /// 1-based position of the score that is up now (active setlist only).
   int get position => active ? Library.shared.activePosition : 1;
 
-  /// Its scores, leaving out any no longer in the library.
+  /// Its scores, leaving out any no longer in the library. One in the Trash
+  /// keeps its slot in [scoreIds], for when it's recovered, but shows
+  /// nowhere: what the user sees or plays goes by this, [count],
+  /// [placeOf] and [availableEntries], not by [scoreIds].
   List<Score> get scores => [for (final entry in availableEntries) entry.score];
 
   /// Playable entries and their original slots, including repeated scores.
@@ -123,7 +126,7 @@ class Setlist {
     }
     final entries = List<({int slot, Score score})>.unmodifiable([
       for (final (slot, id) in scoreIds.indexed)
-        if (library.tryById(id) case final score?) (slot: slot, score: score),
+        if (library.liveScore(id) case final score?) (slot: slot, score: score),
     ]);
     _entries[this] = (
       library: library,
@@ -143,6 +146,18 @@ class Setlist {
           List<({int slot, Score score})> entries,
         })
       >();
+
+  /// How many scores it shows.
+  int get count => availableEntries.length;
+
+  /// Which of its scores is the one at [slot], from 1, and of how many. (One
+  /// that went to the Trash while it's being read still counts.)
+  ({int number, int of}) placeOf(int slot) {
+    if (slot < 0) return (number: 0, of: count);
+    final before = availableEntries.where((e) => e.slot < slot).length;
+    final here = availableEntries.any((e) => e.slot == slot);
+    return (number: before + 1, of: count + (here ? 0 : 1));
+  }
 
   /// Resume on the stored slot, or the closest remaining entry after it.
   ({int slot, Score score})? get resumeEntry => entryFrom(position - 1);

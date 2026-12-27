@@ -101,12 +101,9 @@ mixin _PageTurns on State<ReaderScreen>, _InFront, _SetlistPages {
     if (!alreadyShown) _setChrome(() => _piecePill = true);
     // Screen readers hear it too: the page label alone only says the
     // count started again.
-    if (_setlist case final l?
+    if (_setlist?.placeOf(_pieceSlot) case final at?
         when SemanticsBinding.instance.semanticsEnabled) {
-      final where = context.l10n.readerSetlistPosition(
-        _pieceSlot + 1,
-        l.scoreIds.length,
-      );
+      final where = context.l10n.readerSetlistPosition(at.number, at.of);
       unawaited(
         SemanticsService.sendAnnouncement(
           View.of(context),

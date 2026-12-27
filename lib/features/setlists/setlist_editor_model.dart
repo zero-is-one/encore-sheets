@@ -6,6 +6,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/library/last_played.dart';
 import '../../core/models/setlist_folders.dart';
 import '../../core/models/setlist_note.dart';
+import '../../core/models/setlist_rearrange.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../reader/browse/index_collation.dart';
 
@@ -93,6 +94,7 @@ class SetlistEditorModel extends ChangeNotifier {
       come[uid] = (come[uid] ?? 0) + 1;
     }
     final total = ids.length + slots.length;
+    final entries = _all;
     var slot = 0;
     for (var i = 0; i < total; i++) {
       if (slots.containsKey(i)) {
@@ -114,6 +116,8 @@ class SetlistEditorModel extends ChangeNotifier {
         );
       }
     }
+    _hideTrashed(_all);
+    Library.shared.addListener(_libraryChanged);
   }
 
   /// The place of the next piece with score [uid], when [come] of each came
@@ -145,7 +149,52 @@ class SetlistEditorModel extends ChangeNotifier {
       (name.trim().isEmpty || name.trim() == 'Untitled setlist') &&
       [label, folder, notes].every((t) => t.trim().isEmpty);
 
+  /// The rows. Scores in the Trash have none.
   final entries = <SetlistEntry>[];
+
+  /// The running order as it was when [_hidden] was last looked at, those
+  /// included.
+  List<SetlistEntry> _all = [];
+
+  /// Those whose scores are in the Trash: they keep their places
+  /// ([withHidden]), for when a score is recovered.
+  Set<SetlistEntry> _hidden = {};
+
+  final _library = Library.shared;
+
+  /// [entries] and what's hidden among them. Without scores erased since.
+  List<SetlistEntry> get _whole => [
+    for (final e in withHidden(_all, entries, _hidden.contains))
+      if (e.isPlaceholder || _library.tryById(e.scoreId!) != null) e,
+  ];
+
+  /// Shows those of [all] whose scores aren't in the Trash.
+  void _hideTrashed(List<SetlistEntry> all) {
+    _all = all;
+    _hidden = {
+      for (final e in all)
+        if (!e.isPlaceholder && _library.liveScore(e.scoreId!) == null) e,
+    };
+    entries
+      ..clear()
+      ..addAll(all.where((e) => !_hidden.contains(e)));
+  }
+
+  /// A sync may delete or recover a score meanwhile.
+  void _libraryChanged() {
+    bool shows(SetlistEntry e) =>
+        e.isPlaceholder || _library.liveScore(e.scoreId!) != null;
+    if (entries.every(shows) && !_hidden.any(shows)) return;
+    final all = _whole;
+    for (final e in [...entries]) {
+      if (shows(e)) continue;
+      _letGo(e.key);
+      entries.remove(e);
+      if (selectedKey == e.key) selectedKey = null;
+    }
+    _hideTrashed(all);
+    notifyListeners();
+  }
 
   /// Key of the selected row (keyboard reorder and delete), if any.
   int? selectedKey;
@@ -258,6 +307,7 @@ class SetlistEditorModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _library.removeListener(_libraryChanged);
     super.dispose();
   }
 
@@ -361,8 +411,8 @@ class SetlistEditorModel extends ChangeNotifier {
     return undo;
   }
 
-  /// Every note but the program notes, at its piece's place now.
-  List<SetlistNote> _stickies() {
+  /// Every note but the program notes, at its piece's place in [entries].
+  List<SetlistNote> _stickies(List<SetlistEntry> entries) {
     final come = <String, int>{};
     return [
       ..._notes,
@@ -380,23 +430,26 @@ class SetlistEditorModel extends ChangeNotifier {
 
   /// The edited setlist: its scores in order, with the empty slots kept
   /// beside them.
-  Setlist toSetlist() => Setlist(
-    id: id,
-    name: name.trim().isEmpty ? 'Untitled setlist' : name.trim(),
-    meta: label.trim().isEmpty ? 'Setlist' : label.trim(),
-    scoreIds: [for (final e in entries) ?e.scoreId],
-    folder: cleanFolder(folder),
-    notes: notes.trim(),
-    notesColor: notes.trim().isEmpty ? null : _notesColor,
-    stickies: _stickies(),
-    perform: perform,
-    playOrder: playOrder.name,
-    placeholders: [
-      for (final (i, e) in entries.indexed)
-        if (e.isPlaceholder) (index: i, note: e.note),
-    ],
-    waiting: {for (final (i, e) in entries.indexed) i: ?e.waiting},
-  );
+  Setlist toSetlist() {
+    final entries = _whole;
+    return Setlist(
+      id: id,
+      name: name.trim().isEmpty ? 'Untitled setlist' : name.trim(),
+      meta: label.trim().isEmpty ? 'Setlist' : label.trim(),
+      scoreIds: [for (final e in entries) ?e.scoreId],
+      folder: cleanFolder(folder),
+      notes: notes.trim(),
+      notesColor: notes.trim().isEmpty ? null : _notesColor,
+      stickies: _stickies(entries),
+      perform: perform,
+      playOrder: playOrder.name,
+      placeholders: [
+        for (final (i, e) in entries.indexed)
+          if (e.isPlaceholder) (index: i, note: e.note),
+      ],
+      waiting: {for (final (i, e) in entries.indexed) i: ?e.waiting},
+    );
+  }
 }
 
 /// Folders the [setlists] are filed in, with how many each holds, the

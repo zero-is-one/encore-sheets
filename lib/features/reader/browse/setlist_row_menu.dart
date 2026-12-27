@@ -61,7 +61,7 @@ class SetlistRowMenu extends StatelessWidget {
     return RowMenu(
       title: setlist.name,
       detail: [
-        l10n.setlistRowScoreCount(setlist.scoreIds.length),
+        l10n.setlistRowScoreCount(setlist.count),
         if (!one) setlistLibraryName(l10n, setlist.library),
       ].join(' · '),
       side: wide && canBeWide(setlist)

@@ -27,6 +27,11 @@ class DetailsSetlists extends StatelessWidget {
     );
   }
 
+  String _position(AppLocalizations l10n, Setlist l) {
+    final at = l.placeOf(l.scoreIds.indexOf(score.id));
+    return l10n.detailsSetlistPosition(at.number, at.of, l.meta);
+  }
+
   Widget _rows(AppLocalizations l10n) {
     final library = Library.shared;
     return Column(
@@ -45,12 +50,8 @@ class DetailsSetlists extends StatelessWidget {
             icon: TablerIcons.playlist,
             title: l.name,
             subtitle: l.scoreIds.contains(score.id)
-                ? l10n.detailsSetlistPosition(
-                    l.scoreIds.indexOf(score.id) + 1,
-                    l.scoreIds.length,
-                    l.meta,
-                  )
-                : l10n.detailsSetlistSummary(l.scoreIds.length, l.meta),
+                ? _position(l10n, l)
+                : l10n.detailsSetlistSummary(l.count, l.meta),
             checked: l.scoreIds.contains(score.id),
           ),
         const SizedBox(height: 16),

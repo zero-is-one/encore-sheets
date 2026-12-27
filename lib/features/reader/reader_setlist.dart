@@ -32,7 +32,8 @@ mixin _SetlistPages on State<ReaderScreen>, _InFront {
   /// The setlist's pieces, this one (at [slot] if given) and those nearest
   /// it opening first.
   SetlistPieces _openSetlist(Setlist setlist, {int? slot}) {
-    final pieces = SetlistPieces(setlist)..addListener(_piecesOpened);
+    final pieces = SetlistPieces(setlist, open: slot ?? _slot)
+      ..addListener(_piecesOpened);
     pieces.focus(math.max(0, _indexIn(pieces, slot: slot)));
     return pieces;
   }

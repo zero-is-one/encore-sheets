@@ -68,7 +68,7 @@ class SetlistTile extends StatelessWidget {
 
 /// Second line of a setlist: how many scores it holds.
 String setlistSub(BuildContext context, Setlist l) =>
-    context.l10n.commonScoreCount(l.scoreIds.length);
+    context.l10n.commonScoreCount(l.count);
 
 /// Scores longer than this show how far in they were left as a bar.
 const progressBarPages = 3;

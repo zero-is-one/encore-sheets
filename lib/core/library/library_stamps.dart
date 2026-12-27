@@ -60,7 +60,7 @@ bool _same(Object? a, Object? b) => switch ((a, b)) {
 /// Dating parts of scores as they're saved elsewhere (marks, ink, MIDI…).
 extension LibraryStamps on Library {
   /// Sets [sections] of score [id] as changed [at] (now if not given),
-  /// saving soon. One in the Trash too: a setlist still plays it. Doesn't
+  /// saving soon. One in the Trash too: it may still be open. Doesn't
   /// notify: nothing on screen shows these times.
   void stampSections(int id, Iterable<ScoreSection> sections, [DateTime? at]) {
     final list = sections.toList();

@@ -62,7 +62,11 @@ class ReaderTitleBlock extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: l == null
                   ? [_title(), _byline(context)]
-                  : [_eyebrow(context, l), const SizedBox(height: 1), _title()],
+                  : [
+                      _eyebrow(context, l, l.placeOf(setlistSlot)),
+                      const SizedBox(height: 1),
+                      _title(),
+                    ],
             ),
           ),
         ),
@@ -86,27 +90,28 @@ class ReaderTitleBlock extends StatelessWidget {
   );
 
   /// In a setlist: its name and position.
-  Widget _eyebrow(BuildContext context, Setlist l) => Row(
-    mainAxisSize: MainAxisSize.min,
-    spacing: 5,
-    children: [
-      const AppIcon(
-        TablerIcons.playlist,
-        size: 11,
-        color: EncoreColors.setlist,
-      ),
-      Flexible(
-        child: Text(
-          context.l10n
-              .toolbarSetlistEyebrow(l.name, setlistSlot + 1, l.scoreIds.length)
-              .toUpperCase(),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: EncoreText.label(color: EncoreColors.setlist),
-        ),
-      ),
-    ],
-  );
+  Widget _eyebrow(BuildContext context, Setlist l, ({int number, int of}) at) =>
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 5,
+        children: [
+          const AppIcon(
+            TablerIcons.playlist,
+            size: 11,
+            color: EncoreColors.setlist,
+          ),
+          Flexible(
+            child: Text(
+              context.l10n
+                  .toolbarSetlistEyebrow(l.name, at.number, at.of)
+                  .toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: EncoreText.label(color: EncoreColors.setlist),
+            ),
+          ),
+        ],
+      );
 
   /// The title, with a chevron for the dropdown it opens.
   Widget _title() => Row(

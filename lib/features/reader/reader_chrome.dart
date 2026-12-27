@@ -183,12 +183,9 @@ extension _Chrome on _ReaderScreenState {
                       name: Presenter.shared.display!.label(context.l10n),
                     ),
             ),
-            if (_setlist case final l?)
+            if (_setlist?.placeOf(_pieceSlot) case final at?)
               PagePill(
-                lead: l10n.readerSetlistPosition(
-                  _pieceSlot + 1,
-                  l.scoreIds.length,
-                ),
+                lead: l10n.readerSetlistPosition(at.number, at.of),
                 label: _score.title,
                 visible: _piecePill,
               ),

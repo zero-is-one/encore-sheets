@@ -1,5 +1,22 @@
+import '../library/library.dart';
 import 'setlist.dart';
 import 'setlist_note.dart';
+
+/// The running order [now], changed by someone who saw only what of [was]
+/// isn't [hidden], with what was: each after the piece it came after (the
+/// nearest one still here), else first.
+List<T> withHidden<T>(List<T> was, List<T> now, bool Function(T) hidden) {
+  final out = [...now];
+  for (var i = was.length - 1; i >= 0; i--) {
+    if (!hidden(was[i])) continue;
+    var after = -1;
+    for (var b = i - 1; b >= 0 && after < 0; b--) {
+      if (!hidden(was[b])) after = out.indexOf(was[b]);
+    }
+    out.insert(after + 1, was[i]);
+  }
+  return out;
+}
 
 /// Reordering and removing a setlist's scores by slot (index into
 /// [Setlist.scoreIds]), so a repeated score is still one entry.
@@ -30,6 +47,19 @@ extension SetlistRearrange on Setlist {
       waiting: {for (final e in waiting.entries) shift(e.key): e.value},
     );
   }
+
+  /// This setlist for someone else, without its scores in the Trash.
+  Setlist get withoutTrashed => scoreIds.any(Library.shared.isTrashed)
+      ? rearranged([
+          for (final (slot, id) in scoreIds.indexed)
+            if (!Library.shared.isTrashed(id)) slot,
+        ])
+      : this;
+
+  /// [ids] as its new running order, with its scores that are in the Trash
+  /// where they were among the others.
+  List<int> keepingTrashed(List<int> ids) =>
+      withHidden(scoreIds, ids, Library.shared.isTrashed);
 
   /// The slot holding [scoreId] closest to [near] (-1 if it isn't in it):
   /// where a piece is after the order changed.

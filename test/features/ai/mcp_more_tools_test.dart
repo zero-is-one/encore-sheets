@@ -562,4 +562,26 @@ void main() {
     });
     expect(library.setlistById(l.id)!.waiting, isEmpty);
   });
+
+  test('a score in the Trash is not listed in a setlist, and keeps its place '
+      'through a new running order', () async {
+    final token = await pair();
+    final library = Library.shared;
+    final ids = [for (final s in library.scores.take(3)) s.id];
+    final l = library.saveSetlist(
+      Setlist(id: 'new', name: 'Gig', meta: '', scoreIds: ids),
+    );
+    library.trashScores([ids[1]]);
+    final read = await client.tool('get_setlist', token, {'id': l.id});
+    expect([for (final s in read['scores']! as List) (s as Map)['id']], [
+      ids[0],
+      ids[2],
+    ]);
+    await client.tool('update_setlist', token, {
+      'id': l.id,
+      'score_ids': [ids[2], ids[0]],
+      'skip_backup': true,
+    });
+    expect(library.setlistById(l.id)!.scoreIds, [ids[2], ids[0], ids[1]]);
+  });
 }

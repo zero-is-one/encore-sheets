@@ -49,6 +49,7 @@ class SetlistListRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final selected = this.selected;
+    final open = setlist.placeOf(setlist.position - 1);
     return Tap(
       onTap: onTap,
       onLongPress: switch (onLongPress) {
@@ -82,10 +83,7 @@ class SetlistListRow extends StatelessWidget {
               if (setlist.active) ...[
                 const SizedBox(width: 12),
                 Text(
-                  l10n.setlistOpenPosition(
-                    setlist.position,
-                    setlist.scoreIds.length,
-                  ),
+                  l10n.setlistOpenPosition(open.number, open.of),
                   style: EncoreText.sans(
                     size: TextSize.caption,
                     weight: FontWeight.w600,
@@ -151,7 +149,7 @@ class SetlistListRow extends StatelessWidget {
         flex: folder.isEmpty ? 2 : 3,
         child: Text(
           [
-            l10n.setlistRowScoreCount(setlist.scoreIds.length),
+            l10n.setlistRowScoreCount(setlist.count),
             if (folder.isNotEmpty) folder,
           ].join(' · '),
           maxLines: 1,
