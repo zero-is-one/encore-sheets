@@ -160,7 +160,16 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
 
   /// Hidden, it waits to be shown again (the list is worked out afresh
   /// then, the library having moved on).
-  void _libraryChanged() => rebuildWhenShown();
+  void _libraryChanged() {
+    // A sync may have erased some for good.
+    bool gone(int id) => Library.shared.tryById(id) == null;
+    if (_selected case final selected?) {
+      selected.removeWhere(gone);
+      if (selected.isEmpty) _editing = false;
+    }
+    if (_menu case final menu? when menu.scoreIds.any(gone)) _menu = null;
+    rebuildWhenShown();
+  }
 
   @override
   void dispose() {
