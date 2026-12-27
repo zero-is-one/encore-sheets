@@ -490,7 +490,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     setState(() {
       if (_editor?.outdated ?? false) {
         _closeEditor();
-        _editor = ActionButtonsEditor(_marks);
+        _editor = ActionButtonsEditor(_marks, metronome: _practice.metronome);
       }
     });
   }

@@ -59,6 +59,7 @@ class _ButtonDetailsState extends State<ButtonDetails> {
           ButtonValueField(
             key: ValueKey(_b.action),
             button: _b,
+            meter: _e.metronome?.meter ?? 4,
             onChanged: (change) {
               if (!_valued) _e.record();
               _valued = true;

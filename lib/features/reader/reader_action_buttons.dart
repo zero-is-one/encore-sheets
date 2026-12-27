@@ -26,7 +26,8 @@ extension _ActionButtons on _ReaderScreenState {
     _update(() {
       _closeEditor();
       _note = null;
-      _editor = ActionButtonsEditor(_marks)..pointer = beside;
+      _editor = ActionButtonsEditor(_marks, metronome: _practice.metronome)
+        ..pointer = beside;
       switch (select) {
         case final JumpLink l:
           _editor!.selectLink(l);

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../practice/metronome.dart';
 import 'mark_choice.dart';
 import 'mark_drag.dart';
 import 'score_marks.dart';
@@ -34,11 +35,14 @@ enum Placing {
 /// since it opened. Jumps ([JumpLink]) and buttons ([PageButton]) live in
 /// [marks]; to the user both are buttons.
 class ActionButtonsEditor extends ChangeNotifier {
-  ActionButtonsEditor(this.marks)
+  ActionButtonsEditor(this.marks, {this.metronome})
     : _opened = _snapshot(marks),
       _pages = marks.pageChanges;
 
   final ScoreMarks marks;
+
+  /// The score's metronome: a tempo button's number is in its beat.
+  final Metronome? metronome;
   final int _pages;
 
   /// The pages changed since it opened: what Undo has is for the old ones,
@@ -244,6 +248,7 @@ class ActionButtonsEditor extends ChangeNotifier {
             label: '',
             action: action,
             color: l.color,
+            dottedBeat: metronome?.dottedBeat ?? false,
           );
           marks.buttons.add(b);
           update(() {
@@ -358,7 +363,13 @@ class ActionButtonsEditor extends ChangeNotifier {
     required String label,
   }) {
     record();
-    final b = PageButton(page: page, at: at, label: label, action: a);
+    final b = PageButton(
+      page: page,
+      at: at,
+      label: label,
+      action: a,
+      dottedBeat: metronome?.dottedBeat ?? false,
+    );
     marks.buttons.add(b);
     update(() {
       cancelPlacing();

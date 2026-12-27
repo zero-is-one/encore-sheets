@@ -11,10 +11,11 @@ import '../../../core/widgets/encore_widgets.dart';
 import 'beat_lights.dart';
 import 'metronome.dart';
 import 'metronome_strips.dart';
+import 'tempo_mark.dart';
 
 /// Metronome: a big tempo with − / +, Tap tempo and a slider, a strip of time
-/// signatures and one of clicks between the beats, a light per click, Start
-/// / Stop, then labelled rows for how it keeps time (click sound, flashing
+/// signatures, in some of them what one beat is, and a strip of clicks
+/// between the beats, a light per click, Start / Stop, then labelled rows for how it keeps time (click sound, flashing
 /// page border), count in and autoturn. It scrolls in a short window.
 class MetronomePanel extends StatelessWidget {
   const MetronomePanel({required this.metronome, super.key});
@@ -49,14 +50,7 @@ class MetronomePanel extends StatelessWidget {
             Expanded(
               child: Column(
                 children: [
-                  Text(
-                    '${m.bpm}',
-                    style: EncoreText.sans(
-                      size: TextSize.numeral,
-                      weight: FontWeight.w600,
-                      height: 1,
-                    ),
-                  ),
+                  TempoMark(metronome: m),
                   const SizedBox(height: 4),
                   Text(
                     l10n.metronomeBpmTempo(m.tempoName),
@@ -98,6 +92,11 @@ class MetronomePanel extends StatelessWidget {
         ),
         MeterStrip(metronome: m),
         const SizedBox(height: 8),
+        if (m.canChooseBeat) ...[
+          BeatUnitStrip(metronome: m),
+          if (m.limitedFrom case final was?) _limited(l10n, was),
+          const SizedBox(height: 8),
+        ],
         SubdivisionStrip(metronome: m),
         const SizedBox(height: 14),
         // Counting in: the bar it's on, and the lights in sky blue, not
@@ -167,6 +166,24 @@ class MetronomePanel extends StatelessWidget {
     );
   }
 }
+
+/// Said once a switch of beat changed the speed, as the metronome goes no
+/// faster or slower.
+Widget _limited(AppLocalizations l10n, TempoBefore was) => Padding(
+  padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+  child: Semantics(
+    liveRegion: true,
+    child: Text(
+      was.unit == BeatUnit.dottedQuarter
+          ? l10n.metronomeEighthsLimit(Metronome.maxBpm, was.unit.mark(was.bpm))
+          : l10n.metronomeDottedLimit(Metronome.minBpm, was.unit.mark(was.bpm)),
+      style: EncoreText.sans(
+        size: TextSize.footnote,
+        color: EncoreColors.textSecondary,
+      ),
+    ),
+  ),
+);
 
 /// A labelled switch row, with − / + for its number ([onStep]) when it has
 /// one.

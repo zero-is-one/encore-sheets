@@ -41,6 +41,7 @@ class PageButton {
     this.size = ButtonSize.medium,
     this.wait = 0,
     this.waitUnit = WaitUnit.seconds,
+    this.dottedBeat = false,
     List<MidiMessage>? midi,
   }) : midi = midi ?? [];
 
@@ -60,6 +61,10 @@ class PageButton {
   /// acts at once). Kept, but not used, while its action can't wait.
   int wait;
   WaitUnit waitUnit;
+
+  /// A tempo ([ButtonAction.tempo]) counts dotted quarters, not eighths,
+  /// where the time signature has the choice.
+  bool dottedBeat;
 
   bool get waits => wait > 0 && action.canWait;
 

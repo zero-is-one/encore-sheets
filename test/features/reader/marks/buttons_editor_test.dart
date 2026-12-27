@@ -7,6 +7,7 @@ import 'package:encore_sheets/features/reader/marks/link_navigation.dart';
 import 'package:encore_sheets/features/reader/marks/page_strip.dart';
 import 'package:encore_sheets/features/reader/marks/placing_bar.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
+import 'package:encore_sheets/features/reader/practice/metronome.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,11 +19,12 @@ Future<ActionButtonsEditor> _open(
   ScoreMarks m, {
   int page = 0,
   ValueChanged<int>? onGoTo,
+  Metronome? metronome,
 }) async {
   tester.view.physicalSize = const Size(1400, 1000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final e = ActionButtonsEditor(m);
+  final e = ActionButtonsEditor(m, metronome: metronome);
   late AppLocalizations l10n;
   await tester.pumpWidget(
     LocalizedApp(
@@ -414,5 +416,33 @@ void main() {
     await tester.pump();
     expect(find.text('Lands at the top of page 1'), findsOneWidget);
     expect(find.text('Tap where it lands'), findsNothing);
+  });
+
+  testWidgets('a tempo button counts in the metronome’s beat, or another', (
+    tester,
+  ) async {
+    final metronome = Metronome()
+      ..setMeter(6)
+      ..setTempo(120, dotted: true);
+    addTearDown(metronome.dispose);
+    final e = await _open(tester, ScoreMarks.empty(1), metronome: metronome);
+    final b = e.placeButton(
+      ButtonAction.tempo,
+      0,
+      const Offset(0.5, 0.5),
+      label: '',
+    );
+    await tester.pump();
+    expect(b.dottedBeat, isTrue);
+    await tester.enterText(find.byType(TextField).at(1), '70');
+    await tester.tap(find.byTooltip('Eighth'));
+    await tester.pump();
+    expect((b.value, b.dottedBeat), ('210', false));
+    expect(find.text('210'), findsOneWidget);
+    await tester.tap(find.byTooltip('Dotted quarter'));
+    await tester.pump();
+    expect((b.value, b.dottedBeat), ('70', true));
+    // The metronome keeps its own.
+    expect(metronome.bpm, 120);
   });
 }

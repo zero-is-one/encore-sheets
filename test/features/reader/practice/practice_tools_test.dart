@@ -106,7 +106,7 @@ void main() {
     addTearDown(a.dispose);
     a.metronome
       ..setBpm(72)
-      ..setBeatsPerBar(6)
+      ..setMeter(6)
       ..setFlash(true)
       ..setCountIn(on: true, bars: 4)
       ..setAutoturn(on: true, beats: 32);

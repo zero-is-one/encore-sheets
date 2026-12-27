@@ -10,13 +10,13 @@ Buttons sit on the music and do something when you tap them: jump back for a rep
 - Tap a button to open its card: its label, **Change** for what it does (a jump can become a tempo button and back), its setting, how long it waits, color and size, and delete. Drag a button or its landing to move it, also onto the other page when two are showing.
 - **All** lists every button in the score by page; the **⋯** button sets the order the pedal follows jumps in and how jumps look. Tap **Done** to finish.
 - **Note** keeps a reminder out of the way of the music. Pick it under **DO SOMETHING**, then write as much as you like under **SETTING**; the button's label becomes the note's title. While reading, tap the button to open the note beside it, and tap anywhere else to close it. A long note scrolls. The pencil opens the button's card to change the text.
-- **WAIT FIRST** gives your hand time to get back to the instrument. It's on the card of any button that starts something: the metronome, a tempo, a pitch, the audio, autoscroll or MIDI. Set a number of **Seconds** or **Bars**; bars follow the button's own tempo, or else the metronome's, and the metronome's beats per bar. After a tap the button counts down the seconds or beats left, and a second tap cancels. With a pedal or key, press again to cancel. Turning pages keeps the countdown going; opening another piece or leaving the score cancels it, and tapping another button that waits replaces it. A metronome count-in comes after the wait. Stopping the metronome, track or autoscroll never waits.
+- **WAIT FIRST** gives your hand time to get back to the instrument. It's on the card of any button that starts something: the metronome, a tempo, a pitch, the audio, autoscroll or MIDI. Set a number of **Seconds** or **Bars**; bars follow the button's own tempo and beat, or else the metronome's, in the metronome's time signature. After a tap the button counts down the seconds or beats left, and a second tap cancels. With a pedal or key, press again to cancel. Turning pages keeps the countdown going; opening another piece or leaving the score cancels it, and tapping another button that waits replaces it. A metronome count-in comes after the wait. Stopping the metronome, track or autoscroll never waits.
 - While reading, hold a button to change it.
 
 ### What a button can do
 
 - **Jumps**, under **GO SOMEWHERE**: **Repeat back**, **D.S.**, **D.C.**, **To Coda**, or **Go to** any spot in the score.
-- **Metronome and pitch:** start or stop the metronome, set its tempo, or play a pitch.
+- **Metronome and pitch:** start or stop the metronome, set its tempo, or play a pitch. In 6/8, 9/8 and 12/8 a tempo button keeps its own beat, an eighth or a dotted quarter, and tapping it sets both.
 - **Audio:** play, pause or resume the score's audio, start it from a set time, or show the player.
 - **Pages:** go to a page, to the first or last page, or half a page on or back; start or stop autoscroll.
 - **Setlist:** go to the next or previous piece, or to the beginning or end of this one.

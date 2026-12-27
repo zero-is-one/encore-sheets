@@ -14,6 +14,7 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../../midi/midi_hub.dart';
 import '../score_details/details_midi_parts.dart';
 import 'button_score.dart';
+import 'button_tempo_field.dart';
 import 'panel_parts.dart';
 import 'score_marks.dart';
 
@@ -27,6 +28,7 @@ class ButtonValueField extends StatefulWidget {
     required this.button,
     required this.onChanged,
     required this.onRecordedChange,
+    this.meter = 4,
     this.autofocus = false,
     super.key,
   });
@@ -34,6 +36,9 @@ class ButtonValueField extends StatefulWidget {
   final PageButton button;
   final ValueChanged<VoidCallback> onChanged;
   final ValueChanged<VoidCallback> onRecordedChange;
+
+  /// On top of the score's time signature, for a tempo.
+  final int meter;
 
   /// A written note's field takes the keyboard as it opens.
   final bool autofocus;
@@ -65,11 +70,11 @@ class _ButtonValueFieldState extends State<ButtonValueField> {
     final l10n = context.l10n;
     return switch (_b.action.value) {
       ActionValue.none => const SizedBox.shrink(),
-      ActionValue.bpm => PanelField(
-        value: _b.value,
-        hint: l10n.marksValueBpmHint,
-        keyboard: TextInputType.number,
-        onChanged: _type,
+      ActionValue.bpm => ButtonTempoField(
+        button: _b,
+        meter: widget.meter,
+        onChanged: widget.onChanged,
+        onRecordedChange: widget.onRecordedChange,
       ),
       ActionValue.pitch => PanelField(
         value: _b.value,

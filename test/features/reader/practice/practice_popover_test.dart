@@ -420,6 +420,34 @@ void main() {
     expect(m.subdivision, 2);
   });
 
+  testWidgets('6/8 lets a beat be a dotted quarter', (tester) async {
+    final m = (await pump(tester)).metronome;
+    expect(find.text('One beat is'), findsNothing);
+    await tester.tap(find.bySemanticsLabel('6/8'));
+    await tester.pump();
+    expect(find.text('One beat is'), findsOneWidget);
+    expect(find.bySemanticsLabel('Eighth = 120'), findsOneWidget);
+    await tester.tap(find.byTooltip('Dotted quarter'));
+    await tester.pump();
+    expect((m.unit, m.bpm), (BeatUnit.dottedQuarter, 40));
+    expect(find.bySemanticsLabel('Dotted quarter = 40'), findsOneWidget);
+    expect(find.byTooltip('Triplets'), findsNothing);
+    await tester.tap(find.byTooltip('Sixteenths'));
+    expect(m.subdivision, 6);
+    m.setBpm(120);
+    await tester.tap(find.byTooltip('Eighth'));
+    await tester.pump();
+    expect(
+      find.text('Eighths go up to 240, so this is slower than ♩. = 120.'),
+      findsOneWidget,
+    );
+    // The time signatures in quarters show none of it.
+    await tester.tap(find.bySemanticsLabel('4/4'));
+    await tester.pump();
+    expect(find.text('One beat is'), findsNothing);
+    expect(find.text('240'), findsOneWidget);
+  });
+
   testWidgets('the metronome scrolls in a short, narrow window', (
     tester,
   ) async {

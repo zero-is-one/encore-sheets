@@ -13,9 +13,14 @@ extension _ActButtons on _ReaderScreenState {
       case ButtonAction.metronome:
         m.toggle();
       case ButtonAction.tempo:
-        m.setBpm(_tempoOf(b));
+        final (:bpm, :dotted) = buttonTempo(b, m);
+        m.setTempo(bpm, dotted: dotted);
         if (!m.running) m.toggle();
-        _showToast(l10n.readerMetronomeBpm(m.bpm));
+        _showToast(
+          m.unit == BeatUnit.quarter
+              ? l10n.readerMetronomeBpm(m.bpm)
+              : l10n.readerMetronomeTempo(m.unit.mark(m.bpm)),
+        );
       case ButtonAction.pitch:
         _practice.playNote(_pitchOf(b));
       case ButtonAction.audio:

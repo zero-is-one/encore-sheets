@@ -5,7 +5,10 @@ import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/audio/audio_engine.dart';
-import 'audio/wav.dart';
+import 'beat_unit.dart';
+import 'metronome_clicks.dart';
+
+export 'beat_unit.dart';
 
 /// Metronome state: tempo, time signature, quieter clicks between the beats
 /// ([subdivision]), Start / Stop, how it keeps time
@@ -21,20 +24,36 @@ class Metronome extends ChangeNotifier {
 
   static const minBpm = 30;
   static const maxBpm = 240;
-  static const maxSubdivision = 4;
-
   // A new score starts in common time at a middling tempo.
   int bpm = 120;
-  int beatsPerBar = 4;
 
-  /// Clicks in each beat, the beat's own included: 1 is the beats only, 2,
-  /// 3 and 4 split it into eighths, triplets and sixteenths (one step
-  /// shorter where the beat is an eighth, see [beatIsEighth]).
+  /// The top of the time signature: 6 in 6/8.
+  int meter = 4;
+
+  /// In 6/8, 9/8 and 12/8 a beat is a dotted quarter, not an eighth. Kept,
+  /// but not used, in other time signatures.
+  bool dottedBeat = false;
+
+  /// The note a beat is; [bpm] counts these.
+  BeatUnit get unit => BeatUnit.of(meter, dotted: dottedBeat);
+
+  /// Beats in a bar: 6 or 2 in 6/8, by its [unit].
+  int get beatsPerBar => unit.beatsIn(meter);
+
+  /// Clicks in each beat, the beat's own included, one of its [unit]'s
+  /// [BeatUnit.clicks]: 1 is the beats only, 2, 3 and 4 split it into
+  /// eighths, triplets and sixteenths (one step shorter where the beat is an
+  /// eighth), and 3 and 6 a dotted quarter into eighths and sixteenths.
   int subdivision = 1;
 
-  /// The time signature counts eighths (6/8, 7/8, 9/8, 12/8), so each beat
-  /// is one.
-  bool get beatIsEighth => const {6, 7, 9, 12}.contains(beatsPerBar);
+  /// How it was before [setDottedBeat], to go back to exactly while nothing
+  /// else has changed.
+  ({int bpm, int subdivision, int beatsPerPage})? _before;
+
+  /// The tempo before [setDottedBeat] ran into [minBpm] or [maxBpm], which
+  /// changed the speed; null once the tempo is set again.
+  TempoBefore? get limitedFrom => _limitedFrom;
+  TempoBefore? _limitedFrom;
 
   bool running = false;
 
@@ -91,7 +110,8 @@ class Metronome extends ChangeNotifier {
   /// Settings saved with a score, as JSON.
   Map<String, Object?> toJson() => {
     'bpm': bpm,
-    'meter': beatsPerBar,
+    'meter': meter,
+    'dottedBeat': dottedBeat,
     'subdivision': subdivision,
     'sound': sound,
     'flash': flash,
@@ -104,21 +124,26 @@ class Metronome extends ChangeNotifier {
   /// Restores settings saved by [toJson]; missing ones keep their default.
   /// Running, it goes on at the new tempo.
   void restore(Map<String, Object?> j) {
-    final was = (bpm, beatsPerBar, sound);
-    bpm = ((j['bpm'] as int?) ?? bpm).clamp(minBpm, maxBpm);
-    beatsPerBar = ((j['meter'] as int?) ?? beatsPerBar).clamp(1, 16);
+    final was = (bpm, meter, unit, sound);
+    _switched();
+    meter = ((j['meter'] as int?) ?? meter).clamp(1, 16);
+    dottedBeat = j['dottedBeat'] as bool? ?? dottedBeat;
+    var tempo = (j['bpm'] as int?) ?? bpm;
+    // Eighths faster than it goes, from another app: in dotted quarters.
+    if (tempo > maxBpm && unit == BeatUnit.eighth && canChooseBeat) {
+      dottedBeat = true;
+      tempo = inOtherBeat(tempo, dotted: true);
+    }
+    bpm = tempo.clamp(minBpm, maxBpm);
     final parts = subdivision;
-    subdivision = ((j['subdivision'] as int?) ?? subdivision).clamp(
-      1,
-      maxSubdivision,
-    );
+    subdivision = unit.nearestClicks((j['subdivision'] as int?) ?? subdivision);
     sound = j['sound'] as bool? ?? sound;
     flash = j['flash'] as bool? ?? flash;
     countIn = j['countIn'] as bool? ?? countIn;
     countInBars = ((j['countInBars'] as int?) ?? countInBars).clamp(1, 16);
     autoturn = j['autoturn'] as bool? ?? autoturn;
     beatsPerPage = ((j['beatsPerPage'] as int?) ?? beatsPerPage).clamp(1, 999);
-    if (running && was != (bpm, beatsPerBar, sound)) {
+    if (running && was != (bpm, meter, unit, sound)) {
       _click();
     } else if (running && parts != subdivision) {
       _subdivide();
@@ -129,15 +154,7 @@ class Metronome extends ChangeNotifier {
   Timer? _tick;
   final List<DateTime> _taps = [];
 
-  /// One repeating voice per beat of the bar while the click sounds.
-  final _clicks = <PlayingSound>[];
-
-  /// One voice, repeating every beat, for each click between the beats.
-  final _between = <PlayingSound>[];
-
-  /// The quieter click, and when the first beat sounded on the engine's
-  /// clock; null while nothing clicks.
-  (AudioSource, Duration)? _sounding;
+  final _voices = MetronomeVoices();
 
   /// Counts [part] within the beat.
   Timer? _partTick;
@@ -152,39 +169,14 @@ class Metronome extends ChangeNotifier {
   /// stopped) gives up.
   int _run = 0;
 
-  /// How far ahead the first click is scheduled, so every beat of the bar
-  /// lands on its sample even if scheduling them takes a moment.
-  static const _lead = Duration(milliseconds: 40);
-
-  static Future<(AudioSource, AudioSource, AudioSource)?> _sources({
-    bool take = true,
-  }) async {
-    final e = AudioEngine.shared;
-    final accent = await e.load(
-      'click-accent',
-      () => metronomeClick(accent: true),
-      take: take,
-    );
-    final beat = await e.load('click', metronomeClick, take: take);
-    final quiet = await e.load(
-      'click-quiet',
-      () => metronomeClick(quiet: true),
-      take: take,
-    );
-    return accent == null || beat == null || quiet == null
-        ? null
-        : (accent, beat, quiet);
-  }
-
   /// Opens the audio output and loads the clicks, so Start sounds at once.
   /// Not while another window has the output.
-  Future<void> prepare() => _sources(take: false);
+  Future<void> prepare() => loadClicks(take: false);
 
   /// The output went to another window: the click stops, and the count
   /// with it.
   void _lost() {
-    if (_clicks.isEmpty) return;
-    _clicks.clear();
+    if (!_voices.lost()) return;
     if (running) toggle();
   }
 
@@ -196,7 +188,7 @@ class Metronome extends ChangeNotifier {
     _tick?.cancel();
     _partTick?.cancel();
     _beatBegan = null;
-    _stopClicks();
+    _voices.stop();
     beat = 0;
     part.value = 0;
     // Back to beat one mid count-in (a new tempo or metre): the count-in
@@ -208,44 +200,10 @@ class Metronome extends ChangeNotifier {
     if (running) unawaited(_begin(run));
   }
 
-  void _stopClicks() {
-    _clicks.forEach(AudioEngine.shared.stop);
-    _clicks.clear();
-    _stopBetween();
-    _sounding = null;
-  }
-
-  void _stopBetween() {
-    _between.forEach(AudioEngine.shared.stop);
-    _between.clear();
-  }
-
-  /// Schedules the clicks between the beats, in step with those sounding.
-  /// Every beat has the same ones, so each is one voice for the whole bar.
-  void _clickBetween() {
-    final sounding = _sounding;
-    if (sounding == null) return;
-    final (quiet, start) = sounding;
-    final e = AudioEngine.shared;
-    final length = _beatLength;
-    final soonest = e.now + _lead;
-    for (var p = 1; p < subdivision; p++) {
-      var at = start + length * p ~/ subdivision;
-      // Joining beats already under way: from the next one it can make.
-      if (at < soonest) {
-        final late = (soonest - at).inMicroseconds / length.inMicroseconds;
-        at += length * late.ceil();
-      }
-      final h = e.repeat(quiet, at: at, every: length);
-      if (h != null) _between.add(h);
-    }
-  }
-
   /// Takes up a new [subdivision] while running: the beats go on as they
   /// were.
   void _subdivide() {
-    _stopBetween();
-    _clickBetween();
+    _voices.clickBetween(subdivision);
     _countParts();
   }
 
@@ -272,57 +230,114 @@ class Metronome extends ChangeNotifier {
   }
 
   Future<void> _begin(int run) async {
-    final sources = sound ? await _sources() : null;
+    final sources = sound ? await loadClicks() : null;
     if (run != _run) return;
-    if (sources case (final accent, final click, final quiet)) {
-      final e = AudioEngine.shared;
-      final beatLength = _beatLength;
-      final bar = beatLength * beatsPerBar;
-      final start = e.now + _lead;
-      for (var b = 0; b < beatsPerBar; b++) {
-        final h = e.repeat(
-          b == 0 ? accent : click,
-          at: start + beatLength * b,
-          every: bar,
-        );
-        if (h != null) _clicks.add(h);
-      }
-      _sounding = (quiet, start);
-      _clickBetween();
+    if (sources != null) {
+      final start = _voices.start(
+        sources,
+        beats: beatsPerBar,
+        length: _beatLength,
+      );
+      _voices.clickBetween(subdivision);
       // The counter starts with the first click.
-      _tick = Timer(_lead, () => _startTicking(from: start));
+      _tick = Timer(MetronomeVoices.lead, () => _startTicking(from: start));
     } else {
       _startTicking();
     }
   }
 
-  /// Tempo marking for [bpm]. Italian musical terms, the same in every
-  /// language, so not localized.
-  String get tempoName => switch (bpm) {
-    < 60 => 'Largo',
-    < 76 => 'Adagio',
-    < 108 => 'Andante',
-    < 120 => 'Moderato',
-    < 168 => 'Allegro',
-    _ => 'Presto',
-  };
+  /// Tempo marking for [bpm].
+  String get tempoName => tempoNameOf(bpm, unit, meter);
 
   void setBpm(int value) {
+    _switched(taps: false);
     bpm = value.clamp(minBpm, maxBpm);
     if (running) _click();
     _changed();
   }
 
-  void setBeatsPerBar(int value) {
-    beatsPerBar = value;
+  /// Sets a tempo in the beat it was written for: [dotted] counts only where
+  /// there's a choice.
+  void setTempo(int value, {required bool dotted}) {
+    setDottedBeat(dotted);
+    setBpm(value);
+  }
+
+  /// Another time signature: the number stays, whatever its beat is.
+  void setMeter(int value) {
+    if (value == meter) return;
+    final was = unit;
+    _switched();
+    meter = value;
+    subdivision = unit.clicksFrom(was, subdivision);
     beat = 0;
     if (running) _click();
     _changed();
   }
 
+  /// The time signature lets the beat be an eighth or a dotted quarter.
+  bool get canChooseBeat => BeatUnit.hasChoice(meter);
+
+  /// [bpm] eighths as dotted quarters ([dotted]), or the other way round,
+  /// as far as the metronome goes.
+  static int inOtherBeat(int bpm, {required bool dotted}) =>
+      _sameSpeed(bpm, dotted: dotted).clamp(minBpm, maxBpm);
+
+  static int _sameSpeed(int bpm, {required bool dotted}) =>
+      dotted ? (bpm / 3).round() : bpm * 3;
+
+  /// Counts dotted quarters, or eighths again, with the music at the same
+  /// speed: the tempo, the clicks between and autoturn's beats follow.
+  /// Switched straight back, they're as they were.
+  void setDottedBeat(bool on) {
+    if (on == dottedBeat || !canChooseBeat) return;
+    final was = unit;
+    final bars = beatsPerPage / beatsPerBar;
+    final now = (
+      bpm: bpm,
+      subdivision: subdivision,
+      beatsPerPage: beatsPerPage,
+    );
+    final before = _before;
+    _switched();
+    dottedBeat = on;
+    if (before != null) {
+      bpm = before.bpm;
+      subdivision = before.subdivision;
+      beatsPerPage = before.beatsPerPage;
+    } else {
+      bpm = inOtherBeat(now.bpm, dotted: on);
+      subdivision = unit.clicksFrom(was, subdivision);
+      beatsPerPage = bars.round().clamp(1, 999 ~/ beatsPerBar) * beatsPerBar;
+      _before = now;
+      if (bpm != _sameSpeed(now.bpm, dotted: on)) {
+        _limitedFrom = TempoBefore(was, now.bpm);
+      }
+    }
+    if (running) {
+      // What's been played of the page counts on in the new beats.
+      if (!countingIn) {
+        final played = beatsCounted - _leadIn;
+        beatsCounted = on ? played ~/ 3 : played * 3;
+        _leadIn = 0;
+      }
+      _click();
+    }
+    _changed();
+  }
+
+  /// The tempo or its beat is another: the way back is gone, and tapping
+  /// starts over.
+  void _switched({bool taps = true}) {
+    _before = null;
+    _limitedFrom = null;
+    if (taps) _taps.clear();
+  }
+
   void setSubdivision(int value) {
-    final parts = value.clamp(1, maxSubdivision);
+    final parts = unit.nearestClicks(value);
     if (parts == subdivision) return;
+    _before = null;
     subdivision = parts;
     if (running) _subdivide();
     _changed();
@@ -372,6 +387,7 @@ class Metronome extends ChangeNotifier {
   }
 
   void setAutoturn({bool? on, int? beats}) {
+    if (beats != null) _before = null;
     autoturn = on ?? autoturn;
     beatsPerPage = (beats ?? beatsPerPage).clamp(1, 999);
     _changed();
@@ -456,7 +472,7 @@ class Metronome extends ChangeNotifier {
     _tick?.cancel();
     _partTick?.cancel();
     _run++;
-    _stopClicks();
+    _voices.stop();
     part.dispose();
     super.dispose();
   }
