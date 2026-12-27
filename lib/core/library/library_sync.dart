@@ -152,9 +152,18 @@ extension LibrarySync on Library {
     PdfSources.shared.renameUid(from, to);
     ValueMerges.shared.renameUid(from, to);
     _renameImported(from, to);
-    Setlist renamed(Setlist l) => !l.waiting.containsValue(from)
+    Setlist renamed(Setlist l) =>
+        !l.waiting.containsValue(from) &&
+            l.stickies.every((n) => n.place?.score != from)
         ? l
         : l.copyWith(
+            stickies: [
+              for (final n in l.stickies)
+                if (n.place case final p? when p.score == from)
+                  n.at((score: to, nth: p.nth))
+                else
+                  n,
+            ],
             waiting: {
               for (final e in l.waiting.entries)
                 e.key: e.value == from ? to : e.value,

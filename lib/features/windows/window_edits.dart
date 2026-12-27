@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import '../../core/library/library.dart';
+import '../../core/models/setlist.dart';
+import '../../core/models/setlist_note.dart';
 import '../reader/display_modes.dart';
 import '../reader/marks/bookmark_import.dart';
 import '../reader/marks/piece_pages.dart';
@@ -17,6 +19,10 @@ import '../reader/settings/prefs_store.dart';
 ///   (`songbook`: rows, each with its bookmark's `index`).
 /// - `notes`: a score's whole list of practice notes (`uid`, `notes` as
 ///   saved).
+/// - `setlistNotes`: a setlist's notes (`setlist`: its uid, `notes`: with
+///   its program notes, as `SetlistNote`s). The window has them in its own
+///   copy of the library, which it reads again once they're saved, so the
+///   answer holds none.
 /// - `display`: the display modes (`modes`, as saved) and the options
 ///   every mode shares (`live`: paper and auto-advance's timing). It names
 ///   no score: every score is read the same way.
@@ -32,6 +38,7 @@ import '../reader/settings/prefs_store.dart';
 abstract final class WindowEdit {
   static const bookmarks = 'bookmarks';
   static const notes = 'notes';
+  static const setlistNotes = 'setlistNotes';
   static const display = 'display';
   static const marks = 'marks';
 }
@@ -70,6 +77,18 @@ Map<String, Object?> notesEdit(ScoreMarks marks, String uid) => {
   'uid': uid,
   'was': marks.saved?['notes'] ?? const <Object?>[],
   'notes': [for (final n in marks.notes) n.toJson()],
+};
+
+/// A message holding what changed in [setlist]'s notes, from [was] to [now].
+Map<String, Object?> setlistNotesEdit(
+  Setlist setlist,
+  List<SetlistNote> was,
+  List<SetlistNote> now,
+) => {
+  'type': WindowEdit.setlistNotes,
+  'setlist': setlist.uid,
+  'was': [for (final n in was) n.toJson()],
+  'notes': [for (final n in now) n.toJson()],
 };
 
 /// A message holding all of score [uid]'s [marks], as the main app has
@@ -165,6 +184,20 @@ Map<String, Object?>? applyWindowEdit(Map<Object?, Object?> message) {
     _mergeDisplay(m);
     PrefsStore.save();
     return displayEdit();
+  }
+  if (m['type'] == WindowEdit.setlistNotes) {
+    final uid = m['setlist'];
+    final setlist = Library.shared.setlists
+        .where((l) => l.uid == uid)
+        .firstOrNull;
+    if (setlist == null) return null;
+    Library.shared.saveSetlist(
+      setlist.withNoteChanges(
+        SetlistNote.listFromJson(m['was']),
+        SetlistNote.listFromJson(m['notes']),
+      ),
+    );
+    return {'type': WindowEdit.setlistNotes, 'setlist': uid};
   }
   final score = Library.shared.scoreByUid(m['uid'] as String? ?? '');
   if (score == null) return null;

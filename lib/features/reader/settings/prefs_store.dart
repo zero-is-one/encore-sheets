@@ -17,6 +17,7 @@ import '../annotation/stamps/stamps.dart';
 import '../display_modes.dart';
 import '../marks/link_look.dart';
 import '../practice/instrument_key.dart';
+import '../practice/notes/notes_tab.dart';
 import '../reader_models.dart';
 import '../widgets/reader_tools.dart';
 import 'app_prefs.dart';
@@ -66,6 +67,7 @@ abstract final class PrefsStore {
       appLanguage,
       instrumentKey,
       compactSetlists,
+      setlistNotesTab,
     ]) {
       l.addListener(save);
     }
@@ -112,6 +114,7 @@ abstract final class PrefsStore {
     'language': appLanguage.value,
     'instrumentKey': instrumentKey.value,
     'compactSetlists': compactSetlists.value,
+    'setlistNotesTab': setlistNotesTab.value,
     'profiles': [
       for (final p in Profiles.shared.items)
         {
@@ -168,6 +171,7 @@ abstract final class PrefsStore {
     appLanguage.value = j['language'] as String? ?? 'Device';
     instrumentKey.restore(j['instrumentKey']);
     compactSetlists.value = j['compactSetlists'] as bool? ?? false;
+    setlistNotesTab.value = j['setlistNotesTab'] as bool? ?? false;
     if (j['profiles'] case final List<Object?> list) {
       final saved = list.cast<Map<Object?, Object?>>();
       // One with an id: saved since built-in ones have them.

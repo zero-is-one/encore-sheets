@@ -1,4 +1,5 @@
 import 'setlist.dart';
+import 'setlist_note.dart';
 
 /// Reordering and removing a setlist's scores by slot (index into
 /// [Setlist.scoreIds]), so a repeated score is still one entry.
@@ -6,7 +7,8 @@ extension SetlistRearrange on Setlist {
   /// This setlist with its scores in a new order: [slots] lists current
   /// slots in their new order, and slots left out are removed. Empty slots
   /// ([placeholders], [waiting]) keep their place in the running order,
-  /// moving up past removed scores. Doesn't save.
+  /// moving up past removed scores, and notes follow their pieces. Doesn't
+  /// save.
   Setlist rearranged(List<int> slots) {
     // Where each slot sits in the running order (empty slots included).
     final at = <int>[
@@ -21,6 +23,7 @@ extension SetlistRearrange on Setlist {
     int shift(int i) => i - gone.where((g) => g < i).length;
     return copyWith(
       scoreIds: [for (final s in slots) scoreIds[s]],
+      stickies: notesAfter(slots),
       placeholders: [
         for (final p in placeholders) (index: shift(p.index), note: p.note),
       ],

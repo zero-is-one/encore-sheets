@@ -9,8 +9,10 @@ import '../../../core/widgets/score_cover.dart';
 import '../setlist_editor_model.dart';
 
 /// One running-order row: the grip that drags it, number, cover, title and
-/// composer, and remove. In compact view it is one line with no cover. An [entry] with no score (one that hasn't
-/// synced here yet) is drawn dashed; it can be moved and removed.
+/// composer, what the setlist's notes say about it, and remove. In compact
+/// view it is one line with no cover, and just an icon for notes. An [entry]
+/// with no score (one that hasn't synced here yet) is drawn dashed; it can
+/// be moved and removed.
 class OrderRow extends StatelessWidget {
   const OrderRow({
     required this.entry,
@@ -123,7 +125,36 @@ class OrderRow extends StatelessWidget {
   Widget _text(AppLocalizations l10n) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisAlignment: MainAxisAlignment.center,
-    children: [if (_title.isNotEmpty) _titleText(), _composerText(l10n)],
+    children: [
+      if (_title.isNotEmpty) _titleText(),
+      _composerText(l10n),
+      if (entry.notes.firstOrNull case final note?) _noteText(note.text),
+    ],
+  );
+
+  /// What the setlist's notes say about the piece: how the newest starts.
+  Widget _noteText(String text) => Row(
+    spacing: 5,
+    children: [
+      _noteIcon,
+      Expanded(
+        child: Text(
+          text.replaceAll('\n', ' '),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textSecondary,
+          ),
+        ),
+      ),
+    ],
+  );
+
+  static const _noteIcon = AppIcon(
+    TablerIcons.note,
+    size: 13,
+    color: EncoreColors.setlist,
   );
 
   /// The title, then the composer in what's left of the line: a long
@@ -145,6 +176,8 @@ class OrderRow extends StatelessWidget {
           const SizedBox(width: _lineGap),
         ],
         Expanded(child: _composerText(l10n)),
+        if (entry.notes.isNotEmpty)
+          Tooltip(message: entry.notes.first.text, child: _noteIcon),
       ],
     ),
   );

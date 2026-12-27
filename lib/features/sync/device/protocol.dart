@@ -9,9 +9,10 @@
 abstract final class DeviceProtocol {
   /// Devices with different versions refuse each other ("update both
   /// apps"). 6: a library is sent with
-  /// the records of its small parts. (Cloud folders have a
+  /// the records of its small parts. 7: with setlists' notes, which an
+  /// earlier version would take out. (Cloud folders have a
   /// version of their own, `Snapshot.version`.)
-  static const version = 6;
+  static const version = 7;
 
   /// The Bonjour/mDNS service type hosts advertise.
   static const serviceType = '_encoresync._tcp';

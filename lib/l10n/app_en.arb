@@ -6475,6 +6475,58 @@
       }
     }
   },
+  "notesTabScore": "Score",
+  "@notesTabScore": {
+    "description": "Practice tools popover (reader) › Notes, while playing a setlist: tab with the notes that belong to the score (the other is notesTabSetlist). Keep short."
+  },
+  "notesTabSetlist": "Setlist",
+  "@notesTabSetlist": {
+    "description": "Practice tools popover (reader) › Notes, while playing a setlist: tab with the notes that belong to the setlist (the other is notesTabScore). Keep short."
+  },
+  "notesThisPiece": "This piece",
+  "@notesThisPiece": {
+    "description": "Practice tools popover (reader) › Notes › Setlist: choice for where a note belongs (the other is notesWholeSetlist), and the heading over the notes the open piece has in this setlist. Keep short."
+  },
+  "notesWholeSetlist": "Whole setlist",
+  "@notesWholeSetlist": {
+    "description": "Practice tools popover (reader) › Notes › Setlist: choice for where a note belongs (the other is notesThisPiece), and the heading over the notes about the setlist as a whole. Keep short."
+  },
+  "notesOtherPieces": "Other pieces",
+  "@notesOtherPieces": {
+    "description": "Practice tools popover (reader) › Notes › Setlist: heading over the list of the setlist’s other pieces that have notes."
+  },
+  "notesPiece": "{number}. {title}",
+  "@notesPiece": {
+    "description": "Practice tools popover (reader) › Notes › Setlist: line that opens the notes of another piece: its place in the setlist and its title.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "3"
+      },
+      "title": {
+        "type": "String",
+        "example": "Slow Air"
+      }
+    }
+  },
+  "notesGoToPiece": "Go to piece",
+  "@notesGoToPiece": {
+    "description": "Practice tools popover (reader) › Notes › Setlist: button under another piece’s notes; opens that piece. Keep short."
+  },
+  "notesNoneForPiece": "No notes for this piece in this setlist.",
+  "@notesNoneForPiece": {
+    "description": "Practice tools popover (reader) › Notes › Setlist: shown when the open piece has no notes in this setlist."
+  },
+  "notesNext": "Next · {title}",
+  "@notesNext": {
+    "description": "Notes card pinned to the page, on the last page of a setlist’s piece: label over the notes of the piece that comes next. Keep short.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Slow Air"
+      }
+    }
+  },
   "notesDelete": "Delete note",
   "@notesDelete": {
     "description": "Practice tools popover (reader) › Notes: button that deletes the sticky note being edited."

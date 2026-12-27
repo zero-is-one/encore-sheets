@@ -14,6 +14,7 @@ extension LibrarySetlists on Library {
 
   /// Adds [l], or replaces the setlist with its id. A setlist without an
   /// id ('new') gets one, and a new uid. Saving is an edit (updatedAt).
+  /// Notes of pieces no longer in it go.
   Setlist saveSetlist(Setlist l) {
     final fresh = l.id == 'new' || l.id.isEmpty;
     // Deleted elsewhere (a sync, an assistant) while it was being edited.
@@ -43,7 +44,7 @@ extension LibrarySetlists on Library {
     final now = DateTime.now();
     final old = setlistById(l.id);
     final refiled = cleanFolder(old?.folder ?? '') != cleanFolder(l.folder);
-    final saved = l.copyWith(
+    var saved = l.copyWith(
       folder: refiled ? spelledFolder(l.folder) : l.folder,
       id: id,
       uid: uid,
@@ -56,6 +57,7 @@ extension LibrarySetlists on Library {
           ? l.waiting
           : _keptWaiting(setlistById(l.id), l),
     );
+    if (identical(this, Library.shared)) saved = saved.withoutLostNotes();
     final i = _setlists.indexWhere((x) => x.id == saved.id);
     // Filed elsewhere: the folder it left stays, and it goes last in the
     // new one.
@@ -72,7 +74,7 @@ extension LibrarySetlists on Library {
     if (old != null) _keepLastPlace(old, saved);
     _changes.lists[saved.id] = saved;
     _changed(reconcile: old != null && refiled);
-    if (old != null) edited?.call(this, old, saved);
+    if (old != null) LibrarySetlists.edited?.call(this, old, saved);
     return saved;
   }
 

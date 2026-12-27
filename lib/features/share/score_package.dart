@@ -95,7 +95,8 @@ Future<Uint8List> scorePackage(Score s, {bool notes = false}) async {
   return Uint8List.fromList(ZipEncoder().encode(a));
 }
 
-/// A setlist with every score in it (`.encoresetlist`).
+/// A setlist with every score in it (`.encoresetlist`). Its program notes
+/// go along; its other notes are the player's own, as practice notes are.
 Future<Uint8List> setlistPackage(Setlist l) async {
   final a = Archive();
   final included = <int>{};
@@ -107,7 +108,9 @@ Future<Uint8List> setlistPackage(Setlist l) async {
     jsonEncode({
       'format': 'encoresetlist',
       'version': 1,
-      'setlist': l.toJson(),
+      'setlist': l.toJson()
+        ..remove('stickies')
+        ..remove('notesColor'),
       // Which of its scores are in the file: others were gone already.
       'scores': [...included],
     }),
