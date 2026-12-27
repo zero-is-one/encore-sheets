@@ -328,7 +328,11 @@ Future<Score> earlierVersionAsScore(
     title: title,
     composer: v.composer,
     tags: from?.tags ?? const [],
-    libraries: from?.libraries ?? const [],
+    // One in the Trash still has the libraries deleted since.
+    libraries: [
+      for (final uid in from?.libraries ?? const <String>[])
+        if (library.libraryByUid(uid) != null) uid,
+    ],
     source: v.source,
   );
   if (from != null) {

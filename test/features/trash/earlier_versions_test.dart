@@ -401,6 +401,26 @@ void main() {
     expect(versions.all.single.id, before.id);
   });
 
+  test('a separate score of a deleted one is in no deleted library', () async {
+    final library = Library.shared;
+    final band = library.addLibrary('Band');
+    final trio = library.addLibrary('Trio');
+    final s = await import();
+    library.setScoresInLibrary([s.id], band.uid, on: true);
+    final before = await cut(s);
+    library
+      ..trashScores([s.id])
+      ..deleteLibrary(trio.uid);
+    var made = await earlierVersionAsScore(before, title: 'Two');
+    expect(made.libraries, [band.uid]);
+    // None left: where new scores go.
+    library
+      ..addLibrary('Choir')
+      ..deleteLibrary(band.uid);
+    made = await earlierVersionAsScore(before, title: 'Three');
+    expect(made.libraries, [library.current]);
+  });
+
   test('pages extracted keep the category values', () async {
     final s = await import();
     Library.shared.update(
