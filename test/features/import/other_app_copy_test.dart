@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/features/import/other_apps/other_app.dart';
 import 'package:encore_sheets/features/import/other_apps/other_app_actions.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -49,6 +50,18 @@ void main() {
   test('forScore', () async {
     final f = FsbFixture()..add('{%DOCUMENTS_DIR%}/A.pdf', await fixturePdf(1));
     await check('mine.4sb', File(await f.write(dir)).readAsBytesSync());
+  });
+
+  test('forScore, chosen by its row, whatever the file is called', () async {
+    final f = FsbFixture()..add('{%DOCUMENTS_DIR%}/A.pdf', await fixturePdf(1));
+    final bytes = File(await f.write(dir)).readAsBytesSync();
+    final backup = await readOtherAppFile(
+      pathless('mine.bin', bytes),
+      chosen: OtherApp.forScore,
+      temp: temp,
+    );
+    expect(backup.app, OtherApp.forScore);
+    await backup.source!.dispose();
   });
 
   test('MobileSheets', () async {

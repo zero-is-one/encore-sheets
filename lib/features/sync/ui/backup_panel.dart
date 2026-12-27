@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/app_work.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/library/pick_files.dart';
 import '../../../core/models/relative_time.dart';
 import '../../../core/storage/backup.dart';
 import '../../../core/theme/encore_colors.dart';
@@ -72,9 +73,7 @@ class _BackupPanelState extends State<BackupPanel> {
   );
 
   Future<void> _pickFile() async {
-    final f = await AppWork.during(
-      () => openFile(acceptedTypeGroups: const [_types]),
-    );
+    final f = await AppWork.during(() => pickFile(const [_types]));
     if (f == null) return;
     _use(File(f.path), f.name);
   }

@@ -6,6 +6,7 @@ import '../../core/l10n/friendly_error.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/library/library_import.dart';
 import '../../core/library/pdf_sources.dart';
+import '../../core/library/pick_files.dart';
 import '../../core/library/pick_pdf.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../../core/widgets/app_toast.dart';
@@ -116,9 +117,8 @@ Future<Imported> importFromFiles(
 }) async {
   final l10n = context.l10n;
   final files = await AppWork.during(
-    () => openFiles(
-      initialDirectory: initialDirectory,
-      acceptedTypeGroups: [
+    () => pickFiles(
+      [
         pdfFileType,
         _images(l10n),
         _songSheets(l10n),
@@ -127,6 +127,8 @@ Future<Imported> importFromFiles(
         _packages(l10n),
         _backups(l10n),
       ],
+      initialDirectory: initialDirectory,
+      toImport: true,
     ),
   );
   if (files.isEmpty || !context.mounted) return _none;
