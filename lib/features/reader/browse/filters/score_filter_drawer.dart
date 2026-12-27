@@ -4,9 +4,11 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/sample_data/sample_library.dart';
 import '../../../../core/theme/category_colors.dart';
 import '../../../../core/values/value_match.dart';
+import '../../../../core/values/value_vocab.dart';
 import '../../../library/categories/categories_link.dart';
 import '../score_sections.dart';
 import 'created_filter_section.dart';
+import 'edit_fields.dart';
 import 'filter_choices.dart';
 import 'filter_header_controls.dart';
 import 'level_choices.dart';
@@ -32,16 +34,16 @@ String _dots(int d) => '●' * d;
 /// The Scores Filters panel's sections, offering the values found in
 /// [scores] (the whole library). Each of the library's [categories] gets
 /// a section of the values its scores have, in the category's order,
-/// before Tags. [onEditCategories], when given, opens the Categories popup
-/// on the category with that uid (Edit on its title line), or on a new one
-/// for null (the Add categories link at the end).
+/// before Tags. [onEdit], when given, opens the Fields window: Edit on the
+/// title line of Genre, Composer, Tags and each category, and the Add
+/// categories link at the end.
 List<Widget> scoreFilterSections({
   required AppLocalizations l10n,
   required List<Score> scores,
   required ScoreFilters filters,
   required ValueChanged<ScoreFilters> onChange,
   List<ScoreCategory> categories = const [],
-  ValueChanged<String?>? onEditCategories,
+  EditFields? onEdit,
 }) {
   final f = filters;
   final tagCounts = valueCounts(scores, (s) => s.tags);
@@ -80,12 +82,17 @@ List<Widget> scoreFilterSections({
     ];
   }
 
+  VoidCallback? edit({ValueKind? field, String? category}) =>
+      onEdit == null ? null : () => onEdit(field: field, category: category);
+
   List<(String, String)> plain(List<String> xs) => [for (final x in xs) (x, x)];
 
   return [
     if (genres.isNotEmpty)
       FilterSection(
         title: l10n.browseFilterGenre,
+        stacked: true,
+        onEdit: edit(field: ValueKind.genres),
         child: FilterChoices(
           options: plain(genres),
           selected: f.genres,
@@ -96,6 +103,8 @@ List<Widget> scoreFilterSections({
     if (composers.isNotEmpty)
       FilterSection(
         title: l10n.browseFieldComposer,
+        stacked: true,
+        onEdit: edit(field: ValueKind.composers),
         child: FilterChoices(
           options: plain(composers),
           selected: f.composers,
@@ -117,9 +126,7 @@ List<Widget> scoreFilterSections({
           title: c.name,
           dot: categoryColor(c.color),
           stacked: true,
-          onEdit: onEditCategories == null
-              ? null
-              : () => onEditCategories(c.uid),
+          onEdit: edit(category: c.uid),
           child: FilterChoices<String>(
             options: plain(values),
             selected: f.categories[c.uid] ?? const {},
@@ -131,6 +138,7 @@ List<Widget> scoreFilterSections({
       FilterSection(
         title: l10n.browseFilterTags,
         stacked: true,
+        onEdit: edit(field: ValueKind.tags),
         child: FilterChoices(
           options: plain(tags),
           selected: f.tags,
@@ -159,13 +167,10 @@ List<Widget> scoreFilterSections({
       selected: f.missing,
       onChange: (m) => onChange(f.copyWith(missing: m)),
     ),
-    if (onEditCategories != null)
+    if (edit() case final add?)
       Align(
         alignment: AlignmentDirectional.centerStart,
-        child: CategoriesLink(
-          label: l10n.categoriesStart,
-          onTap: () => onEditCategories(null),
-        ),
+        child: CategoriesLink(label: l10n.categoriesStart, onTap: add),
       ),
   ];
 }

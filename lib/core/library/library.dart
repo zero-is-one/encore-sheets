@@ -32,6 +32,8 @@ import '../storage/replace_file.dart';
 import '../storage/save_trouble.dart';
 import '../theme/category_colors.dart';
 import '../values/value_match.dart';
+import '../values/value_merges.dart';
+import '../values/value_vocab.dart';
 import 'earlier_versions.dart';
 import 'last_played.dart';
 import 'pdf_sources.dart';
@@ -55,6 +57,7 @@ part 'library_setlists.dart';
 part 'library_setlist_trash.dart';
 part 'library_sync.dart';
 part 'library_trash.dart';
+part 'library_values.dart';
 
 /// A score in the Trash, when it was deleted, and when sync brought that
 /// here (null: deleted on this device).

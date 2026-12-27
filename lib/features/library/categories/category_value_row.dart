@@ -13,7 +13,7 @@ import '../../../core/widgets/color_dot.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
-/// One value of a category in the Categories popup: a handle to drag it
+/// One value of a category in the Fields window: a handle to drag it
 /// to a new place, its name to rename in place, how many scores have it,
 /// and a ⋯ menu to merge it into another value (with Undo) or delete it.
 class CategoryValueRow extends StatefulWidget {

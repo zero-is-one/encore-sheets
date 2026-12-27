@@ -17,6 +17,21 @@ enum ValueKind {
     genres => s.genres,
     tags => s.tags,
   };
+
+  /// [s] with [values] in this field.
+  Score put(Score s, List<String> values) => switch (this) {
+    composers => s.copyWith(composer: values.join(', ')),
+    genres => s.copyWith(era: values.join(', ')),
+    tags => s.copyWith(tags: values),
+  };
+
+  /// [value] as one value of this field: trimmed, and with no comma where
+  /// that would make two of it.
+  String clean(String value) =>
+      (commaJoined ? value.replaceAll(',', ' ') : value).trim().replaceAll(
+        RegExp(r'\s+'),
+        ' ',
+      );
 }
 
 /// Every value of [values] across [scores] with how many scores use it,

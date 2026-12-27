@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,6 +8,7 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/values/value_vocab.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../browse/filters/edit_fields.dart';
 import 'details_categories.dart';
 import 'details_chips.dart';
 import 'details_key_field.dart';
@@ -29,9 +32,13 @@ class DetailsProperties extends StatefulWidget {
 
 class _DetailsPropertiesState extends State<DetailsProperties> {
   /// The score as the library has it now.
-  Score get _score => Library.shared.tryById(widget.score.id) ?? widget.score;
+  Score get _score => Library.shared.tryById(_id) ?? widget.score;
+
+  /// Kept for an Undo tapped after the popup has closed.
+  late final int _id = widget.score.id;
 
   void _save(Score Function(Score s) change) {
+    if (!mounted && Library.shared.tryById(_id) == null) return;
     Library.shared.update(change(_score));
     if (mounted) setState(() {});
   }
@@ -68,7 +75,7 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
     final wide = width >= 520;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 20,
+      spacing: 12,
       children: [
         DetailsGrid(
           columns: wide ? 4 : 2,
@@ -126,7 +133,7 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
         ),
         DetailsGrid(
           columns: wide ? 2 : 1,
-          gap: 16,
+          gap: 12,
           children: [
             _chips(
               ValueKind.composers,
@@ -170,6 +177,7 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
     final s = _score;
     final scores = Library.shared.scores.where((x) => !x.isItem);
     final vocab = valueVocab(scores, kind.of);
+    final library = _categoriesLibrary;
     final file = (s.file ?? '').split(RegExp(r'[/\\]')).last;
     return DetailsChips(
       label: label,
@@ -188,6 +196,13 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
         exceptId: s.id,
       ),
       onChanged: onChanged,
+      now: () => switch (Library.shared.tryById(s.id)) {
+        final now? => kind.of(now),
+        null => null,
+      },
+      onEdit: library == null
+          ? null
+          : () => unawaited(openFields(context, library, field: kind)),
     );
   }
 

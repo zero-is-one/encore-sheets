@@ -711,7 +711,7 @@
         <li>Sort it by title, composer, when you last played it, date added or edited, rating, difficulty or key, in either direction. <strong>Recently played</strong> counts playing in a setlist too; flip its direction to find pieces you've neglected, starting with those you've never played. Each library keeps its own sort, also after you close the app; filters start empty each time you open it. Drag along the letters at the edge to jump through a long list.</li>
         <li>Scrolling down hides the buttons at the top of the list to make room. Scroll up a little, anywhere in the list, and they come back. The <strong>Setlists</strong> list does the same.</li>
         <li>Type in the search field to narrow the list by title, composer, genre or tag.</li>
-        <li><strong>Filters</strong> narrows it by genre, tags, categories, difficulty, rating and the date a score was added. Filters of different kinds work together; two choices of the same kind show scores with either.</li>
+        <li><strong>Filters</strong> narrows it by genre, composer, tags, categories, difficulty, rating and the date a score was added. Filters of different kinds work together; two choices of the same kind show scores with either.</li>
         <li><strong>Missing</strong>, in <strong>Filters</strong>, finds the gaps: <strong>No composer</strong>, <strong>No genre</strong>, <strong>No key</strong> and <strong>No length</strong>, each with how many scores it's true of. Filter by one, then select the scores to fill them in together.</li>
         <li>The <strong>⋯</strong> menu on a row previews the score's pages and has the rest: open it in a tab or window, edit its details, add it to a setlist, duplicate it, share it or delete it. Deleted scores go to <a href="#sync">Trash</a>.</li>
       </ul>
@@ -727,7 +727,7 @@
       <h3>Score details</h3>
       <p>Tap the title in the top bar, then the pencil, or choose <strong>Edit details</strong> in a score's <strong>⋯</strong> menu. Everything is saved as you type. To rename the score, tap its name at the top.</p>
       <ul>
-        <li><strong>Properties:</strong> composers, genres, tags, rating, difficulty, duration, key and your categories. As you type, the app suggests values you already use.</li>
+        <li><strong>Properties:</strong> composers, genres, tags, rating, difficulty, duration, key and your categories. As you type, the app suggests values you already use. The <strong>⋯</strong> beside a field's name has <strong>Clear</strong>, which empties it on this score, and <strong>Edit</strong>, which opens the library's whole list in the <strong>Fields</strong> window.</li>
         <li><strong>Setlists</strong> and <strong>Libraries:</strong> tick the ones the score belongs to. <strong>Libraries</strong> shows once you have more than one.</li>
         <li><strong>MIDI:</strong> choose messages to send each time the score opens, such as a program change for your keyboard, or teach it a message that opens this score (while you're in the score, not in another screen such as the setlist editor).</li>
         <li><strong>File:</strong> the score's PDF and its history. See <a href="#library">Replace a score's PDF</a>.</li>
@@ -749,10 +749,20 @@
       </ul>
       <p>If the PDF came from a connected cloud account, <strong>Check for a newer copy</strong> asks whether the file there has changed. If it has, <strong>Compare…</strong> downloads it and shows the same comparison.</p>
       <p>A piece inside a bigger PDF has no file of its own: <strong>File</strong> says which pages it is, and <strong>Open the book</strong> goes to the whole PDF. Replacing, restoring or rearranging there changes the whole book and every piece in it; replacing and restoring ask first.</p>
+      <h3>Fields</h3>
+      <p>The <strong>Fields</strong> window lists every composer, genre and tag in your library, so you can make "J.S. Bach", "Bach" and "Johann Sebastian Bach" one name. Tap <strong>Edit</strong> beside <strong>Genre</strong>, <strong>Composer</strong> or <strong>Tags</strong> in <strong>Filters</strong>. In a score's details, <strong>Edit</strong> in the <strong>⋯</strong> menu beside a field's name opens it too. Your own categories are in the same window. To edit fields, open one library: in <strong>All Libraries</strong>, <strong>Filters</strong> has no <strong>Edit</strong>.</p>
+      <p><strong>Look alike</strong> puts names that are probably one at the top. Encore only suggests; nothing changes until you tap <strong>Merge</strong>.</p>
+      <ul>
+        <li>Untick a name that doesn't belong, and tap <strong>Keep</strong> beside the name to use, or <strong>Use another name…</strong> to type one. The line under them says how many scores change.</li>
+        <li><strong>Not the same</strong> stops those names from being suggested together again.</li>
+      </ul>
+      <p>To merge names yourself, tap <strong>Select to merge</strong>, tick them, then tap <strong>Merge…</strong>. A name's <strong>⋯</strong> menu has <strong>Merge with…</strong> and <strong>Rename…</strong>, which changes the name on every score.</p>
+      <p>You can take a merge back with <strong>Undo</strong> on the message that follows, or later: <strong>Past merges</strong>, at the end of the list, has the last 30, and the names you marked as <strong>Not the same</strong>, with <strong>Ask again</strong>. That list stays on this device and in its backups; the changes to your scores do sync.</p>
       <h3>Categories</h3>
       <p>A category is a field of your own, like Instrument or Book. Each one appears in score details and gets its own section in <strong>Filters</strong>.</p>
       <ul>
-        <li>To make one, tap <strong>Add categories…</strong> at the bottom of <strong>Filters</strong>. To change one, tap <strong>Edit</strong> beside its name there. <strong>Edit categories…</strong> in a score's details opens the same window.</li>
+        <li>To make one, tap <strong>Add category</strong> at the end of a score's <strong>Properties</strong>, or <strong>Add categories…</strong> at the bottom of <strong>Filters</strong>. To change one, tap <strong>Edit</strong> beside its name in <strong>Filters</strong>, or in its <strong>⋯</strong> menu in a score's details. All of these open the <strong>Fields</strong> window.</li>
+        <li>To delete one, choose <strong>Delete category</strong> in that <strong>⋯</strong> menu, or in the <strong>Fields</strong> window. It comes off every score.</li>
         <li>Give it a color, and choose whether a score can have <strong>One value</strong> or <strong>Several values</strong>.</li>
         <li>Drag values into the order you want in <strong>Filters</strong>. A value's menu can merge it into another, which fixes spellings that differ.</li>
       </ul>

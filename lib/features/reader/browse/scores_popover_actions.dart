@@ -31,16 +31,13 @@ extension _Actions on _ScoresPopoverState {
         filters: _view.filters,
         onChange: _setFilters,
         categories: Library.shared.visibleCategories,
-        onEditCategories: switch (Library.shared.categoriesLibrary) {
-          final lib? when !WindowMode.scoreWindow =>
-            (uid) => showCategoriesDialog(
-              context,
-              lib.uid,
-              pick: uid,
-              startNew: uid == null,
-            ),
-          _ => null,
-        },
+        onEdit: WindowMode.scoreWindow
+            ? null
+            : editFieldsOf(
+                context,
+                filters: () => _view.filters,
+                onChange: _setFilters,
+              ),
       ),
       active: scoreActiveFilters(
         l10n: l10n,

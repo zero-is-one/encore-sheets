@@ -5,7 +5,7 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
-/// A quiet link that opens the Categories popup ("Edit categories…"):
+/// A quiet link that opens the Fields window ("Edit fields…"):
 /// under the Filters sections, and beside the categories in Metadata.
 class CategoriesLink extends StatelessWidget {
   const CategoriesLink({required this.label, required this.onTap, super.key});

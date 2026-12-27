@@ -232,13 +232,13 @@ void main() {
     expect(Library.shared.tryById(score.id)!.tags, isNot(contains('encore')));
   }, variant: _desktop);
 
-  testWidgets('Metadata shows each category, and links to them', (
+  testWidgets('Metadata shows each category, with a menu, and adds them', (
     tester,
   ) async {
     await pump(tester, const Size(1280, 800));
-    await tester.tap(find.text('Add categories…'));
+    await tester.tap(find.text('Add category'));
     await tester.pumpAndSettle();
-    expect(find.text('New category'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'New category'), findsOneWidget);
     // The popup's Close, over the card's own.
     await tester.tap(find.byTooltip('Close').last);
     await tester.pumpAndSettle();
@@ -251,10 +251,76 @@ void main() {
       (w) => w is DetailsChips && w.label == 'Instrument',
     );
     expect(row, findsOneWidget);
-    expect(
-      find.descendant(of: row, matching: find.text('Edit categories…')),
-      findsOneWidget,
+    Library.shared.update(
+      Library.shared.scores.first.withCategory(c.uid, ['Violin']),
     );
+    await tester.pumpAndSettle();
+
+    Future<void> pick(String item) async {
+      final menu = find.byTooltip('Options for Instrument');
+      await tester.ensureVisible(menu);
+      await tester.pumpAndSettle();
+      await tester.tap(menu);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(item).last);
+      await tester.pumpAndSettle();
+    }
+
+    List<String> violin() => Library.shared.scores.first.valuesIn(c.uid);
+    await pick('Clear');
+    expect(violin(), isEmpty);
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(violin(), ['Violin']);
+
+    await pick('Edit');
+    expect(find.widgetWithText(TextField, 'Instrument'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close').last);
+    await tester.pumpAndSettle();
+
+    await pick('Delete category');
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(lib.categoriesOf(MusicLibrary.starterUid), isEmpty);
+    expect(row, findsNothing);
+  });
+
+  testWidgets('a built-in field has Clear, with Undo, and Edit', (
+    tester,
+  ) async {
+    final score = await pump(tester, const Size(820, 1180));
+    addTearDown(() => Library.shared.update(score));
+    Score now() => Library.shared.tryById(score.id)!;
+    expect(score.tags, isNotEmpty);
+
+    Future<void> open() async {
+      await tester.tap(find.byTooltip('Options for Tags'));
+      await tester.pumpAndSettle();
+    }
+
+    await open();
+    expect(find.text('Delete category'), findsNothing);
+    await tester.tap(find.text('Clear'));
+    await tester.pumpAndSettle();
+    expect(now().tags, isEmpty);
+
+    // Undo still works once the popup has closed.
+    await tester.pumpWidget(
+      const LocalizedApp(home: Scaffold(body: SizedBox())),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(now().tags, score.tags);
+
+    await pump(tester, const Size(820, 1180));
+    Library.shared.update(now().copyWith(tags: []));
+    await tester.pumpAndSettle();
+    await open();
+    expect(find.text('Clear'), findsNothing);
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+    expect(find.text('Fields'), findsOneWidget);
   });
 
   testWidgets('a field opened while typing in another gets the typing', (

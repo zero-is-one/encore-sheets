@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/music_library.dart';
-import 'package:encore_sheets/features/library/categories/categories_dialog.dart';
 import 'package:encore_sheets/features/library/categories/category_value_row.dart';
+import 'package:encore_sheets/features/library/categories/fields_dialog.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -13,13 +13,15 @@ import '../../helpers/localized_app.dart';
 
 const _my = MusicLibrary.starterUid;
 
-Future<void> _pump(WidgetTester tester, Size size) async {
+Future<void> _pump(WidgetTester tester, Size size, {String? pick}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    const LocalizedApp(
-      home: Scaffold(body: CategoriesPanel(libraryUid: _my)),
+    LocalizedApp(
+      home: Scaffold(
+        body: FieldsPanel(libraryUid: _my, pick: pick),
+      ),
     ),
   );
   await tester.pumpAndSettle();
@@ -95,9 +97,7 @@ void main() {
       ),
     );
     Future<void> open({String? pick, bool startNew = false}) async {
-      unawaited(
-        showCategoriesDialog(context, _my, pick: pick, startNew: startNew),
-      );
+      unawaited(showFieldsDialog(context, _my, pick: pick, startNew: startNew));
       await tester.pumpAndSettle();
     }
 
@@ -121,14 +121,16 @@ void main() {
   });
 
   testWidgets('deleting a category asks first', (tester) async {
-    Library.shared.addCategory(_my, 'Instrument');
-    await _pump(tester, const Size(1100, 800));
+    final uid = Library.shared.addCategory(_my, 'Instrument')!.uid;
+    await _pump(tester, const Size(1100, 800), pick: uid);
     await tester.tap(find.text('Delete category'));
     await tester.pumpAndSettle();
     expect(find.text('Delete “Instrument”?'), findsOneWidget);
     await tester.tap(find.text('Delete').last);
     await tester.pumpAndSettle();
     expect(Library.shared.categoriesOf(_my), isEmpty);
+    // Back to the first field.
+    expect(find.text('Select to merge'), findsOneWidget);
   });
 
   testWidgets("a rename not entered yet, then the row's menu", (tester) async {
@@ -137,7 +139,7 @@ void main() {
     for (final v in ['Violin', 'Cello', 'Flute']) {
       lib.addCategoryValue(_my, a.uid, v);
     }
-    await _pump(tester, const Size(1100, 800));
+    await _pump(tester, const Size(1100, 800), pick: a.uid);
     List<String> values() => lib.categoriesOf(_my).single.values;
     Future<void> menu(String of, String pick, PointerDeviceKind kind) async {
       final row = find.ancestor(
