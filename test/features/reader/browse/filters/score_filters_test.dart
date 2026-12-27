@@ -1,5 +1,6 @@
 import 'package:encore_sheets/core/l10n/l10n.dart';
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/core/values/value_vocab.dart';
 import 'package:encore_sheets/features/reader/browse/filters/filter_choices.dart';
 import 'package:encore_sheets/features/reader/browse/filters/filter_list_picker.dart';
 import 'package:encore_sheets/features/reader/browse/filters/level_choices.dart';
@@ -211,7 +212,9 @@ void main() {
     expect(f.matches(_score(), now: _now), isFalse);
   });
 
-  testWidgets('categories have Edit; levels fit on one line', (tester) async {
+  testWidgets('fields and categories have Edit; levels fit on one line', (
+    tester,
+  ) async {
     GoogleFonts.config.allowRuntimeFetching = false;
     final lib = Library.shared = Library.sample();
     addTearDown(() => Library.shared = Library.sample());
@@ -225,7 +228,7 @@ void main() {
         },
       ),
     ]);
-    final opened = <String?>[];
+    final opened = <Object?>[];
     var filters = ScoreFilters.none;
     // The panel's 360, less its padding and edge.
     await tester.pumpWidget(
@@ -242,7 +245,8 @@ void main() {
                     filters: filters,
                     onChange: (f) => filters = f,
                     categories: lib.visibleCategories,
-                    onEditCategories: opened.add,
+                    onEdit: ({field, category}) =>
+                        opened.add(field ?? category),
                   ),
                 ),
               ),
@@ -251,10 +255,19 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Edit'));
+    for (var i = 0; i < 4; i++) {
+      await tester.ensureVisible(find.text('Edit').at(i));
+      await tester.tap(find.text('Edit').at(i));
+    }
     await tester.ensureVisible(find.text('Add categories…'));
     await tester.tap(find.text('Add categories…'));
-    expect(opened, [uid, null]);
+    expect(opened, [
+      ValueKind.genres,
+      ValueKind.composers,
+      uid,
+      ValueKind.tags,
+      null,
+    ]);
 
     for (final type in [DifficultyChoices, RatingChoices]) {
       expect(tester.getSize(find.byType(type)).height, 32);

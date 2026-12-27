@@ -7,7 +7,7 @@
 - Sort it by title, composer, when you last played it, date added or edited, rating, difficulty or key, in either direction. **Recently played** counts playing in a setlist too; flip its direction to find pieces you've neglected, starting with those you've never played. Each library keeps its own sort, also after you close the app; filters start empty each time you open it. Drag along the letters at the edge to jump through a long list.
 - Scrolling down hides the buttons at the top of the list to make room. Scroll up a little, anywhere in the list, and they come back. The **Setlists** list does the same.
 - Type in the search field to narrow the list by title, composer, genre or tag.
-- **Filters** narrows it by genre, tags, categories, difficulty, rating and the date a score was added. Filters of different kinds work together; two choices of the same kind show scores with either.
+- **Filters** narrows it by genre, composer, tags, categories, difficulty, rating and the date a score was added. Filters of different kinds work together; two choices of the same kind show scores with either.
 - **Missing**, in **Filters**, finds the gaps: **No composer**, **No genre**, **No key** and **No length**, each with how many scores it's true of. Filter by one, then select the scores to fill them in together.
 - The **⋯** menu on a row previews the score's pages and has the rest: open it in a tab or window, edit its details, add it to a setlist, duplicate it, share it or delete it. Deleted scores go to [Trash](#sync).
 
@@ -29,7 +29,7 @@ Type at least three letters to search inside scores in the current library. Page
 
 Tap the title in the top bar, then the pencil, or choose **Edit details** in a score's **⋯** menu. Everything is saved as you type. To rename the score, tap its name at the top.
 
-- **Properties:** composers, genres, tags, rating, difficulty, duration, key and your categories. As you type, the app suggests values you already use.
+- **Properties:** composers, genres, tags, rating, difficulty, duration, key and your categories. As you type, the app suggests values you already use. The **⋯** beside a field's name has **Clear**, which empties it on this score, and **Edit**, which opens the library's whole list in the **Fields** window.
 - **Setlists** and **Libraries:** tick the ones the score belongs to. **Libraries** shows once you have more than one.
 - **MIDI:** choose messages to send each time the score opens, such as a program change for your keyboard, or teach it a message that opens this score (while you're in the score, not in another screen such as the setlist editor).
 - **File:** the score's PDF and its history. See [Replace a score's PDF](#library).
@@ -55,11 +55,25 @@ If the PDF came from a connected cloud account, **Check for a newer copy** asks 
 
 A piece inside a bigger PDF has no file of its own: **File** says which pages it is, and **Open the book** goes to the whole PDF. Replacing, restoring or rearranging there changes the whole book and every piece in it; replacing and restoring ask first.
 
+### Fields
+
+The **Fields** window lists every composer, genre and tag in your library, so you can make "J.S. Bach", "Bach" and "Johann Sebastian Bach" one name. Tap **Edit** beside **Genre**, **Composer** or **Tags** in **Filters**. In a score's details, **Edit** in the **⋯** menu beside a field's name opens it too. Your own categories are in the same window. To edit fields, open one library: in **All Libraries**, **Filters** has no **Edit**.
+
+**Look alike** puts names that are probably one at the top. Encore only suggests; nothing changes until you tap **Merge**.
+
+- Untick a name that doesn't belong, and tap **Keep** beside the name to use, or **Use another name…** to type one. The line under them says how many scores change.
+- **Not the same** stops those names from being suggested together again.
+
+To merge names yourself, tap **Select to merge**, tick them, then tap **Merge…**. A name's **⋯** menu has **Merge with…** and **Rename…**, which changes the name on every score.
+
+You can take a merge back with **Undo** on the message that follows, or later: **Past merges**, at the end of the list, has the last 30, and the names you marked as **Not the same**, with **Ask again**. That list stays on this device and in its backups; the changes to your scores do sync.
+
 ### Categories
 
 A category is a field of your own, like Instrument or Book. Each one appears in score details and gets its own section in **Filters**.
 
-- To make one, tap **Add categories…** at the bottom of **Filters**. To change one, tap **Edit** beside its name there. **Edit categories…** in a score's details opens the same window.
+- To make one, tap **Add category** at the end of a score's **Properties**, or **Add categories…** at the bottom of **Filters**. To change one, tap **Edit** beside its name in **Filters**, or in its **⋯** menu in a score's details. All of these open the **Fields** window.
+- To delete one, choose **Delete category** in that **⋯** menu, or in the **Fields** window. It comes off every score.
 - Give it a color, and choose whether a score can have **One value** or **Several values**.
 - Drag values into the order you want in **Filters**. A value's menu can merge it into another, which fixes spellings that differ.
 

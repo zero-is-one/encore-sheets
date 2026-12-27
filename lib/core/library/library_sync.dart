@@ -150,6 +150,7 @@ extension LibrarySync on Library {
     if (from == to) return;
     EarlierVersions.shared.renameUid(from, to);
     PdfSources.shared.renameUid(from, to);
+    ValueMerges.shared.renameUid(from, to);
     _renameImported(from, to);
     Setlist renamed(Setlist l) => !l.waiting.containsValue(from)
         ? l

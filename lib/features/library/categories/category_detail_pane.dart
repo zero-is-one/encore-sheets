@@ -8,12 +8,12 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/category_colors.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
-import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../reader/browse/filters/filter_choices.dart';
 import 'category_value_row.dart';
+import 'delete_category.dart';
 
-/// The Categories popup's right side: everything about [category]. Its
+/// The Fields window's right side: everything about [category]. Its
 /// name, its color, whether a score has one value or several, its values
 /// in order (rename, drag, merge, delete), a field to add one, and Delete
 /// category. [fresh] (just made): the name starts focused and selected.
@@ -102,18 +102,6 @@ class _CategoryDetailPaneState extends State<CategoryDetailPane> {
     _lib.addCategoryValue(widget.libraryUid, _c.uid, v);
     _add.clear();
     _addFocus.requestFocus();
-  }
-
-  Future<void> _delete() async {
-    final l10n = context.l10n;
-    if (await confirmDestructive(
-      context,
-      title: l10n.categoriesDeleteTitle(_c.name),
-      body: l10n.categoriesDeleteBody,
-      action: l10n.commonDelete,
-    )) {
-      _lib.deleteCategory(widget.libraryUid, _c.uid);
-    }
   }
 
   @override
@@ -267,7 +255,8 @@ class _CategoryDetailPaneState extends State<CategoryDetailPane> {
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: Tap(
-                  onTap: () => unawaited(_delete()),
+                  onTap: () =>
+                      unawaited(deleteCategory(context, widget.libraryUid, _c)),
                   radius: 10,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
