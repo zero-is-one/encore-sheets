@@ -131,14 +131,22 @@ class _IndexImportViewState extends State<IndexImportView> {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       final wide = box.maxWidth >= IndexImportView.wideFrom;
-      if (box.maxHeight >= IndexImportView.tallFrom) {
-        return _content(context, wide, (child) => Expanded(child: child));
-      }
+      final tall = box.maxHeight >= IndexImportView.tallFrom;
+      // The same widgets either way: the keyboard coming up for a field
+      // makes it short, and mustn't take the field away.
       return SingleChildScrollView(
-        child: _content(
-          context,
-          wide,
-          (child) => SizedBox(height: 260, child: child),
+        primary: false,
+        physics: tall ? const NeverScrollableScrollPhysics() : null,
+        child: SizedBox(
+          height: tall ? box.maxHeight : null,
+          child: _content(
+            context,
+            wide,
+            (child) => Expanded(
+              flex: tall ? 1 : 0,
+              child: SizedBox(height: tall ? null : 260, child: child),
+            ),
+          ),
         ),
       );
     },

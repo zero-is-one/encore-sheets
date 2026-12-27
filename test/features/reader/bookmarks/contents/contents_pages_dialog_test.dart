@@ -112,4 +112,46 @@ void main() {
       [('Misty', 7, 12), ('Caravan', 13, 29)],
     );
   });
+
+  for (final (size, keyboard) in const [
+    (Size(1194, 834), 400.0),
+    (Size(834, 1194), 340.0),
+    (Size(400, 800), 300.0),
+  ]) {
+    testWidgets('a title keeps the keyboard it brings up at $size', (
+      tester,
+    ) async {
+      await open(tester, size: size, (context) async {
+        await showIndexImport(
+          context,
+          sheet: SongbookSheet.of(const [
+            ['Mistv', '3'],
+            ['Caravan', '14'],
+          ]),
+          pageCount: 30,
+          pageView: (page) => Text('PDF $page'),
+          editable: true,
+        );
+      });
+      await tester.tap(find.text('Mistv').first);
+      await tester.pumpAndSettle();
+      final title = find.widgetWithText(TextField, 'Title');
+      await tester.tap(title);
+      await tester.pump();
+      tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
+      await tester.pumpAndSettle();
+      expect(tester.testTextInput.hasAnyClients, isTrue);
+      final field = tester.state<EditableTextState>(
+        find.descendant(of: title, matching: find.byType(EditableText)),
+      );
+      expect(field.widget.focusNode.hasFocus, isTrue);
+      expect(tester.getRect(title).bottom, lessThan(size.height - keyboard));
+      tester.testTextInput.enterText('Misty');
+      await tester.pumpAndSettle();
+      tester.view.viewInsets = FakeViewPadding.zero;
+      await tester.pumpAndSettle();
+      expect(find.text('Misty'), findsWidgets);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }
