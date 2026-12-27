@@ -233,10 +233,10 @@ class _RunningOrderPaneState extends State<RunningOrderPane> {
           Material(color: Colors.transparent, child: child),
       itemBuilder: (context, i) {
         if (i == line) {
-          return Padding(
+          return _withGap(
             key: const ValueKey('next-score'),
-            padding: EdgeInsets.only(bottom: _rowGap),
-            child: _dropTarget(
+            below: i,
+            _dropTarget(
               null,
               NextScoreRow(
                 model: _model,
@@ -249,10 +249,11 @@ class _RunningOrderPaneState extends State<RunningOrderPane> {
         }
         final at = line >= 0 && i > line ? i - 1 : i;
         final entry = entries[at];
-        return Padding(
+        return _withGap(
           key: ValueKey(entry.key),
-          padding: EdgeInsets.only(bottom: _rowGap),
-          child: _dropTarget(
+          // Null: the next score's row is under it.
+          below: i + 1 == line ? null : at + 1,
+          _dropTarget(
             at,
             OrderRow(
               entry: entry,
@@ -291,19 +292,44 @@ class _RunningOrderPaneState extends State<RunningOrderPane> {
     );
   }
 
+  /// [row] with the gap under it, which takes scores for the row [below]:
+  /// that one's line is drawn there.
+  Widget _withGap(Widget row, {required int? below, required Key key}) =>
+      Column(
+        key: key,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: row),
+          _dropTarget(
+            below,
+            SizedBox(height: _rowGap),
+            lineTop: _rowGap + _lineTop,
+          ),
+        ],
+      );
+
+  /// Where the line of a row is, from the row's top: in the gap over it.
+  double get _lineTop => _compact ? -2 : -5;
+
   /// [child], taking scores dragged from the dropdown: they go in above
   /// row [index], or where the next one goes when null.
-  Widget _dropTarget(int? index, Widget child) => DragTarget<int>(
-    onAcceptWithDetails: (d) => _model.add(d.data, index: index),
-    builder: (context, over, _) => Stack(
-      clipBehavior: Clip.none,
-      children: [
-        child,
-        if (over.isNotEmpty)
-          const Positioned(left: 0, right: 0, top: -5, child: DropIndicator()),
-      ],
-    ),
-  );
+  Widget _dropTarget(int? index, Widget child, {double? lineTop}) =>
+      DragTarget<int>(
+        onAcceptWithDetails: (d) => _model.add(d.data, index: index),
+        builder: (context, over, _) => Stack(
+          clipBehavior: Clip.none,
+          children: [
+            child,
+            if (over.isNotEmpty)
+              Positioned(
+                left: 0,
+                right: 0,
+                top: lineTop ?? _lineTop,
+                child: const DropIndicator(),
+              ),
+          ],
+        ),
+      );
 }
 
 /// Amber insertion line shown where a dragged library score will land.

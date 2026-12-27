@@ -387,6 +387,34 @@ void main() {
     expect(await _played(tester, results), [1, 10, 7, 8, 9]);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
+  for (final compact in [false, true]) {
+    testWidgets('a score let go on the line goes in there, compact $compact', (
+      tester,
+    ) async {
+      compactSetlists.value = compact;
+      final results = await _open(tester, setlist: _grade3);
+      await _toggleScores(tester);
+      final row = find.descendant(
+        of: find.byType(ScorePickerPane),
+        matching: find.text('Canon in D'),
+      );
+      final drag = await tester.startGesture(tester.getCenter(row));
+      await tester.pump(const Duration(milliseconds: 600));
+      await drag.moveBy(const Offset(0, 30));
+      await tester.pump();
+      await drag.moveTo(tester.getCenter(_inOrder(scoreById(7).title)));
+      await tester.pump();
+      final line = tester.getCenter(find.byType(DropIndicator));
+      await drag.moveTo(line);
+      await tester.pump();
+      // It stays where it is.
+      expect(tester.getCenter(find.byType(DropIndicator)), line);
+      await drag.up();
+      await tester.pumpAndSettle();
+      expect(await _played(tester, results), [1, 10, 7, 8, 9]);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+  }
+
   testWidgets(
     'Alt+Up moves where the next goes when no piece is selected; Esc closes',
     (tester) async {
