@@ -8,7 +8,7 @@ Tap the pin at the top of **Practice** (**Keep on the page**) to put the metrono
 
 - New cards line up down the side of the page. Drag a card to move it. It keeps clear of the top bar and the seek bar.
 - Start and stop the tool on the card, or tap its reading to open the whole tool.
-- The **Notes** card shows the notes on the open page and the ones about the whole score, and follows you as you turn. Scroll it if they don't all fit, or tap it to add or change notes.
+- The **Notes** card shows the notes on the open page and the ones about the whole score, and follows you as you turn. In a setlist, the setlist's notes about the piece come first, and on its last page the ones about the next piece join them under **Next**. Scroll it if they don't all fit, or tap it to add or change notes.
 - The ✕ takes the card off the page. The tool keeps running if it was on.
 - While the page is locked for a performance, the cards only show: touches go through them.
 
@@ -85,3 +85,10 @@ The gear beside **Pitch** opens **While playing**, with three switches:
 - Tap a note to change its words or color, move it between its page and the whole score, or delete it. What you type is saved as you go.
 
 Notes follow their pages when you move pages around, and sync with the score. A copy you make with **Duplicate** has them too, but a score or setlist you share doesn't.
+
+While you play a setlist, Notes has two tabs. **Score** holds the notes above, which you see wherever you open the score. **Setlist** holds notes that belong to this setlist only, such as "Capo 2" or "Segue":
+
+- **This piece** keeps a note with the open piece in this setlist. The same score in another setlist, or a second time in this one, has its own. **Whole setlist** is for all of it.
+- The open piece's notes come first, then the whole setlist's. Under **Other pieces**, each piece with notes is one line: tap it to read them, and **Go to piece** to open it.
+- The first note about the whole setlist is also the notes field in the [setlist editor](#setlists), and the only one that goes along when you share the setlist.
+- They follow a piece when you move it, and go when you take it out of the setlist.

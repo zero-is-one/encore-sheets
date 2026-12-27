@@ -141,6 +141,9 @@ class SideScore {
 /// order, and their own date (`at`).
 const libraryFoldersKey = 'setlistFolders';
 
+/// Where a setlist's [SideGroup.data] holds its notes (`Setlist.stickies`).
+const setlistNotesKey = 'stickies';
+
 /// A setlist, a library or a blank paper as one side has it.
 class SideGroup {
   SideGroup({
@@ -209,6 +212,13 @@ class SideGroup {
 
   /// A blank paper's PDF; null when that side is missing the file.
   FileRef? get pdf => FileRef.inData(data, 'pdf');
+
+  /// A setlist's notes, as saved (`SetlistNote`): one about a piece has the
+  /// uid of its `score`.
+  List<Map<String, Object?>> get setlistNotes => [
+    for (final n in (data[setlistNotesKey] as List?) ?? const [])
+      (n as Map).cast(),
+  ];
 
   /// A setlist's entries, in running order.
   List<Map<String, Object?>> get entries => [
@@ -323,8 +333,9 @@ class Snapshot {
   static const format = 'encore-sync';
 
   /// 5: records of every small part ([SideScore.records]). Written by 4,
-  /// it's read as having none.
-  static const version = 5;
+  /// it's read as having none. 6: a setlist's notes, which an earlier
+  /// version would take out.
+  static const version = 6;
 
   final Map<String, SideScore> scores;
   final Map<String, SideScore> trashed;

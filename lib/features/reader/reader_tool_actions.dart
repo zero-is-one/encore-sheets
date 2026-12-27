@@ -158,6 +158,9 @@ extension _ToolActions on _ReaderScreenState {
           marks: _marks,
           page: _page,
           lastPage: _lastPageShown(document),
+          setlist: _setlist,
+          slot: _pieceSlot,
+          next: _pieceComingUp(document, _lastPageShown(document)),
         ),
         insets: EdgeInsets.fromLTRB(
           12 + safe.left,

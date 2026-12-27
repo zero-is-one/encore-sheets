@@ -141,6 +141,12 @@ class Setlists extends Table {
   TextColumn get folder => text().withDefault(const Constant(''))();
   TextColumn get library => text().withDefault(const Constant(''))();
   TextColumn get notes => text().withDefault(const Constant(''))();
+
+  /// The paper of [notes] as a sticky; null: yellow.
+  IntColumn get notesColor => integer().nullable()();
+
+  /// Its other notes: a small JSON list.
+  TextColumn get stickies => text().withDefault(const Constant('[]'))();
   BoolColumn get perform => boolean().withDefault(const Constant(false))();
   TextColumn get playOrder => text().withDefault(const Constant('manual'))();
 

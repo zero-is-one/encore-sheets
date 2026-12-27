@@ -19,6 +19,7 @@ import 'piece_pages.dart';
 import 'practice_notes.dart';
 import 'score_marks_json.dart';
 import 'score_zones.dart';
+import 'setlist_notes.dart';
 
 export 'bookmark.dart';
 export 'button_action.dart';
@@ -97,6 +98,7 @@ class ScoreMarks extends ChangeNotifier with ScoreNotes, ScoreZones {
   static void keepTyped() {
     saveWaiting();
     _keepDrafts();
+    SetlistNotes.keepTyped();
   }
 
   /// The marks loaded so far.

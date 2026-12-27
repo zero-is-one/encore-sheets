@@ -1,5 +1,7 @@
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/setlist.dart';
+import 'package:encore_sheets/core/models/setlist_note.dart';
+import 'package:encore_sheets/core/models/setlist_rearrange.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'devices.dart';
@@ -290,5 +292,77 @@ void main() {
       d.lib.deleteSetlist(gig().id);
       await d.sync(options: options);
     }
+  });
+
+  test('notes made on two devices are all kept, on their pieces', () async {
+    await d.on('a');
+    await gig([101, 102, 103]);
+    await d.sync();
+    await d.on('b');
+    await d.sync();
+
+    void note(int id, String text, [int? slot]) {
+      final l = d.lib.setlists.single;
+      d.lib.saveSetlist(
+        l.copyWith(
+          stickies: [
+            ...l.stickies,
+            SetlistNote(
+              id: id,
+              text: text,
+              place: slot == null ? null : l.placeAt(slot),
+            ),
+          ],
+        ),
+      );
+    }
+
+    await d.on('a');
+    final titles = order();
+    note(1, 'Capo 2', 1);
+    note(2, 'Black shirts');
+    await d.on('b');
+    note(3, 'Segue', 2);
+    // Its notes go with the piece moved here.
+    final l = d.lib.setlists.single;
+    d.lib.saveSetlist(l.rearranged([2, 0, 1]));
+
+    Map<String, String> notes() {
+      final l = d.lib.setlists.single;
+      return {
+        for (final n in l.stickies)
+          n.text: n.place == null ? '' : order()[l.slotOfPlace(n.place!)],
+      };
+    }
+
+    for (final name in ['b', 'a', 'b']) {
+      await d.on(name);
+      await d.sync();
+    }
+    for (final name in ['a', 'b']) {
+      await d.on(name);
+      expect(order(), [titles[2], titles[0], titles[1]], reason: name);
+      expect(notes(), {
+        'Capo 2': titles[1],
+        'Black shirts': '',
+        'Segue': titles[2],
+      }, reason: name);
+    }
+
+    // Deleted on one, it goes from the other.
+    await d.on('a');
+    final now = d.lib.setlists.single;
+    d.lib.saveSetlist(
+      now.copyWith(
+        stickies: [
+          for (final n in now.stickies)
+            if (n.id != 1) n,
+        ],
+      ),
+    );
+    await d.sync();
+    await d.on('b');
+    await d.sync();
+    expect(notes().keys, unorderedEquals(['Black shirts', 'Segue']));
   });
 }
