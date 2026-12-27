@@ -19,7 +19,7 @@ void main() {
     final list = lib.saveSetlist(
       Setlist(id: 'new', name: 'Gig', meta: '', scoreIds: [s.id]),
     );
-    expect(setlistAsText(_l10n, list), '1. Etude');
+    expect(scoresAsText(_l10n, list.scores), '1. Etude');
   });
 
   group('parse', () {

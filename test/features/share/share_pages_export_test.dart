@@ -11,7 +11,7 @@ import 'package:encore_sheets/features/share/score_package.dart';
 import 'package:encore_sheets/features/share/share_export.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pdf/pdf.dart' show PdfPageFormat;
+import 'package:pdf/pdf.dart' show PdfColor, PdfPageFormat;
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdfrx/pdfrx.dart';
 
@@ -155,5 +155,52 @@ void main() {
     expect(await red(null), isTrue);
     expect(await red({0}), isTrue);
     expect(await red({7}), isFalse);
+  });
+
+  test('without a marking on it, a score goes out as its own PDF', () async {
+    _mark(book, 1);
+    // The printed pages, not pictures of them.
+    expect(
+      await scorePdf(book, layers: const {}, pasted: true),
+      await scorePdfBytes(book),
+    );
+    final marked = await scorePdf(book, layers: const {0}, pasted: false);
+    expect((await _read(marked))[1], (110, true));
+  });
+
+  test('cut music stays when it is left out of the markings', () async {
+    final doc = pw.Document()
+      ..addPage(
+        pw.Page(
+          pageFormat: const PdfPageFormat(100, 200),
+          build: (_) => pw.Container(color: const PdfColor(1, 0, 0)),
+        ),
+      );
+    final red = await Library.shared.importPdf(
+      await doc.save(),
+      fileName: 'red.pdf',
+    );
+    ScoreMarks.of(red.id).cuts
+        .add((page: 0, rect: const Rect.fromLTWH(0, 0, 1, 1)));
+    Future<bool> shows({required bool pasted}) async =>
+        (await _read(await scorePdf(red, layers: const {}, pasted: pasted)))
+            .single
+            .$2;
+    expect(await shows(pasted: false), isTrue);
+    expect(await shows(pasted: true), isFalse);
+  });
+
+  test('several scores in one PDF, in order, each with its markings', () async {
+    final piece = Library.shared.addItem(book, title: 'Piece', from: 2, to: 3);
+    _mark(piece, 1);
+    final out = await scoresPdf(
+      [piece, book, piece],
+      layers: const {0},
+      pasted: true,
+    );
+    final pages = await _read(out);
+    expect(pages, hasLength(10));
+    expect(pages.take(3), [(120, false), (130, true), (100, false)]);
+    expect(pages.last, (130, true));
   });
 }

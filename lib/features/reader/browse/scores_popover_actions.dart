@@ -1,7 +1,24 @@
 part of 'scores_popover.dart';
 
-/// The Filters panel.
+/// The Filters panel, and the library menu's Share score list….
 extension _Actions on _ScoresPopoverState {
+  /// Shares the list of the library's scores, in the order they're in here,
+  /// or of the [shown] ones when it's narrowed.
+  void _shareList(List<Score> shown) {
+    final all = filterScores(
+      query: '',
+      sort: _view.sort,
+      ascending: _view.ascending,
+    );
+    unawaited(
+      shareScoreList(
+        context,
+        all,
+        filtered: shown.isEmpty || shown.length == all.length ? null : shown,
+      ),
+    );
+  }
+
   /// The Filters panel over the popover, [size] in size; [matching]
   /// scores pass the filters and search.
   List<Widget> _filterDrawer(Size size, int matching) {

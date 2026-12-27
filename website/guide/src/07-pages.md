@@ -22,26 +22,32 @@
 
 With two pages showing, crop starts on the left page; tap the right page, or pick it in the crop controls, to crop that one instead. Each page keeps its own box, and **Done** saves every page you changed (**These pages**).
 
-### Print
-
-**Tools** › **Print** asks first which pages to print and whether to **Include markings**, and remembers your answer about the markings. In a setlist it also asks whether to print **This score** or the **Whole setlist**.
-
-- **All pages** prints the whole score.
-- **This page** prints the page you're on. With two pages showing it says **These pages** and prints both.
-- **From–to** prints a range, starting from the page you're on. Use − and +, or tap a number and type the page.
-
-If you've marked the score on more than one layer, **Include markings** lists those layers under **Layers to print**. Untick the ones to leave out.
-
-The button says how many pages will come out, such as **Print 2 pages**. In a piece of a songbook, pages count from the piece's own first page.
-
 ### Share
 
-**Tools** › **Share** makes a file and hands it to your device's share menu. In a setlist, choose **This score** or **Setlist** at the top.
+**Tools** › **Share** opens a card with a line for each choice: tap a line to change it. The amber button says what you're about to send, such as **Share 3 pages** or **Share 6 PDFs**, and hands it to your device's share menu. On a computer, the disk button beside it saves to a file instead.
 
-- A score goes out as a **PDF with markings**, a **Clean PDF**, or an **Encore file**, which keeps the markings editable for someone else with Encore Sheets.
-- For either PDF, choose **All pages**, **This page** or **From–to**, just as for printing. An **Encore file** always holds the whole score.
-- If you've marked on more than one layer, **PDF with markings** lists them under **Layers to send**, with a small picture of a page. Untick a layer, such as your own fingerings, to leave it out of this PDF; nothing changes in the reader. The layers you've hidden start unticked. An **Encore file** always has every layer.
-- A setlist goes out as a **Text list** of its titles, one **Combined PDF** in running order, or a **Package** another Encore Sheets user can import.
-- A **Package** keeps empty slots and their notes. If a score appears more than once, the recipient gets one library copy and every repeat in the setlist.
+- **What:** in a setlist, **This score** or the whole **Setlist**.
+- **Format:** the kind of file, below. One score has the first two.
+- **Pages:** **All pages**, **This page** or **From–to**. With two pages showing, **This page** reads **These pages** and sends both. **From–to** starts at the page you're on; use − and +, or tap a number and type the page.
+- **Files:** several scores or a setlist as PDFs can be **All in one** or **One each**.
+- **Markings:** which layers go on the pages. It starts with the ones you see in the reader; a layer you've hidden is off until you switch it on. **None** sends the original pages. If you've cut or pasted music, **Cut and pasted music** has a switch too. Nothing changes in the reader.
+- **Columns:** what the spreadsheet says about each score: title, composers, key, duration and your own categories to start with, and tags, rating, setlists and more if you switch them on.
+
+The formats:
+
+- **PDF** has the pages, with the markings you choose.
+- **Encore file** is for others with Encore Sheets, who can open and edit it. It always holds the whole score with every layer of its markings. A setlist's file keeps the running order, with its empty slots and their notes; a score that appears more than once is added to their library once.
+- **Text list** has the titles, composers and timings of several scores or a setlist.
+- **Spreadsheet** has a row for each of them, in a CSV file any spreadsheet app opens.
+
+In a piece of a songbook, pages count from the piece's own first page.
+
+There are more ways to open the card:
+
 - To share a score without opening it, tap its **⋯** in **Scores** and then **Share…**.
 - To send several scores at once, open **Scores**, select them and tap **Share**.
+- To send a list of everything you have, see [Share your score list](#library).
+
+### Print
+
+**Tools** › **Print** opens the same kind of card, with **What**, **Pages** and **Markings**. The button says how many pages will come out, such as **Print 2 pages**.

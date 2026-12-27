@@ -1,16 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/csv_file.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
-import 'practice_csv.dart';
 
 /// The column names and first rows of [file] on paper, scrolling sideways
 /// when they don't fit.
 class CsvPreview extends StatelessWidget {
   const CsvPreview(this.file, {super.key});
 
-  final PracticeCsv file;
+  final CsvFile file;
 
   /// Rows shown.
   static const _count = 4;
