@@ -93,9 +93,14 @@ class _InkLayerState extends State<InkLayer> {
           final chosen = s?.inkPage == page ? s!.inkSelection : const <int>{};
           final items = <InkItem>[];
           final selected = <int>{};
+          // The note being typed: its editor shows it. A copy of its page may
+          // hold the same one.
+          final typed = s?.textEdit?.home == page
+              ? s?.textEdit?.original
+              : null;
           for (final n in widget.ink.drawOrder(all, only: widget.layers)) {
             final i = all[n];
-            if (identical(i, s?.textEdit?.original)) continue;
+            if (identical(i, typed)) continue;
             if (chosen.contains(n)) selected.add(items.length);
             items.add(i);
           }
