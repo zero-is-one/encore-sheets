@@ -9,11 +9,11 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../../library/categories/categories_dialog.dart';
 import '../../library/widgets/library_picker.dart';
 import '../../reader/browse/browse_controls.dart';
 import '../../reader/browse/browse_header.dart';
 import '../../reader/browse/browse_models.dart';
+import '../../reader/browse/filters/edit_fields.dart';
 import '../../reader/browse/filters/filter_drawer.dart';
 import '../../reader/browse/filters/filter_header_controls.dart';
 import '../../reader/browse/filters/score_filter_drawer.dart';
@@ -239,15 +239,11 @@ class _ScorePickerPaneState extends State<ScorePickerPane> {
           filters: _view.filters,
           onChange: _setFilters,
           categories: Library.shared.visibleCategories,
-          onEditCategories: switch (Library.shared.categoriesLibrary) {
-            final lib? => (uid) => showCategoriesDialog(
-              context,
-              lib.uid,
-              pick: uid,
-              startNew: uid == null,
-            ),
-            null => null,
-          },
+          onEdit: editFieldsOf(
+            context,
+            filters: () => _view.filters,
+            onChange: _setFilters,
+          ),
         ),
         active: scoreActiveFilters(
           l10n: l10n,

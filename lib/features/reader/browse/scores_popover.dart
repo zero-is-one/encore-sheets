@@ -7,7 +7,6 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/widgets/kept_popover.dart';
 import '../../../core/window_mode.dart';
-import '../../library/categories/categories_dialog.dart';
 import '../../library/widgets/library_picker.dart';
 import '../../share/share_score_pdfs.dart';
 import '../open_reader.dart';
@@ -18,6 +17,7 @@ import 'browse_header.dart';
 import 'browse_models.dart';
 import 'delete_with_undo.dart';
 import 'duplicate_score_action.dart';
+import 'filters/edit_fields.dart';
 import 'filters/filter_drawer.dart';
 import 'filters/score_filter_drawer.dart';
 import 'filters/score_filters.dart';
@@ -261,7 +261,11 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
           : null,
       header: BrowseHeader(
         key: ValueKey(_searchGeneration),
-        above: const LibraryPicker(),
+        above: LibraryPicker(
+          onShareList: Library.shared.visibleScores.isEmpty
+              ? null
+              : () => _shareList(scores),
+        ),
         tools: selected == null,
         title: selected == null
             ? l10n.browseScoresTitle
@@ -342,7 +346,7 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
                 _selected = null;
               }),
               onShare: () => unawaited(
-                shareScorePdfs(context, [
+                shareScores(context, [
                   for (final id in selected) scoreById(id),
                 ]),
               ),

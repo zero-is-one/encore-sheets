@@ -13,12 +13,12 @@ import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/kept_popover.dart';
 import '../../../core/widgets/open_pill.dart' show rectOf;
 import '../../../core/window_mode.dart';
-import '../../library/categories/categories_dialog.dart';
 import '../../share/share_score_pdfs.dart';
 import '../browse/batch_edit_layer.dart';
 import '../browse/browse_header.dart';
 import '../browse/delete_with_undo.dart';
 import '../browse/duplicate_score_action.dart';
+import '../browse/filters/edit_fields.dart';
 import '../browse/filters/filter_drawer.dart';
 import '../browse/filters/filter_header_controls.dart';
 import '../browse/filters/score_filter_drawer.dart';
@@ -473,15 +473,13 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
         filters: _filters,
         onChange: _setFilters,
         categories: Library.shared.visibleCategories,
-        onEditCategories: switch (Library.shared.categoriesLibrary) {
-          final lib? when _canEdit => (uid) => showCategoriesDialog(
-            context,
-            lib.uid,
-            pick: uid,
-            startNew: uid == null,
-          ),
-          _ => null,
-        },
+        onEdit: _canEdit
+            ? editFieldsOf(
+                context,
+                filters: () => _filters,
+                onChange: _setFilters,
+              )
+            : null,
       ),
       active: scoreActiveFilters(
         l10n: l10n,

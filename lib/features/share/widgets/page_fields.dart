@@ -7,66 +7,55 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../page_choice.dart';
-import 'text_segmented.dart';
 
-/// Which pages to print or share: All pages, This page (when one is open)
-/// or From–to, which shows the two page numbers to set.
-class PagesRow extends StatelessWidget {
-  const PagesRow({required this.choice, required this.onChanged, super.key});
+/// The first and last page of a range, each a number to type or to step
+/// with − and +.
+class PageFields extends StatelessWidget {
+  const PageFields({required this.choice, required this.onChanged, super.key});
 
   final PageChoice choice;
   final ValueChanged<PageChoice> onChanged;
 
+  /// Narrower than this, one goes under the other.
+  static const _sideBySide = 300.0;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final open = choice.open;
-    final modes = [
-      (PagesMode.all, l10n.sharePagesAll),
-      if (open != null)
-        (
-          PagesMode.open,
-          open.from == open.to ? l10n.sharePagesThis : l10n.sharePagesThese,
-        ),
-      (PagesMode.range, l10n.sharePagesRange),
-    ];
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        TextSegmented(
-          options: [for (final (_, label) in modes) label],
-          selected: modes.indexWhere((m) => m.$1 == choice.mode),
-          onSelect: (i) => onChanged(choice.withMode(modes[i].$1)),
-        ),
-        if (choice.mode == PagesMode.range) ...[
-          const SizedBox(height: 8),
-          // One under the other where there isn't room for both.
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            spacing: 12,
-            runSpacing: 4,
-            children: [
-              _PageStepper(
-                key: const ValueKey('from'),
-                label: l10n.sharePagesFrom,
-                choice: choice,
-                value: (c) => c.from,
-                set: (c, n) => c.withFrom(n),
-                onChanged: onChanged,
-              ),
-              _PageStepper(
-                key: const ValueKey('to'),
-                label: l10n.sharePagesTo,
-                choice: choice,
-                value: (c) => c.to,
-                set: (c, n) => c.withTo(n),
-                onChanged: onChanged,
-              ),
-            ],
-          ),
-        ],
-      ],
+    final from = _PageStepper(
+      key: const ValueKey('from'),
+      label: l10n.sharePagesFrom,
+      choice: choice,
+      value: (c) => c.from,
+      set: (c, n) => c.withFrom(n),
+      onChanged: onChanged,
+    );
+    final to = _PageStepper(
+      key: const ValueKey('to'),
+      label: l10n.sharePagesTo,
+      choice: choice,
+      value: (c) => c.to,
+      set: (c, n) => c.withTo(n),
+      onChanged: onChanged,
+    );
+    final between = Text(
+      l10n.sharePagesBetween,
+      style: EncoreText.sans(
+        size: TextSize.body,
+        color: EncoreColors.textMuted,
+      ),
+    );
+    return LayoutBuilder(
+      builder: (context, box) => box.maxWidth < _sideBySide
+          ? Column(spacing: 6, children: [from, between, to])
+          : Row(
+              spacing: 12,
+              children: [
+                Expanded(child: from),
+                between,
+                Expanded(child: to),
+              ],
+            ),
     );
   }
 }
@@ -159,47 +148,51 @@ class _PageStepperState extends State<_PageStepper> {
   Widget _button(IconData icon, String tooltip, int by) {
     final to = _value + by;
     final can = to >= 1 && to <= widget.choice.count;
-    return RoundIconButton(
-      icon: icon,
-      tooltip: tooltip,
-      size: 32,
-      background: EncoreColors.fillRaised,
-      foreground: can ? Colors.white : EncoreColors.disabledText,
-      onTap: can ? () => _step(by) : null,
+    return SizedBox(
+      width: 42,
+      height: 46,
+      child: Tap(
+        radius: 11,
+        tooltip: tooltip,
+        onTap: can ? () => _step(by) : null,
+        child: Center(
+          child: AppIcon(
+            icon,
+            size: 13,
+            color: can ? Colors.white : EncoreColors.disabledText,
+          ),
+        ),
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return SizedBox(
-      height: 44,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(
-            child: Text(
-              widget.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: EncoreText.sans(
-                size: TextSize.footnote,
-                color: EncoreColors.textTertiary,
-              ),
+    return ListenableBuilder(
+      listenable: _focus,
+      builder: (context, field) => Container(
+        height: 48,
+        decoration: BoxDecoration(
+          color: EncoreColors.night,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: _focus.hasFocus ? Colors.white : EncoreColors.border,
+          ),
+        ),
+        child: Row(
+          children: [
+            _button(
+              TablerIcons.minus,
+              l10n.bookmarkStepEarlier(widget.label),
+              -1,
             ),
-          ),
-          const SizedBox(width: 10),
-          _button(
-            TablerIcons.minus,
-            l10n.bookmarkStepEarlier(widget.label),
-            -1,
-          ),
-          const SizedBox(width: 4),
-          SizedBox(width: 52, child: _field()),
-          const SizedBox(width: 4),
-          _button(TablerIcons.plus, l10n.bookmarkStepLater(widget.label), 1),
-        ],
+            Expanded(child: field!),
+            _button(TablerIcons.plus, l10n.bookmarkStepLater(widget.label), 1),
+          ],
+        ),
       ),
+      child: _field(),
     );
   }
 
@@ -218,16 +211,11 @@ class _PageStepperState extends State<_PageStepper> {
       ],
       textAlign: TextAlign.center,
       cursorColor: EncoreColors.amber,
-      style: EncoreText.sans(size: TextSize.body, weight: FontWeight.w600),
-      decoration: InputDecoration(
+      style: EncoreText.sans(size: TextSize.subhead, weight: FontWeight.w600),
+      decoration: const InputDecoration(
         isDense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-        filled: true,
-        fillColor: EncoreColors.fill,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide.none,
-        ),
+        contentPadding: EdgeInsets.symmetric(vertical: 8),
+        border: InputBorder.none,
       ),
     ),
   );

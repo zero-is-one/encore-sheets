@@ -6,15 +6,23 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/category_colors.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
+import '../../../core/values/value_vocab.dart';
 import '../../../core/widgets/color_dot.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import 'field_data.dart';
+import 'fields_window_parts.dart';
 
-/// The Categories popup's list: a row per category (its color, name and
-/// how many values), [picked] highlighted, then New category. Pressing and
-/// holding a row drags it to a new place: the order of Filters.
+/// The Fields window's list: the built-in [fields] (how many names, and
+/// how many look-alikes wait for an answer), then a row per category (its
+/// color, name and how many values) and New category. [field] or [picked]
+/// is highlighted. Pressing and holding a category drags it to a new
+/// place: the order of Filters.
 class CategoryListPane extends StatelessWidget {
   const CategoryListPane({
     required this.libraryUid,
+    required this.fields,
+    required this.field,
+    required this.onField,
     required this.categories,
     required this.picked,
     required this.onPick,
@@ -23,6 +31,9 @@ class CategoryListPane extends StatelessWidget {
   });
 
   final String libraryUid;
+  final Map<ValueKind, FieldData> fields;
+  final ValueKind? field;
+  final ValueChanged<ValueKind> onField;
   final List<ScoreCategory> categories;
   final String? picked;
   final ValueChanged<String> onPick;
@@ -35,6 +46,44 @@ class CategoryListPane extends StatelessWidget {
       slivers: [
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
+          sliver: SliverList.list(
+            children: [
+              for (final MapEntry(key: kind, value: data) in fields.entries)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 2),
+                  child: _Row(
+                    leading: AppIcon(
+                      kind.icon,
+                      size: 16,
+                      color: EncoreColors.textTertiary,
+                    ),
+                    name: kind.label(l10n),
+                    count: data.names.length,
+                    alike: data.alike.length,
+                    picked: kind == field,
+                    onTap: () => onField(kind),
+                  ),
+                ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 16, 12, 8),
+                child: FieldsHeading(l10n.fieldsYourCategories),
+              ),
+              if (categories.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+                  child: Text(
+                    l10n.categoriesEmpty,
+                    style: EncoreText.sans(
+                      size: TextSize.footnote,
+                      color: EncoreColors.textMuted,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
           sliver: SliverReorderableList(
             itemCount: categories.length,
             onReorderItem: (from, to) =>
@@ -49,7 +98,9 @@ class CategoryListPane extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 2),
                   child: _Row(
-                    category: c,
+                    leading: ColorDot(color: categoryColor(c.color), size: 10),
+                    name: c.name,
+                    count: c.values.length,
                     picked: c.uid == picked,
                     onTap: () => onPick(c.uid),
                   ),
@@ -97,12 +148,20 @@ class CategoryListPane extends StatelessWidget {
 
 class _Row extends StatelessWidget {
   const _Row({
-    required this.category,
+    required this.leading,
+    required this.name,
+    required this.count,
     required this.picked,
     required this.onTap,
+    this.alike = 0,
   });
 
-  final ScoreCategory category;
+  final Widget leading;
+  final String name;
+  final int count;
+
+  /// How many look-alikes wait for an answer.
+  final int alike;
   final bool picked;
   final VoidCallback onTap;
 
@@ -121,10 +180,10 @@ class _Row extends StatelessWidget {
           child: Row(
             spacing: 10,
             children: [
-              ColorDot(color: categoryColor(category.color), size: 10),
+              SizedBox(width: 16, child: Center(child: leading)),
               Expanded(
                 child: Text(
-                  category.name,
+                  name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
@@ -133,8 +192,30 @@ class _Row extends StatelessWidget {
                   ),
                 ),
               ),
+              if (alike > 0)
+                Semantics(
+                  label: '${context.l10n.fieldsLookAlikes}: $alike',
+                  excludeSemantics: true,
+                  child: Row(
+                    spacing: 4,
+                    children: [
+                      const AppIcon(
+                        TablerIcons.sparkles,
+                        size: 13,
+                        color: EncoreColors.sky,
+                      ),
+                      Text(
+                        '$alike',
+                        style: EncoreText.sans(
+                          size: TextSize.caption,
+                          color: EncoreColors.sky,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               Text(
-                '${category.values.length}',
+                '$count',
                 style: EncoreText.sans(
                   size: TextSize.caption,
                   color: EncoreColors.textMuted,

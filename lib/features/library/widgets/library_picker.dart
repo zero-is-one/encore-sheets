@@ -19,7 +19,10 @@ import 'library_menu.dart';
 /// the menu (new, rename, delete). When that row doesn't fit, it's the
 /// label again ("All Libraries" in grey).
 class LibraryPicker extends StatelessWidget {
-  const LibraryPicker({super.key});
+  const LibraryPicker({this.onShareList, super.key});
+
+  /// Share score list… in the menu; no such item without it.
+  final VoidCallback? onShareList;
 
   static const _gap = 14.0;
 
@@ -39,6 +42,7 @@ class LibraryPicker extends StatelessWidget {
           return _Label(
             name: libraryName(l10n, library.libraries.single),
             amber: true,
+            onShareList: onShareList,
           );
         }
         final current = library.currentLibrary;
@@ -56,9 +60,14 @@ class LibraryPicker extends StatelessWidget {
                 ? l10n.libraryAll
                 : libraryName(l10n, current),
             amber: current != null,
+            onShareList: onShareList,
           );
         }
-        return _Row(names: names, current: library.current);
+        return _Row(
+          names: names,
+          current: library.current,
+          onShareList: onShareList,
+        );
       },
     ),
   );
@@ -78,10 +87,15 @@ class LibraryPicker extends StatelessWidget {
 
 /// The library's name with a chevron; opens the library menu.
 class _Label extends StatelessWidget {
-  const _Label({required this.name, required this.amber});
+  const _Label({
+    required this.name,
+    required this.amber,
+    required this.onShareList,
+  });
 
   final String name;
   final bool amber;
+  final VoidCallback? onShareList;
 
   @override
   Widget build(BuildContext context) {
@@ -93,7 +107,8 @@ class _Label extends StatelessWidget {
         child: Builder(
           builder: (anchor) => Tap(
             radius: 8,
-            onTap: () => unawaited(showLibraryMenu(anchor)),
+            onTap: () =>
+                unawaited(showLibraryMenu(anchor, onShareList: onShareList)),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Row(
@@ -126,11 +141,16 @@ class _Label extends StatelessWidget {
 
 /// All and every library in a row, [current] in amber and underlined.
 class _Row extends StatelessWidget {
-  const _Row({required this.names, required this.current});
+  const _Row({
+    required this.names,
+    required this.current,
+    required this.onShareList,
+  });
 
   /// (uid, name) pairs, '' for All Libraries.
   final List<(String, String)> names;
   final String current;
+  final VoidCallback? onShareList;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -146,7 +166,8 @@ class _Row extends StatelessWidget {
         child: Builder(
           builder: (anchor) => Tap(
             radius: 8,
-            onTap: () => unawaited(showLibraryMenu(anchor)),
+            onTap: () =>
+                unawaited(showLibraryMenu(anchor, onShareList: onShareList)),
             child: Padding(
               padding: const EdgeInsets.all(6),
               child: AppIcon(

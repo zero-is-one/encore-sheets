@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:encore_sheets/core/csv_file.dart';
 import 'package:encore_sheets/core/l10n/l10n.dart';
 import 'package:encore_sheets/features/logbook/export/practice_csv.dart';
 import 'package:encore_sheets/features/logbook/logbook_models.dart';
@@ -37,7 +38,7 @@ void main() {
   setUpAll(initializeDateFormatting);
   final l10n = lookupAppLocalizations(const Locale('en'));
 
-  PracticeCsv make({
+  CsvFile make({
     DateTime? from,
     bool totals = false,
     ReportPeriod period = ReportPeriod.week,
@@ -97,7 +98,7 @@ void main() {
   });
 
   test('a title is quoted when it must be, and never a formula', () {
-    const file = PracticeCsv(
+    const file = CsvFile(
       name: 'x',
       columns: ['Score', 'Minutes'],
       rows: [

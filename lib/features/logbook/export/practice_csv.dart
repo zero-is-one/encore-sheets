@@ -2,12 +2,7 @@
 /// CSV file they make.
 library;
 
-import 'dart:convert';
-import 'dart:typed_data';
-import 'dart:ui' show Locale, PlatformDispatcher;
-
-import 'package:intl/intl.dart';
-
+import '../../../core/csv_file.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/library/library.dart';
 import '../logbook_math.dart';
@@ -67,90 +62,9 @@ DateTime? firstPlayedDay(List<DayLog> logs) => logs
     .firstOrNull
     ?.date;
 
-/// The rows of the file: text and whole numbers, under [columns].
-class PracticeCsv {
-  const PracticeCsv({
-    required this.name,
-    required this.columns,
-    required this.rows,
-  });
-
-  /// The file's name, without ".csv".
-  final String name;
-  final List<String> columns;
-  final List<List<Object>> rows;
-
-  /// The file: UTF-8 with the mark that makes Excel read accents right.
-  /// Fields are parted by [separator], by default the one spreadsheets
-  /// expect where the player is ([localCsvSeparator]).
-  Uint8List bytes({String? separator}) {
-    final sep = separator ?? localCsvSeparator();
-    String line(List<Object> cells) =>
-        cells.map((c) => _field(c, sep)).join(sep);
-    final text = [columns, ...rows].map(line).join('\r\n');
-    return utf8.encode('﻿$text\r\n');
-  }
-
-  static String _field(Object cell, String separator) {
-    if (cell is int) return '$cell';
-    var s = '$cell';
-    // A title such as "=1+1" is text, not a formula to run.
-    if (s.startsWith(RegExp(r'[=+\-@\t\r]'))) s = "'$s";
-    return s.contains(RegExp('["\r\n]')) || s.contains(separator)
-        ? '"${s.replaceAll('"', '""')}"'
-        : s;
-  }
-}
-
-/// Countries that write numbers with a decimal comma.
-const _decimalComma = {
-  // Europe.
-  'AD', 'AL', 'AT', 'AX', 'BA', 'BE', 'BG', 'BY', 'CY', 'CZ', 'DE', 'DK', //
-  'EE', 'ES', 'FI', 'FO', 'FR', 'GL', 'GR', 'HR', 'HU', 'IS', 'IT', 'LT',
-  'LU', 'LV', 'MC', 'MD', 'ME', 'MK', 'NL', 'NO', 'PL', 'PT', 'RO', 'RS',
-  'RU', 'SE', 'SI', 'SJ', 'SK', 'SM', 'TR', 'UA', 'VA', 'XK',
-  // The Americas.
-  'AR', 'AW', 'BL', 'BO', 'BQ', 'BR', 'CL', 'CO', 'CR', 'CW', 'EC', 'GF',
-  'GP', 'MF', 'MQ', 'PM', 'PY', 'SR', 'SX', 'UY', 'VE',
-  // Africa.
-  'AO', 'BF', 'BI', 'BJ', 'CD', 'CF', 'CG', 'CI', 'CM', 'CV', 'DJ', 'DZ',
-  'GA', 'GN', 'GQ', 'GW', 'KM', 'LY', 'MA', 'MG', 'ML', 'MR', 'MZ', 'NE',
-  'RE', 'RW', 'SN', 'ST', 'TD', 'TG', 'TN', 'YT', 'ZA',
-  // Asia and the Pacific.
-  'AM', 'AZ', 'BN', 'GE', 'ID', 'KG', 'KZ', 'NC', 'PF', 'TJ', 'TL', 'TM',
-  'UZ', 'VN', 'WF',
-};
-
-/// A semicolon where numbers are written with a decimal comma (Excel
-/// expects it there), otherwise a comma. Read from the device's [region],
-/// as the app's language alone can't tell: English in Germany has a comma,
-/// Spanish in Peru a point.
-String localCsvSeparator([Locale? region]) {
-  final device = region ?? PlatformDispatcher.instance.locale;
-  final country = device.countryCode ?? '';
-  if (country.isNotEmpty &&
-      !NumberFormat.localeExists('${device.languageCode}_$country')) {
-    return _decimalComma.contains(country) ? ';' : ',';
-  }
-  final locale = Intl.verifiedLocale(
-    device.toLanguageTag(),
-    NumberFormat.localeExists,
-    onFailure: (_) => 'en',
-  );
-  return NumberFormat.decimalPattern(locale).symbols.DECIMAL_SEP == ','
-      ? ';'
-      : ',';
-}
-
-/// "2026-12-25": sorts right, and every spreadsheet reads it as a day.
-String _isoDay(DateTime d) =>
-    '${d.year.toString().padLeft(4, '0')}-'
-    '${d.month.toString().padLeft(2, '0')}-'
-    '${d.day.toString().padLeft(2, '0')}';
-
 /// The file for [choice] over [logs] (oldest first), newest rows first. No
 /// rows when nothing was played on those days.
-PracticeCsv practiceCsv(
+CsvFile practiceCsv(
   AppLocalizations l10n,
   CsvChoice choice,
   List<DayLog> logs, {
@@ -161,8 +75,8 @@ PracticeCsv practiceCsv(
       if (!l.date.isBefore(choice.from) && !l.date.isAfter(choice.to))
         if (l.items.isNotEmpty || (choice.setlists && l.setlists.isNotEmpty)) l,
   ];
-  return PracticeCsv(
-    name: l10n.logbookCsvFileName(_isoDay(choice.from), _isoDay(choice.to)),
+  return CsvFile(
+    name: l10n.logbookCsvFileName(isoDay(choice.from), isoDay(choice.to)),
     columns: choice.totals
         ? _totalColumns(l10n, choice)
         : _entryColumns(l10n, choice),
@@ -221,7 +135,7 @@ List<Object> _entryRow(
       ? ''
       : Library.shared.tryById(score)?.composer ?? '';
   return [
-    _isoDay(day),
+    isoDay(day),
     if (choice.setlists) ...[
       setlist ? l10n.logbookCsvSetlist : l10n.logbookCsvScore,
       title,
@@ -288,7 +202,7 @@ List<List<Object>> _totalRows(
     start = nextTerm(term, start)
   ) {
     final logs = byStart[start] ?? const [];
-    final day = _isoDay(start);
+    final day = isoDay(start);
     rows.add([
       choice.period == ReportPeriod.month ? day.substring(0, 7) : day,
       for (final s in [

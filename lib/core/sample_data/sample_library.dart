@@ -15,6 +15,7 @@ export '../library/library.dart'
         LibrarySetlistTrash,
         LibrarySetlists,
         LibraryTrash,
+        LibraryValues,
         TrashedScoreDays,
         TrashedSetlistDays,
         TrashedScore;

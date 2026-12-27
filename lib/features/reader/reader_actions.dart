@@ -46,7 +46,7 @@ extension _Actions on _ReaderScreenState {
       case ReaderTool.share:
         _update(() => _toolCard = ToolCard.shareScore);
       case ReaderTool.print:
-        unawaited(_print());
+        _update(() => _toolCard = ToolCard.print);
       case ReaderTool.piano:
         PianoController.shared.show();
       case ReaderTool.faceGestures:
@@ -80,34 +80,6 @@ extension _Actions on _ReaderScreenState {
     if (!_inFront) return _whenBackInFront(#trash, _openTrash);
     if (_cardOpen) _update(_closeCards);
     _onTool(ReaderTool.trash);
-  }
-
-  /// Asks how to print (which pages, with markings or clean; opened from
-  /// a setlist, also this score or the whole setlist), then opens the system print
-  /// dialog.
-  Future<void> _print() async {
-    final l10n = context.l10n;
-    final score = _current;
-    final setlist = _savedSetlist;
-    final choice = await askPrintChoice(
-      context,
-      score: score,
-      openPages: _openPages,
-      setlist: setlist,
-    );
-    if (choice == null || !mounted) return;
-    try {
-      await printScores(
-        l10n: l10n,
-        score: score,
-        pages: choice.pages,
-        setlist: choice.wholeSetlist ? setlist : null,
-        markings: choice.markings,
-        layers: choice.layers,
-      );
-    } on Object {
-      if (mounted) _showToast(l10n.shareCouldNotPrint);
-    }
   }
 
   /// Opens the setlist editor on [l] (null: a new one), with its Scores

@@ -3,55 +3,51 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/sample_data/sample_library.dart';
+import '../reader/score_details/details_properties.dart' show formatLength;
 
-/// What the Share card can send: three formats for a score, three for a
-/// setlist.
+/// What the Share card can make.
 enum ShareFormat {
-  markedPdf(TablerIcons.file_type_pdf),
-  cleanPdf(TablerIcons.file),
-  encoreFile(TablerIcons.file_pencil),
+  pdf(TablerIcons.file_type_pdf),
+  encoreFile(TablerIcons.package),
   textList(TablerIcons.list_numbers),
-  combinedPdf(TablerIcons.files),
-  package(TablerIcons.package);
+  spreadsheet(TablerIcons.file_spreadsheet);
 
   const ShareFormat(this.icon);
 
   final IconData icon;
 
   String title(AppLocalizations l10n) => switch (this) {
-    markedPdf => l10n.shareFormatMarkedPdf,
-    cleanPdf => l10n.shareFormatCleanPdf,
+    pdf => l10n.shareFormatPdf,
     encoreFile => l10n.shareFormatEncoreFile,
     textList => l10n.shareFormatTextList,
-    combinedPdf => l10n.shareFormatCombinedPdf,
-    package => l10n.shareFormatPackage,
+    spreadsheet => l10n.shareFormatSpreadsheet,
   };
 
   String description(AppLocalizations l10n) => switch (this) {
-    markedPdf => l10n.shareFormatMarkedPdfDescription,
-    cleanPdf => l10n.shareFormatCleanPdfDescription,
+    pdf => l10n.shareFormatPdfDescription,
     encoreFile => l10n.shareFormatEncoreFileDescription,
     textList => l10n.shareFormatTextListDescription,
-    combinedPdf => l10n.shareFormatCombinedPdfDescription,
-    package => l10n.shareFormatPackageDescription,
+    spreadsheet => l10n.shareFormatSpreadsheetDescription,
   };
 
-  /// Can hold some of a score's pages. An Encore file is the whole score:
-  /// its bookmarks, links and crops point at pages by number.
-  bool get takesPages => this == markedPdf || this == cleanPdf;
-
-  static const forScore = [markedPdf, cleanPdf, encoreFile];
-  static const forSetlist = [textList, combinedPdf, package];
+  /// For a score on its own. A list of one score says nothing.
+  static const forScore = [pdf, encoreFile];
 }
 
-/// A setlist as numbered plain text, one score per line:
-/// "1. Prelude in C Major — J. S. Bach".
-String setlistAsText(AppLocalizations l10n, Setlist setlist) => [
-  for (final (i, s) in setlist.scores.indexed)
-    s.composer.trim().isEmpty
-        ? l10n.shareTextLineTitle(i + 1, s.title)
-        : l10n.shareTextLine(i + 1, s.title, s.composer),
-].join('\n');
+/// [scores] as numbered plain text, one per line, with how long each takes
+/// when that's known: "1. Prelude in C Major — J. S. Bach (2:50)".
+String scoresAsText(AppLocalizations l10n, List<Score> scores) =>
+    [for (final (i, s) in scores.indexed) _textLine(l10n, i + 1, s)].join('\n');
+
+String _textLine(AppLocalizations l10n, int number, Score s) {
+  final line = s.composer.trim().isEmpty
+      ? l10n.shareTextLineTitle(number, s.title)
+      : l10n.shareTextLine(number, s.title, s.composer);
+  return switch (s.seconds) {
+    final seconds? => l10n.shareTextTimed(line, formatLength(seconds)),
+    null => line,
+  };
+}
 
 /// The in-app link to a score or setlist.
 /// Links by permanent uid, so they open on the user's other devices too.
