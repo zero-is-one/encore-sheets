@@ -10,4 +10,11 @@ void main() {
       'Waltz (3).pdf',
     ]);
   });
+
+  test('a title of two lines makes a file name of one', () {
+    expect(pdfNames(['Nocturne\nin E flat', 'Air \r\n\tfor strings']), [
+      'Nocturne in E flat.pdf',
+      'Air for strings.pdf',
+    ]);
+  });
 }

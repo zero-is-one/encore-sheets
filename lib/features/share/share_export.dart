@@ -369,5 +369,7 @@ Future<void> _paintPrintedMarks(
 }
 
 /// [name] as a file can be called on every system.
-String safeFileName(String name) =>
-    name.replaceAll(RegExp(r'[\\/:*?"<>|]'), '-');
+String safeFileName(String name) => name
+    // A line break, as in a title of two lines.
+    .replaceAll(RegExp(r'\s*[\x00-\x1F]+\s*'), ' ')
+    .replaceAll(RegExp(r'[\\/:*?"<>|]'), '-');
