@@ -14,8 +14,9 @@ Tap the pin at the top of **Practice** (**Keep on the page**) to put the metrono
 
 ### Metronome
 
-- Set the tempo with − and +, **Tap tempo** or the slider, from 30 to 240 beats a minute, and pick a time signature.
-- The row of notes under the time signatures adds quieter clicks between the beats: **Eighths**, **Triplets** or **Sixteenths**. The first button is **Beats only**. In 6/8, 7/8, 9/8 and 12/8, where each beat is an eighth, the choices are **Sixteenths**, **Triplets** and **Thirty-seconds**. A small light joins the beat lights for each click in between. The choice is saved with the score, and the metronome's card on the page shows it too.
+- Set the tempo with − and +, **Tap tempo** or the slider, from 30 to 240 beats a minute, and pick a time signature. The number counts quarter notes in 2/4 to 5/4; in the other time signatures the note it counts stands in front of it.
+- In 6/8, 9/8 and 12/8, **One beat is** sets what the metronome counts: an eighth or a dotted quarter. Choose the dotted quarter for a jig, or anything you feel in two, three or four. The music keeps its speed when you switch. The note stays beside the tempo in the metronome, on its card and in the top bar, and the choice is saved with the score.
+- The row of notes under the time signatures adds quieter clicks between the beats: **Eighths**, **Triplets** or **Sixteenths**. The first button is **Beats only**. In 6/8, 7/8, 9/8 and 12/8, while each beat is an eighth, the choices are **Sixteenths**, **Triplets** and **Thirty-seconds**; between dotted quarters they are **Eighths** and **Sixteenths**. A small light joins the beat lights for each click in between. The choice is saved with the score, and the metronome's card on the page shows it too.
 - **Click sound** and **Flash page border** choose how it keeps time. Use the flash alone to practice in silence.
 - **Count in** clicks the set number of bars before the music when you tap **Start**, then keeps going. While it counts in, the beat lights turn blue and show which bar it's on. A metronome that carries on into the next setlist piece doesn't count in again.
 - **Autoturn** turns to the next page every set number of beats, counted from the end of the count-in. Its − and + move a whole bar at a time.

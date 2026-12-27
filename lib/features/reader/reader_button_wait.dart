@@ -79,12 +79,12 @@ extension _WaitingButtons on _ReaderScreenState {
     };
   }
 
-  /// The tempo a tempo button sets: the metronome's own when it's blank.
-  int _tempoOf(PageButton b) =>
-      (int.tryParse(b.value.trim()) ?? _practice.metronome.bpm).clamp(
-        Metronome.minBpm,
-        Metronome.maxBpm,
-      );
+  /// The tempo a tempo button sets, with its beat: "♩. = 120".
+  String _tempoOf(PageButton b) {
+    final m = _practice.metronome;
+    final (:bpm, :dotted) = buttonTempo(b, m);
+    return BeatUnit.of(m.meter, dotted: dotted).mark(bpm);
+  }
 
   /// The note a pitch button names: "A4", "F#3", "Bb4" (A4 when it's
   /// blank).

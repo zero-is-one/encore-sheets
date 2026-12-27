@@ -132,7 +132,7 @@ extension _PieceSwitch on _ReaderScreenState {
       if (!turn && !_halfDone) _pop = null;
       if (editing) {
         _closeEditor();
-        _editor = ActionButtonsEditor(_marks);
+        _editor = ActionButtonsEditor(_marks, metronome: _practice.metronome);
       }
       if (cropping != null) _crop = _cropDraft();
       // A card (page turns are off under one) or Find was about the last
@@ -217,7 +217,7 @@ extension _PieceSwitch on _ReaderScreenState {
       _annotation.inkReplaced(ink);
       if (_editor != null) {
         _closeEditor();
-        _editor = ActionButtonsEditor(marks);
+        _editor = ActionButtonsEditor(marks, metronome: _practice.metronome);
       }
       _linkRun.reset();
       _buttonCursor = -1;

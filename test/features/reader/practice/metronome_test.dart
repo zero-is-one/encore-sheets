@@ -34,7 +34,7 @@ void main() {
     final m = Metronome()
       ..onAutoTurn = (() => turns++)
       ..setBpm(120)
-      ..setBeatsPerBar(4)
+      ..setMeter(4)
       ..setCountIn(on: true, bars: 2)
       ..setAutoturn(on: true, beats: 4)
       ..toggle();
@@ -60,7 +60,7 @@ void main() {
   });
 
   test('autoturn steps by whole bars', () {
-    final m = Metronome()..setBeatsPerBar(3);
+    final m = Metronome()..setMeter(3);
     addTearDown(m.dispose);
     expect(m.beatsPerPage, 64);
     m.stepAutoturnBars(1);
@@ -135,7 +135,131 @@ void main() {
     addTearDown(old.dispose);
     expect(old.subdivision, 1);
     old.restore({'subdivision': 9});
-    expect(old.subdivision, Metronome.maxSubdivision);
+    expect(old.subdivision, 4);
+  });
+
+  test('6/8 counts dotted quarters at the same speed', () {
+    final m = Metronome()
+      ..setMeter(6)
+      ..setBpm(180)
+      ..setAutoturn(beats: 96);
+    addTearDown(m.dispose);
+    expect(
+      (m.unit, m.beatsPerBar, m.tempoName),
+      (BeatUnit.eighth, 6, 'Adagio'),
+    );
+    m
+      ..setSubdivision(2)
+      ..setDottedBeat(true);
+    expect(
+      (m.unit, m.beatsPerBar, m.tempoName),
+      (BeatUnit.dottedQuarter, 2, 'Adagio'),
+    );
+    expect((m.bpm, m.subdivision, m.beatsPerPage), (60, 6, 32));
+    expect(m.limitedFrom, isNull);
+    m
+      ..stepAutoturnBars(1)
+      ..setSubdivision(3)
+      ..setDottedBeat(false);
+    expect((m.bpm, m.subdivision, m.beatsPerPage), (180, 1, 102));
+  });
+
+  test('switched straight back, the tempo is as it was', () {
+    final m = Metronome()
+      ..setMeter(6)
+      ..setBpm(100)
+      ..setSubdivision(4);
+    addTearDown(m.dispose);
+    m.setDottedBeat(true);
+    expect((m.bpm, m.subdivision, m.beatsPerPage), (33, 6, 22));
+    m.setDottedBeat(false);
+    expect((m.bpm, m.subdivision, m.beatsPerPage), (100, 4, 64));
+    // Set since, it's worked out again.
+    m
+      ..setDottedBeat(true)
+      ..setBpm(34)
+      ..setDottedBeat(false);
+    expect(m.bpm, 102);
+  });
+
+  test('a switch past the limits says what the tempo was', () {
+    final m = Metronome()
+      ..setMeter(9)
+      ..setTempo(120, dotted: true);
+    addTearDown(m.dispose);
+    m.setDottedBeat(false);
+    expect(m.bpm, 240);
+    expect(
+      (m.limitedFrom?.unit, m.limitedFrom?.bpm),
+      (BeatUnit.dottedQuarter, 120),
+    );
+    m.setDottedBeat(true);
+    expect((m.bpm, m.limitedFrom), (120, null));
+    m
+      ..setTempo(60, dotted: false)
+      ..setDottedBeat(true);
+    expect(m.bpm, 30);
+    expect(m.limitedFrom?.bpm, 60);
+    m.setBpm(31);
+    expect(m.limitedFrom, isNull);
+  });
+
+  test('only 6/8, 9/8 and 12/8 have the choice, which they keep', () {
+    final m = Metronome()
+      ..setMeter(6)
+      ..setTempo(100, dotted: true)
+      ..setSubdivision(3)
+      ..setMeter(7);
+    addTearDown(m.dispose);
+    expect((m.unit, m.beatsPerBar, m.bpm), (BeatUnit.eighth, 7, 100));
+    m.setDottedBeat(false);
+    m.setMeter(4);
+    expect((m.unit, m.beatsPerBar, m.bpm), (BeatUnit.quarter, 4, 100));
+    m.setMeter(12);
+    expect((m.unit, m.beatsPerBar, m.bpm), (BeatUnit.dottedQuarter, 4, 100));
+  });
+
+  test('the beat is saved; older tempos stay in eighths', () {
+    final m = Metronome()
+      ..setMeter(6)
+      ..setTempo(120, dotted: true)
+      ..setSubdivision(6);
+    final other = Metronome()..restore(m.toJson());
+    addTearDown(m.dispose);
+    addTearDown(other.dispose);
+    expect((other.unit, other.bpm, other.subdivision), (m.unit, 120, 6));
+    final old = Metronome()..restore({'bpm': 180, 'meter': 6});
+    addTearDown(old.dispose);
+    expect((old.unit, old.bpm), (BeatUnit.eighth, 180));
+    // Another app's tempo that's too fast for eighths.
+    old.restore({'bpm': 360, 'meter': 6});
+    expect((old.unit, old.bpm), (BeatUnit.dottedQuarter, 120));
+    final quarters = Metronome()..restore({'bpm': 360, 'meter': 4});
+    addTearDown(quarters.dispose);
+    expect((quarters.unit, quarters.bpm), (BeatUnit.quarter, 240));
+  });
+
+  testWidgets('switched while it runs, the page still turns in time', (
+    tester,
+  ) async {
+    var turns = 0;
+    final m = Metronome()
+      ..onAutoTurn = (() => turns++)
+      ..setMeter(6)
+      ..setBpm(180)
+      ..setAutoturn(on: true, beats: 12)
+      ..toggle();
+    addTearDown(m.dispose);
+    // Six eighths, half the page, take two seconds.
+    await tester.pump(const Duration(milliseconds: 2010));
+    expect(m.beatsCounted, 6);
+    m.setDottedBeat(true);
+    expect((m.beatsCounted, m.beatsPerPage), (2, 4));
+    await tester.pump(const Duration(milliseconds: 1500));
+    expect(turns, 0);
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(turns, 1);
+    m.toggle();
   });
 
   testWidgets('settings from sync change the beat of a running metronome', (

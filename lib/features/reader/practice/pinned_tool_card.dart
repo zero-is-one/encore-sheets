@@ -8,6 +8,7 @@ import '../../../core/widgets/encore_widgets.dart';
 import 'beat_lights.dart';
 import 'beat_notes.dart';
 import 'practice_tools.dart';
+import 'tempo_mark.dart';
 import 'tuner_panel.dart';
 
 /// A practice tool cut down to what's worth watching while you play: its
@@ -170,7 +171,7 @@ class PinnedToolCard extends StatelessWidget {
     return Column(
       children: [
         _reading(l10n, [
-          _big('${m.bpm}'),
+          TempoMark(metronome: m, card: true),
           SizedBox(
             height: 14,
             child: Center(
@@ -186,7 +187,7 @@ class PinnedToolCard extends StatelessWidget {
                         if (m.subdivision > 1)
                           BeatNotes(
                             count: m.subdivision,
-                            eighths: m.beatIsEighth,
+                            unit: m.unit,
                             height: 13,
                             color: EncoreColors.textSecondary,
                           ),

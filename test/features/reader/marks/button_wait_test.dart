@@ -53,10 +53,37 @@ void main() {
     expect((old.wait, old.waits), (0, false));
   });
 
+  test('a tempo button keeps its own beat', () {
+    final m = Metronome()
+      ..setMeter(6)
+      ..setTempo(100, dotted: true);
+    addTearDown(m.dispose);
+    // Made before there was a choice: eighths.
+    final old = _button(
+      ButtonAction.tempo,
+      wait: 1,
+      unit: WaitUnit.bars,
+      value: '180',
+    );
+    expect(buttonTempo(old, m), (bpm: 180, dotted: false));
+    expect(waitLength(old, m).count, 6);
+    old.dottedBeat = true;
+    expect(waitLength(old, m).count, 2);
+    final marks = ScoreMarks.empty(1)..buttons.add(old);
+    final json = (jsonDecode(jsonEncode(marksToJson(marks))) as Map)
+        .cast<String, Object?>();
+    expect(marksFromJson(1, json).buttons.single.dottedBeat, isTrue);
+    // Blank, it's the metronome's.
+    expect(buttonTempo(_button(ButtonAction.tempo), m), (
+      bpm: 100,
+      dotted: true,
+    ));
+  });
+
   test('bars take the button’s tempo, else the metronome’s', () {
     final m = Metronome()
       ..setBpm(120)
-      ..setBeatsPerBar(3);
+      ..setMeter(3);
     addTearDown(m.dispose);
     WaitLength bars(ButtonAction a, [String value = '']) =>
         waitLength(_button(a, unit: WaitUnit.bars, value: value), m);
