@@ -67,6 +67,53 @@ void main() {
     );
   });
 
+  test('titles that begin as a credit, a number or a tempo does', () {
+    for (final title in [
+      'No Woman No Cry', 'Music Box Dancer', 'Fast Car', '1999', 'Swing Low', //
+      'By the Rivers of Babylon', 'From a Distance', 'Adagio for Strings',
+      'Words Get in the Way', '春雨',
+    ]) {
+      expect(
+        find([
+          ...printed(title, 0.3, 0.1, 0.045),
+          ...printed('A Song of Love', 0.38, 0.18, 0.025),
+          ...printed('Tracy Chapman', 0.76, 0.22, 0.018),
+        ]),
+        (title: title, composer: 'Tracy Chapman'),
+        reason: title,
+      );
+    }
+  });
+
+  test('credits, numbers and tempos are still no titles', () {
+    for (final line in [
+      'No. 5 in C minor', 'No 5', 'No. IV', 'Music by Erroll Garner', //
+      'Words and Music by Paul Simon', 'Music and Lyrics', 'Music: Paul Simon',
+      'By Bob Marley', 'From the film Titanic', 'From "Cats"', 'Fast swing',
+      'Medium rock', 'Slowly, with feeling', 'Adagio', 'Andante cantabile',
+    ]) {
+      expect(find(printed(line, 0.3, 0.1, 0.045)).title, '', reason: line);
+    }
+    expect(
+      find([
+        ...printed('Perfect', 0.4, 0.1, 0.045),
+        ...printed('By the Rivers', 0.36, 0.15, 0.04),
+      ]).title,
+      'Perfect',
+    );
+  });
+
+  test('a composer called Ed, but no editor', () {
+    String composer(String credit) => find([
+      ...printed('Perfect', 0.4, 0.1, 0.04),
+      ...printed(credit, 0.72, 0.2, 0.018),
+    ]).composer;
+    expect(composer('Ed Sheeran'), 'Ed Sheeran');
+    expect(composer('Words and Music by Ed Sheeran'), 'Ed Sheeran');
+    expect(composer('Ed. Jane Doe'), '');
+    expect(composer('Jane Doe, ed.'), '');
+  });
+
   test('what the reader only guessed is left out', () {
     expect(
       find([
