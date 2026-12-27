@@ -51,7 +51,7 @@ Future<int?> importContentsPage(
 /// scan from its print.
 Future<ContentsRows> readContentsPage(PdfPage page) async {
   final saved = await savedWords(page);
-  if (readable(saved)) return contentsRows(saved);
+  if (readable(saved, page)) return contentsRows(saved);
   final picture = await pictureOfPage(page);
   return picture == null ? const [] : _read(picture);
 }

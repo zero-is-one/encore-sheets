@@ -129,7 +129,11 @@ Future<List<TextWord>> savedWords(PdfPage page) async {
 
 final _letters = RegExp(r'\p{L}', unicode: true);
 
-/// Whether [words] say something: a music font's signs come out as a few
-/// odd characters.
-bool readable(List<TextWord> words) =>
-    words.where((w) => _letters.allMatches(w.text).length >= 3).length >= 2;
+/// Whether [words], saved in the PDF on [page], say what's printed on it: a
+/// music font's signs come out as a few odd characters, and a scanning app
+/// puts its own name at the foot of the picture.
+bool readable(List<TextWord> words, PdfPage page) {
+  final said = words.where((w) => _letters.allMatches(w.text).length >= 3);
+  final foot = 0.9 * page.height / page.width;
+  return said.length >= 2 && said.any((w) => w.box.center.dy < foot);
+}
