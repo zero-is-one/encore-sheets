@@ -49,7 +49,10 @@ class _MarkChipState extends State<MarkChip>
   @override
   void didUpdateWidget(MarkChip old) {
     super.didUpdateWidget(old);
-    if (widget.flash != old.flash) unawaited(_flash.forward(from: 0));
+    // Back to 0 when another mark's turn comes.
+    if (widget.flash != old.flash && widget.flash != 0) {
+      unawaited(_flash.forward(from: 0));
+    }
   }
 
   @override
