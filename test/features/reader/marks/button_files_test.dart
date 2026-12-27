@@ -103,4 +103,19 @@ void main() {
     expect(File(gone).parent.existsSync(), isFalse);
     expect(File(used).existsSync(), isTrue);
   });
+
+  test('a "%" in a name survives the way to Windows', () {
+    // What the launcher does with the address, and Windows after it.
+    String opened(Uri uri) => Uri.decodeComponent(Uri.decodeComponent('$uri'));
+    for (final name in ['My%20Song.txt', 'My Song.txt', '100%.txt']) {
+      final uri = fileToLaunch('C:\\Music\\$name', windows: true);
+      expect(opened(uri), 'file:///C:/Music/$name');
+      final typed = Uri.file('C:\\Music\\$name', windows: true);
+      expect(opened(fileToLaunch('$typed', windows: true)), opened(uri));
+    }
+    expect(
+      '${fileToLaunch('/music/My%20Song.txt', windows: false)}',
+      'file:///music/My%2520Song.txt',
+    );
+  });
 }

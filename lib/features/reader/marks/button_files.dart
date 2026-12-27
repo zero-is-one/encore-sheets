@@ -108,3 +108,17 @@ abstract final class ButtonFiles {
     }
   }
 }
+
+/// The address the system opens the file at [path] by (or at a file://
+/// address). On Windows it's decoded twice on its way there, so a "%" in the
+/// name is written to survive that.
+Uri fileToLaunch(String path, {bool? windows}) {
+  final onWindows = windows ?? Platform.isWindows;
+  final file = path.startsWith('file://')
+      ? Uri.parse(path).toFilePath(windows: onWindows)
+      : path;
+  return Uri.file(
+    onWindows ? file.replaceAll('%', '%25') : file,
+    windows: onWindows,
+  );
+}
