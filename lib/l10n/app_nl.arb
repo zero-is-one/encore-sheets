@@ -989,6 +989,7 @@
   "fileReplaceLostForGood": "Pagina’s met aantekeningen zonder pagina in het nieuwe bestand: {count}. Hun aantekeningen worden definitief verwijderd.",
   "fileReplacedNoOld": "PDF vervangen.",
   "fileReplacedLost": "PDF vervangen. Aantekeningen zonder pagina in het nieuwe bestand zijn definitief verwijderd.",
+  "indexImportDiscardBody": "Je wijzigingen in deze tabel worden niet bewaard.",
   "annotationStampDiscardBody": "Je onafgemaakte stempel wordt niet bewaard.",
   "draftContinueTitle": "Verdergaan waar je was gebleven?",
   "draftContinue": "Doorgaan",

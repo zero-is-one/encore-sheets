@@ -989,6 +989,7 @@
   "fileReplaceLostForGood": "Stránky s poznámkami, které v novém souboru nemají svou stránku: {count}. Jejich poznámky budou trvale smazány.",
   "fileReplacedNoOld": "PDF nahrazeno.",
   "fileReplacedLost": "PDF nahrazeno. Poznámky bez stránky v novém souboru byly trvale smazány.",
+  "indexImportDiscardBody": "Vaše změny v této tabulce se neuloží.",
   "annotationStampDiscardBody": "Rozdělané razítko se neuloží.",
   "draftContinueTitle": "Pokračovat tam, kde jste skončili?",
   "draftContinue": "Pokračovat",

@@ -989,6 +989,7 @@
   "fileReplaceLostForGood": "Seiten mit Markierungen ohne passende Seite in der neuen Datei: {count}. Ihre Markierungen werden endgültig gelöscht.",
   "fileReplacedNoOld": "PDF ersetzt.",
   "fileReplacedLost": "PDF ersetzt. Markierungen ohne passende Seite in der neuen Datei wurden endgültig gelöscht.",
+  "indexImportDiscardBody": "Deine Änderungen an dieser Tabelle werden nicht gespeichert.",
   "annotationStampDiscardBody": "Dein unfertiger Stempel wird nicht gespeichert.",
   "draftContinueTitle": "Dort weitermachen, wo du aufgehört hast?",
   "draftContinue": "Weiter",

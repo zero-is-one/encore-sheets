@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/own_route.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
+import '../../../../core/unsaved_work.dart';
+import '../../../../core/widgets/confirm_dialog.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../../marks/songbook_index.dart';
 import 'index_import_controls.dart';
@@ -101,23 +106,52 @@ class _IndexImportViewState extends State<IndexImportView> {
     if (!_rows.any((r) => r.problem != null)) _onlyProblems = false;
   }
 
-  void _setField(int column, IndexField field) => setState(() {
+  /// Something in the table was changed: a link, a file or closing the app
+  /// asks first.
+  late final Unfinished _changed = Unfinished(() async {
+    final l10n = context.l10n;
+    final discard = await confirmDestructive(
+      context,
+      title: l10n.browseDiscardEditsTitle,
+      body: l10n.indexImportDiscardBody,
+      action: l10n.browseDiscardEdits,
+      cancel: l10n.browseKeepEditing,
+    );
+    if (discard && mounted) {
+      UnsavedWork.setUnfinished(_changed, on: false);
+      closeOwnRoute(context);
+    }
+    return discard || !mounted;
+  });
+
+  @override
+  void dispose() {
+    UnsavedWork.setUnfinished(_changed, on: false);
+    super.dispose();
+  }
+
+  void _change(VoidCallback change) {
+    UnsavedWork.setUnfinished(_changed, on: true);
+    setState(change);
+  }
+
+  void _setField(int column, IndexField field) => _change(() {
     _chosen = true;
     _layout = _layout.withField(column, field);
     _read();
   });
 
-  void _setHeadings(bool on) => setState(() {
+  void _setHeadings(bool on) => _change(() {
     _layout = _chosen ? _layout.withHeadings(on) : _sheet.guess(headings: on);
     _read();
   });
 
-  void _setCell(int row, int column, String text) => setState(() {
+  void _setCell(int row, int column, String text) => _change(() {
     _sheet = _sheet.withCell(row, column, text);
     _read();
   });
 
-  void _setShift(int shift) => setState(() {
+  void _setShift(int shift) => _change(() {
     _shift = shift;
     _read();
   });

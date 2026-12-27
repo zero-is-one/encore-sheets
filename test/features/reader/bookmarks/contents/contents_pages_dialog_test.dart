@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:encore_sheets/core/unsaved_work.dart';
 import 'package:encore_sheets/features/reader/bookmarks/contents/contents_pages_dialog.dart';
 import 'package:encore_sheets/features/reader/bookmarks/index_import/index_import_dialog.dart';
 import 'package:encore_sheets/features/reader/marks/songbook_index.dart';
@@ -194,5 +195,37 @@ void main() {
     ]);
     expect(find.text('A file came'), findsOneWidget);
     expect(find.byType(ContentsPagesView), findsNothing);
+  });
+
+  testWidgets('a link asks before it takes corrections away', (tester) async {
+    await open(tester, (context) async {
+      await showIndexImport(
+        context,
+        sheet: SongbookSheet.of(const [
+          ['Mistv', '3'],
+          ['Caravan', '14'],
+        ]),
+        pageCount: 30,
+        pageView: (page) => Text('PDF $page'),
+        editable: true,
+      );
+    });
+    // Nothing to lose yet.
+    expect(UnsavedWork.save(), isNull);
+    await tester.enterText(find.widgetWithText(TextField, 'Title'), 'Misty');
+    await tester.pumpAndSettle();
+    for (final (answer, goes) in [('Keep editing', false), ('Discard', true)]) {
+      final asking = UnsavedWork.save();
+      expect(asking, isNotNull);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(answer));
+      await tester.pumpAndSettle();
+      expect(await asking, goes);
+      expect(
+        find.byType(IndexImportView),
+        goes ? findsNothing : findsOneWidget,
+      );
+    }
+    expect(UnsavedWork.save(), isNull);
   });
 }

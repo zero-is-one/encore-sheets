@@ -989,6 +989,7 @@
   "fileReplaceLostForGood": "Merkintöjä sisältäviä sivuja, joilla ei ole sivua uudessa tiedostossa: {count}. Niiden merkinnät poistetaan pysyvästi.",
   "fileReplacedNoOld": "PDF korvattu.",
   "fileReplacedLost": "PDF korvattu. Merkinnät, joilla ei ole sivua uudessa tiedostossa, poistettiin pysyvästi.",
+  "indexImportDiscardBody": "Taulukkoon tekemiäsi muutoksia ei tallenneta.",
   "annotationStampDiscardBody": "Keskeneräistä leimaasi ei tallenneta.",
   "draftContinueTitle": "Jatketaanko siitä, mihin jäit?",
   "draftContinue": "Jatka",

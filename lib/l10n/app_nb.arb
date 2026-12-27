@@ -989,6 +989,7 @@
   "fileReplaceLostForGood": "Sider med markeringer uten en side i den nye filen: {count}. Markeringene på dem slettes for godt.",
   "fileReplacedNoOld": "PDF-en er erstattet.",
   "fileReplacedLost": "PDF-en er erstattet. Markeringer uten en side i den nye filen ble slettet for godt.",
+  "indexImportDiscardBody": "Endringene dine i denne tabellen blir ikke lagret.",
   "annotationStampDiscardBody": "Det uferdige stempelet ditt blir ikke lagret.",
   "draftContinueTitle": "Vil du fortsette der du slapp?",
   "draftContinue": "Fortsett",

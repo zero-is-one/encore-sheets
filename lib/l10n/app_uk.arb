@@ -989,6 +989,7 @@
   "fileReplaceLostForGood": "Сторінки з позначками, для яких немає сторінки в новому файлі: {count}. Їхні позначки буде видалено назавжди.",
   "fileReplacedNoOld": "PDF замінено.",
   "fileReplacedLost": "PDF замінено. Позначки, для яких немає сторінки в новому файлі, видалено назавжди.",
+  "indexImportDiscardBody": "Зміни в цій таблиці не буде збережено.",
   "annotationStampDiscardBody": "Незавершений штамп не буде збережено.",
   "draftContinueTitle": "Продовжити з того місця, де ви зупинилися?",
   "draftContinue": "Продовжити",
