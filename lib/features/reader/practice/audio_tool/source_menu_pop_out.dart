@@ -2,14 +2,13 @@ import 'dart:async';
 
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/library/library.dart';
-import '../../../../core/system_share.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
+import '../../../share/share_export.dart';
 import '../practice_tools.dart';
 import 'audio_rows.dart';
 import 'pop_out.dart';
@@ -145,7 +144,7 @@ class _SourceMenuPopOutState extends State<SourceMenuPopOut> {
             l10n.audioShareFile,
             onTap: () {
               widget.close();
-              unawaited(systemShare(ShareParams(files: [XFile(path)])));
+              unawaited(shareAudioFile(path, s.name));
             },
           ),
         if (audioEditable) ...[

@@ -1,8 +1,10 @@
+import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart' as pw_pdf;
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdfrx/pdfrx.dart';
@@ -196,13 +198,29 @@ Future<void> shareBytes(
 );
 
 /// Shares the file at [path] (named [name]) through the share sheet.
-Future<ShareResult> shareFile(String path, String name, String mime) =>
-    systemShare(
-      ShareParams(
-        files: [XFile(path, name: name, mimeType: mime)],
-        fileNameOverrides: [name],
-      ),
-    );
+Future<ShareResult> shareFile(String path, String name, [String? mime]) async {
+  var from = path;
+  if (path.split(RegExp(r'[\\/]')).last != name) {
+    // It goes out under the name it has on disk, whatever else is asked.
+    final temp = await (await getTemporaryDirectory()).createTemp('share-');
+    from = '${temp.path}/$name';
+    await File(path).copy(from);
+  }
+  return systemShare(
+    ShareParams(
+      files: [XFile(from, name: name, mimeType: mime)],
+      fileNameOverrides: [name],
+    ),
+  );
+}
+
+/// Shares the audio file at [path], called [title] in the app.
+Future<void> shareAudioFile(String path, String title) =>
+    shareFile(path, '${safeFileName(title)}${_extension(path)}');
+
+/// ".mp3" of "a/b.mp3"; nothing without one.
+String _extension(String path) =>
+    RegExp(r'\.\w+$').firstMatch(path)?.group(0) ?? '';
 
 /// The name of [s]'s file or print job: its title, and which [pages] when
 /// it's only some of them.
