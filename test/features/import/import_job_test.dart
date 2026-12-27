@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/library/pdf_sources.dart';
 import 'package:encore_sheets/features/import/import_options.dart';
 import 'package:encore_sheets/features/import/job/chordpro.dart';
 import 'package:encore_sheets/features/import/job/import_fingerprints.dart';
@@ -106,6 +107,31 @@ void main() {
         ['Page.jpg'],
         ['Page.png'],
       ]);
+    });
+
+    test('images from two cloud folders stay apart', () {
+      XFile from(String folder, String name) {
+        final f = _file(name);
+        fileSources[f] = PdfSource(
+          origin: PdfOrigin.cloud,
+          account: 'a',
+          folder: folder,
+        );
+        return f;
+      }
+
+      final bach = [from('Bach', 'page_1.jpg'), from('Bach', 'page_2.jpg')];
+      final mozart = [from('Mozart', 'page_1.jpg'), from('Mozart', 'page.jpg')];
+      final units = importUnits([
+        bach[1],
+        mozart[0],
+        bach[0],
+        mozart[1],
+      ], joinImages: true);
+      expect(
+        [for (final u in units) u.files],
+        [bach, mozart.reversed.toList()],
+      );
     });
 
     test('keeps every image apart when joining is off', () {
