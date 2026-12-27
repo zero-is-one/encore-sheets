@@ -171,7 +171,8 @@ Future<bool> _removeSaved(EarlierVersion v) async {
   return true;
 }
 
-/// Throws [PagesChanged] when a sync brought another PDF since [revision];
+/// Throws [PagesChanged] when a sync brought another PDF since [revision],
+/// and a [StateError] when the score went to the Trash meanwhile;
 /// else [onChecked] is called, right before the PDF is replaced.
 Future<void> _putBack(
   Library library,
@@ -189,6 +190,9 @@ Future<void> _putBack(
     pageIds: (content.marks[_pageIds] as List?)?.cast(),
     check: () {
       if (Library.revisionOf(score.id) != revision) throw const PagesChanged();
+      if (library.liveScore(score.id) == null) {
+        throw StateError('The score is gone');
+      }
       onChecked?.call();
     },
   );

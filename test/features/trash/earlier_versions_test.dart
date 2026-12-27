@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:encore_sheets/core/library/earlier_versions.dart';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/library/library_import.dart';
+import 'package:encore_sheets/core/library/pdf_sources.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/save_trouble.dart';
@@ -14,6 +15,7 @@ import 'package:encore_sheets/features/reader/annotation/layers/score_layers.dar
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/practice/practice_cues.dart';
 import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
+import 'package:encore_sheets/features/reader/score_details/file/replace_pdf.dart';
 import 'package:encore_sheets/features/sync/engine/planner.dart';
 import 'package:encore_sheets/features/sync/local/applier.dart';
 import 'package:encore_sheets/features/sync/local/local_side.dart';
@@ -359,6 +361,40 @@ void main() {
     disk.fail();
     await writing;
     expect(versions.all, kept);
+  });
+
+  test('a score deleted while its PDF is written keeps the one it '
+      'had', () async {
+    final other = await newPdf(
+      File('assets/test_scores/minuet_in_g.pdf').readAsBytesSync(),
+      const PdfSource.file('other.pdf'),
+    );
+    for (final change in <Future<void> Function(Score, EarlierVersion)>[
+      (s, v) => undoToEarlierVersion(v),
+      (s, v) => restoreEarlierVersion(v),
+      (s, v) => replaceScorePdf(s, other),
+      (s, v) => rewritePages(s, [
+        for (final p in [1, 1, 1]) (source: 'self', page: p, quarterTurns: 0),
+      ]),
+    ]) {
+      final s = await import();
+      final before = await cut(s);
+      final was = onDisk(s);
+      final kept = [...versions.all];
+      final disk = SlowDisk('${s.id}.pdf.new.tmp');
+      final writing = expectLater(
+        disk.run(() => change(Library.shared.byId(s.id), before)),
+        throwsA(isA<StateError>()),
+      );
+      await disk.reached;
+      Library.shared.trashScores([s.id]);
+      disk.go();
+      await writing;
+      Library.shared.recover(s.id);
+      expect(onDisk(s), was);
+      expect(Library.shared.byId(s.id).pages, pages - 1);
+      expect(versions.all, kept);
+    }
   });
 
   test('Undo does not lose an older version to the limit', () async {

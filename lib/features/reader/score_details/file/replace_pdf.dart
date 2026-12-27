@@ -167,6 +167,9 @@ Future<EarlierVersion?> replaceScorePdf(
           if (Library.revisionOf(now.id) != revision) {
             throw const PagesChanged();
           }
+          if (library.liveScore(now.id) == null) {
+            throw StateError('The score is gone');
+          }
           checked = true;
         },
       );
