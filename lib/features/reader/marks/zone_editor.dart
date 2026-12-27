@@ -53,11 +53,11 @@ class _ZoneEditorState extends State<ZoneEditor> {
   /// While dragging a split handle: the split, as a page fraction.
   double? _splitY;
 
-  /// While resizing: the zone as it was, and how far the finger has moved
-  /// since (page fractions). Kept whole, so an edge that stopped at the
+  /// While resizing: the zone as it was, and how far the finger on
+  /// each handle has moved since (page fractions). Kept whole, so an edge that stopped at the
   /// page's edge or the smallest size meets the finger again on its way back.
   Rect? _resizeFrom;
-  Offset _resizeBy = Offset.zero;
+  final _resizeBy = <ZoneHandle, Offset>{};
 
   /// How far the bottom bar has been dragged up.
   double _lift = 0;
@@ -78,7 +78,7 @@ class _ZoneEditorState extends State<ZoneEditor> {
       _deleting = false;
       _splitY = null;
       _resizeFrom = null;
-      _resizeBy = Offset.zero;
+      _resizeBy.clear();
     });
     widget.marks.changed();
   }
@@ -325,8 +325,14 @@ class _ZoneEditorState extends State<ZoneEditor> {
           if (!held()) return;
           setState(() {
             _deleting = false;
-            _resizeBy += Offset(d.dx / page.width, d.dy / page.height);
-            _zones[i] = resizeZone(_resizeFrom ??= _zones[i], h, _resizeBy);
+            _resizeBy[h] =
+                (_resizeBy[h] ?? Offset.zero) +
+                Offset(d.dx / page.width, d.dy / page.height);
+            var zone = _resizeFrom ??= _zones[i];
+            for (final MapEntry(key: handle, value: by) in _resizeBy.entries) {
+              zone = resizeZone(zone, handle, by);
+            }
+            _zones[i] = zone;
           });
         },
         onEditEnd: () {

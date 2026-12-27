@@ -186,4 +186,32 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 10));
   });
+
+  testWidgets('two fingers spread a zone by opposite corners', (tester) async {
+    const zone = Rect.fromLTWH(0.3, 0.3, 0.4, 0.4);
+    final marks = await _open(tester, const [zone]);
+    await tester.tap(find.byType(ZoneBox).first);
+    await tester.pump();
+    final box = tester
+        .getRect(find.byType(ZoneBox).first)
+        .deflate(ZoneBox.reach);
+    final a = await tester.startGesture(box.topLeft, pointer: 31);
+    final b = await tester.startGesture(box.bottomRight, pointer: 32);
+    for (var i = 0; i < 4; i++) {
+      await a.moveBy(const Offset(-10, -10));
+      await b.moveBy(const Offset(10, 10));
+      await tester.pump();
+    }
+    final spread = marks.zones[0]!.single;
+    expect(spread.left, lessThan(zone.left - 0.02));
+    expect(spread.top, lessThan(zone.top - 0.02));
+    expect(spread.right, greaterThan(zone.right + 0.02));
+    expect(spread.bottom, greaterThan(zone.bottom + 0.02));
+    await a.up();
+    await b.up();
+    await tester.pump();
+    expect(marks.zones[0]!.single, spread);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 10));
+  });
 }
