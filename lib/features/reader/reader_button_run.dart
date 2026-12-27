@@ -136,11 +136,15 @@ extension _ActButtons on _ReaderScreenState {
     final l10n = context.l10n;
     final p = path.trim();
     if (p.isEmpty) return _showToast(l10n.marksNoFileSet);
-    final uri = p.startsWith('file://') ? Uri.parse(p) : Uri.file(p);
     try {
       if (Platform.isAndroid || Platform.isIOS) {
-        await systemShare(ShareParams(files: [XFile(uri.toFilePath())]));
-      } else if (!await launchUrl(uri)) {
+        final file = p.startsWith('file://') ? Uri.parse(p).toFilePath() : p;
+        await systemShare(
+          ShareParams(files: [XFile(ButtonFiles.pathOf(file))]),
+        );
+      } else if (!await launchUrl(
+        p.startsWith('file://') ? Uri.parse(p) : Uri.file(ButtonFiles.pathOf(p)),
+      )) {
         if (mounted) _showToast(l10n.marksFileCouldNotOpen);
       }
     } on Object {

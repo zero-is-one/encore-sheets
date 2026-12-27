@@ -20,6 +20,6 @@ Buttons sit on the music and do something when you tap them: jump back for a rep
 - **Audio:** play, pause or resume the score's audio, start it from a set time, or show the player.
 - **Pages:** go to a page, to the first or last page, or half a page on or back; start or stop autoscroll.
 - **Setlist:** go to the next or previous piece, or to the beginning or end of this one.
-- **Open and send:** open another score, the score's details, a website or a file, send a MIDI message, or show a note.
+- **Open and send:** open another score, the score's details, a website or a file, send a MIDI message, or show a note. On a tablet or a Mac, Encore keeps its own copy of the file, so the button goes on working if you move or delete the original. The copy stays on this device: it isn't part of sync or backups.
 
 To work buttons and jumps from a pedal, give it **Next on-page button** or **Next link, or turn the page** in [Settings › Page turners and shortcuts](#turning).

@@ -13,6 +13,7 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../midi/midi_hub.dart';
 import '../score_details/details_midi_parts.dart';
+import 'button_files.dart';
 import 'button_score.dart';
 import 'button_tempo_field.dart';
 import 'panel_parts.dart';
@@ -133,8 +134,10 @@ class _ButtonValueFieldState extends State<ButtonValueField> {
 
   Future<void> _chooseFile() async {
     final f = await AppWork.during(openFile);
-    if (f == null || !mounted) return;
-    widget.onRecordedChange(() => _b.value = f.path);
+    if (f == null) return;
+    final value = await ButtonFiles.valueFor(f);
+    if (!mounted) return;
+    widget.onRecordedChange(() => _b.value = value);
     setState(() {});
   }
 
