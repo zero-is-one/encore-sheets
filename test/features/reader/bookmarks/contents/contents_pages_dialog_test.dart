@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:encore_sheets/features/reader/bookmarks/contents/contents_pages_dialog.dart';
 import 'package:encore_sheets/features/reader/bookmarks/index_import/index_import_dialog.dart';
 import 'package:encore_sheets/features/reader/marks/songbook_index.dart';
@@ -154,4 +156,43 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('reading that ends under another window closes its own', (
+    tester,
+  ) async {
+    ContentsRows? rows;
+    final read = Completer<ContentsRows>();
+    await open(tester, (context) async {
+      rows = await showContentsPages(
+        context,
+        pageCount: 3,
+        pageView: (page) => Text('PDF $page'),
+        readPage: (_) => read.future,
+        readPhoto: (_) async => const [],
+      );
+    });
+    await tester.tap(find.text('PDF 1'));
+    await tester.pump();
+    await tester.tap(find.text('Read 1 page'));
+    await tester.pump();
+    // A file sent to the app.
+    unawaited(
+      showDialog<void>(
+        context: tester.element(find.byType(ContentsPagesView)),
+        builder: (_) => const Text('A file came'),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    read.complete([
+      ['Misty', '8'],
+    ]);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(rows, [
+      ['Misty', '8'],
+    ]);
+    expect(find.text('A file came'), findsOneWidget);
+    expect(find.byType(ContentsPagesView), findsNothing);
+  });
 }
