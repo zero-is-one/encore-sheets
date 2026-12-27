@@ -68,6 +68,44 @@ void main() {
     }
   });
 
+  test('a composer written "Last, First" is one composer', () async {
+    final f = MsbFixture(await _dir.createTemp('fx'));
+    const names = {
+      'Bach, Johann Sebastian': ['Johann Sebastian Bach'],
+      'Beethoven, Ludwig van (1770-1827)': ['Ludwig van Beethoven (1770-1827)'],
+      'Sheeran, Ed': ['Ed Sheeran'],
+      'King, Jr.': ['King Jr.'],
+      'King, Martin, Jr.': ['Martin King Jr.'],
+      'Lennon, McCartney & Starr': ['Lennon', 'McCartney & Starr'],
+      'Rodgers, Hart, Porter': ['Rodgers', 'Hart', 'Porter'],
+      'Erik Satie': ['Erik Satie'],
+    };
+    for (final (i, name) in names.keys.indexed) {
+      final song = f.song('By number $i');
+      f
+        ..file(song, 'by$i.pdf', bytes: await fixturePdf(1, label: 'By $i'))
+        ..field('Composer', 'Name', 'ComposerSongs', 'ComposerId', song, name);
+    }
+    final backup = await openMobileSheetsBackup(
+      f.write(),
+      name: 'x',
+      temp: _dir,
+    );
+    await backup.source!.run(
+      const OtherAppChoices(
+        parts: {OtherAppPart.scores, OtherAppPart.categories},
+      ),
+      progress: (_) {},
+      cancelled: () => false,
+    );
+    for (final (i, composers) in names.values.indexed) {
+      final s = Library.shared.scores.singleWhere(
+        (s) => s.title == 'By number $i',
+      );
+      expect(s.composers, composers);
+    }
+  });
+
   group('songs made of the same files', () {
     var run = 0;
     late Uint8List a;
