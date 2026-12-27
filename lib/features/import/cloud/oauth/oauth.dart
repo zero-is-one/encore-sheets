@@ -284,7 +284,10 @@ class OAuthTokenStore {
         previousRefresh: t.refresh,
         client: client,
       );
-      await accounts.setSecret(account, jsonEncode(t.toJson()));
+      // Disconnected meanwhile: nothing of it is kept.
+      if (accounts.byId(account.id) != null) {
+        await accounts.setSecret(account, jsonEncode(t.toJson()));
+      }
     }
     _tokens = t;
     return t.access;
