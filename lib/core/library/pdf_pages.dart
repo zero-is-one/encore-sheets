@@ -38,17 +38,27 @@ Future<Uint8List> assemblePdf(
     return open[source] = d;
   }
 
+  PdfPage turned(PdfPage page, PagePick p) => p.quarterTurns % 4 == 0
+      ? page
+      : page.rotatedBy(PdfPageRotation.values[p.quarterTurns % 4]);
+
   final out = await PdfDocument.createNew(sourceName: 'assembled.pdf');
   try {
+    if (!self.isItem && picks.every((p) => p.source == 'self')) {
+      final d = await doc('self');
+      if (picks.length == d.pages.length &&
+          picks.indexed.every((e) => e.$2.page == e.$1 + 1)) {
+        // Only turned: the PDF itself with its pages turned keeps its links
+        // and contents, which a new one wouldn't have.
+        d.pages = [for (final (i, p) in picks.indexed) turned(d.pages[i], p)];
+        return await d.encodePdf(removeSecurity: true);
+      }
+    }
     final pages = <PdfPage>[];
     for (final p in picks) {
       final d = await doc(p.source);
       final page = d.pages[(p.page - 1).clamp(0, d.pages.length - 1)];
-      pages.add(
-        p.quarterTurns % 4 == 0
-            ? page
-            : page.rotatedBy(PdfPageRotation.values[p.quarterTurns % 4]),
-      );
+      pages.add(turned(page, p));
     }
     out.pages = pages;
     return await out.encodePdf();
