@@ -546,4 +546,51 @@ void main() {
     await tester.pump();
     expect(shown(), [1, 1]);
   });
+
+  testWidgets('Undo while a button or a jump is dragged stays undone', (
+    tester,
+  ) async {
+    final marks = ScoreMarks.empty(1)
+      ..buttons.add(
+        PageButton(
+          page: 0,
+          at: const Offset(0.5, 0.2),
+          label: 'x',
+          action: ButtonAction.tempo,
+        ),
+      )
+      ..links.add(
+        JumpLink(label: '1', from: 0, at: const Offset(0.5, 0.8), to: 5),
+      );
+    final e = ActionButtonsEditor(marks);
+    await _spread(
+      tester,
+      (p) => PageMarksLayer(
+        marks: marks,
+        page: p,
+        halfPage: false,
+        editor: e,
+        onJump: (_) {},
+        onButton: (_) {},
+      ),
+    );
+    for (final (mark, at) in [
+      (find.byType(MarkChip), () => marks.buttons.single.at),
+      (find.byType(LinkMarker), () => marks.links.single.at),
+    ]) {
+      final before = at();
+      final g = await tester.startGesture(tester.getCenter(mark));
+      await g.moveBy(const Offset(0, 40));
+      await g.moveBy(const Offset(0, 60));
+      await tester.pump();
+      expect(at().dy, greaterThan(before.dy));
+      e.undo();
+      await tester.pump();
+      expect(at(), before);
+      await g.moveBy(const Offset(0, 5));
+      await g.up();
+      await tester.pump();
+      expect(at(), before);
+    }
+  });
 }
