@@ -2,10 +2,12 @@ import 'dart:typed_data';
 
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/stamps/stamp_draft.dart';
+import 'package:encore_sheets/features/reader/annotation/stamps/stamp_maker_picture.dart';
 import 'package:encore_sheets/features/reader/annotation/stamps/stamps.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:image/image.dart' as img;
 
 void main() {
   test('the drawing scales with its area, in Undo too', () {
@@ -243,4 +245,23 @@ void main() {
     StampPrefs.shared.setOpacity(0);
     expect(StampPrefs.shared.opacity, StampPrefs.minOpacity);
   });
+
+  test(
+    'a picture still being prepared does not come back after Revert',
+    () async {
+      final picture = img.Image(width: 20, height: 20)
+        ..clear(img.ColorRgb8(0, 0, 0));
+      final d = StampDraft()
+        ..mode = MakerMode.picture
+        ..source = img.encodePng(picture);
+      final job = prepareStampPicture(d);
+      expect(d.preparing, isTrue);
+      d.revert();
+      expect(d.preparing, isFalse);
+      await job;
+      d.mode = MakerMode.picture;
+      expect(d.picture, isNull);
+      expect(d.canSave, isFalse);
+    },
+  );
 }

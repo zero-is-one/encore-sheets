@@ -261,6 +261,7 @@ class StampDraft extends ChangeNotifier {
     penAlpha = 1;
     penWidth = drawLineWidth;
     source = null;
+    preparing = false;
     picture = null;
     pictureFailed = false;
     inkOnly = true;

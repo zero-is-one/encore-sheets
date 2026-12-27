@@ -68,7 +68,8 @@ Future<void> prepareStampPicture(StampDraft d) async {
     paper: d.paper,
     turns: d.turns,
   );
-  if (_jobs[d] != job) return;
+  // Another began, or Revert dropped the picture.
+  if (_jobs[d] != job || !identical(d.source, bytes)) return;
   d.set(() {
     d.picture = made;
     d.pictureFailed = made == null;
