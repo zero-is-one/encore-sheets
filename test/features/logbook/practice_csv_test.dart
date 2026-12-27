@@ -119,6 +119,18 @@ void main() {
       (const Locale('en', 'US'), ','),
       (const Locale('de', 'DE'), ';'),
       (const Locale('de', 'CH'), ','),
+      (const Locale('en', 'DE'), ';'),
+      (const Locale('en', 'NL'), ';'),
+      (const Locale('en', 'SE'), ';'),
+      (const Locale('en', 'GB'), ','),
+      (const Locale('es', 'ES'), ';'),
+      (const Locale('es', 'AR'), ';'),
+      (const Locale('es', 'GT'), ','),
+      (const Locale('es', 'PE'), ','),
+      (const Locale('es', 'DO'), ','),
+      (const Locale('es', 'MX'), ','),
+      (const Locale('pt', 'BR'), ';'),
+      (const Locale('fr', 'CA'), ';'),
       (const Locale('xx'), ','),
     ]) {
       expect(localCsvSeparator(region), separator, reason: '$region');
