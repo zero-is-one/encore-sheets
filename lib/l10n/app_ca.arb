@@ -975,6 +975,7 @@
   "fileReplaceLostForGood": "Pàgines amb anotacions sense pàgina al fitxer nou: {count}. Les seves anotacions s’eliminaran definitivament.",
   "fileReplacedNoOld": "S’ha substituït el PDF.",
   "fileReplacedLost": "S’ha substituït el PDF. Les anotacions sense pàgina al fitxer nou s’han eliminat definitivament.",
+  "indexImportDiscardBody": "Els canvis que heu fet en aquesta taula no es desaran.",
   "annotationStampDiscardBody": "El segell sense acabar no es desarà.",
   "draftContinueTitle": "Vols continuar on ho vas deixar?",
   "draftContinue": "Continua",

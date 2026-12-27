@@ -126,7 +126,8 @@ class MsbDatabase {
         'SELECT j.SongId AS s, t."$name" AS v FROM "$join" j '
         'JOIN "$table" t ON t.Id = j."$key" ORDER BY j.Id',
       )) {
-        final value = '${r['v'] ?? ''}'.trim();
+        final read = '${r['v'] ?? ''}'.trim();
+        final value = field == MsField.composer ? _firstNameFirst(read) : read;
         if (value.isEmpty) continue;
         final list = out
             .putIfAbsent(r['s'] as int, () => {})
@@ -298,3 +299,28 @@ double _double(Object? v, double fallback) => switch (v) {
   final String s => double.tryParse(s.trim()) ?? fallback,
   _ => fallback,
 };
+
+/// "Bach, Johann Sebastian" as "Johann Sebastian Bach", and "King, Jr." as
+/// "King Jr.": a score's composers are split at commas. Anything else with
+/// commas in it (several names, a credit) stays as it is.
+String _firstNameFirst(String name) {
+  // Years after the name stay after it.
+  final m = RegExp(r'^(.*?)(\s*\([^()]*\))?$', dotAll: true).firstMatch(name)!;
+  final parts = [for (final p in m[1]!.split(',')) p.trim()];
+  if (parts.length < 2 || parts.any((p) => p.isEmpty)) return name;
+  final suffix = _afterNames.hasMatch(parts.last)
+      ? ' ${parts.removeLast()}'
+      : '';
+  if (parts.length > 2 || (parts.length == 2 && _notOneName.hasMatch(name))) {
+    return name;
+  }
+  return '${parts.reversed.join(' ')}$suffix${m[2] ?? ''}';
+}
+
+final _afterNames = RegExp(r'^(?:jr|sr|ii|iii|iv)\.?$', caseSensitive: false);
+
+final _notOneName = RegExp(
+  r'[&/;+]|\b(?:and|arr|arranged|by|trad|traditional|anon|anonymous|edited)\b'
+  r'|\bed\.',
+  caseSensitive: false,
+);

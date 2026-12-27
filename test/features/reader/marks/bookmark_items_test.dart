@@ -134,6 +134,29 @@ void main() {
     expect(liveItemOf(b)!.id, isNot(id));
   });
 
+  test('"own item" turned off can be turned on again', () {
+    final lib = Library.shared;
+    final b = add('Solar', 1);
+    final (id, uid) = (lib.scoreByUid(b.item)!.id, b.item);
+    setOwnItem(b, on: false);
+    marks.changed();
+    expect(lib.isTrashed(id), isTrue);
+
+    // The switch says what it will do, and can still be taken back.
+    setOwnItem(b, on: true);
+    expect(hasOwnItem(b), isTrue);
+    setOwnItem(b, on: !hasOwnItem(b));
+    marks.changed();
+    expect(lib.isTrashed(id), isTrue);
+
+    // Erased meanwhile: a new one.
+    lib.eraseFromTrash(id);
+    setOwnItem(b, on: true);
+    marks.changed();
+    expect(liveItemOf(b), isNotNull);
+    expect(liveItemOf(b)!.uid, isNot(uid));
+  });
+
   test('undoing a deleted bookmark brings its item back', () {
     final b = add('Nardis', 1);
     final id = Library.shared.scoreByUid(b.item)!.id;

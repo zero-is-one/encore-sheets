@@ -1,14 +1,18 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/features/ensemble/ensemble_session.dart';
 import 'package:encore_sheets/features/ensemble/net/file_fetch.dart';
+import 'package:encore_sheets/features/ensemble/shared/outgoing.dart';
 import 'package:encore_sheets/features/ensemble/shared/pdf_key.dart';
 import 'package:encore_sheets/features/ensemble/shared/shared_scores.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
+import 'package:encore_sheets/features/reader/marks/score_marks_json.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show Color;
 
 import 'ensemble_helpers.dart';
 import 'shared_helpers.dart';
@@ -270,6 +274,35 @@ void main() {
       final s = follower.leaderScore!;
       expect(ScoreInk.of(s.id).on(1), isEmpty);
       expect(ScoreMarks.of(s.id).links, hasLength(1));
+    });
+
+    test('nor notes, bookmarks, rating and tags', () async {
+      for (final markings in [true, false]) {
+        final s = set[0];
+        Library.shared.update(
+          s.copyWith(composer: 'Bach', tags: ['Exam'], rating: 2),
+        );
+        ScoreMarks.of(s.id)
+          ..bookmarks.add(
+            Bookmark(title: 'Coda', start: 3, color: const Color(0xFFF59E0B)),
+          )
+          ..notes.add(PracticeNote(page: 1, text: 'Too fast'));
+        final sent = await OutgoingScore.of(
+          Library.shared.byId(s.id),
+          markings: markings,
+        );
+        final extra = jsonDecode(utf8.decode(sent!.extra.bytes!)) as Map;
+        final marks = marksFromJson(-1, (extra['marks'] as Map).cast());
+        final score = Score.fromJson({
+          'id': -1,
+          ...(extra['score'] as Map).cast(),
+        });
+        expect(score.composer, 'Bach');
+        expect(marks.bookmarks.isNotEmpty, markings);
+        expect(marks.notes.isNotEmpty, markings);
+        expect(score.tags, markings ? ['Exam'] : isEmpty);
+        expect(score.rating, markings ? 2 : 0);
+      }
     });
   });
 }

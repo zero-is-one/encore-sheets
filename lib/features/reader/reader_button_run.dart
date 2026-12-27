@@ -78,7 +78,7 @@ extension _ActButtons on _ReaderScreenState {
         if (v.isEmpty || uri == null) {
           return _showToast(l10n.readerNoWebAddress);
         }
-        _openUrl(uri);
+        unawaited(_openUrl(uri));
       case ButtonAction.file:
         unawaited(_openFile(b.value));
       case ButtonAction.note:
@@ -87,8 +87,15 @@ extension _ActButtons on _ReaderScreenState {
     }
   }
 
-  void _openUrl(Uri uri) =>
-      unawaited(launchUrl(uri, mode: LaunchMode.externalApplication));
+  Future<void> _openUrl(Uri uri) async {
+    final failed = context.l10n.supportLinkFailed('$uri');
+    try {
+      if (await launchUrl(uri, mode: LaunchMode.externalApplication)) return;
+    } on Object {
+      // Said below.
+    }
+    if (mounted) _showToast(failed);
+  }
 
   /// Half a page on or back: a half turn in Half page view, half a screen
   /// when the pages scroll, else a whole turn.
@@ -136,13 +143,13 @@ extension _ActButtons on _ReaderScreenState {
     final l10n = context.l10n;
     final p = path.trim();
     if (p.isEmpty) return _showToast(l10n.marksNoFileSet);
-    final uri = p.startsWith('file://') ? Uri.parse(p) : Uri.file(p);
     try {
       if (Platform.isAndroid || Platform.isIOS) {
-        await SharePlus.instance.share(
-          ShareParams(files: [XFile(uri.toFilePath())]),
+        final file = p.startsWith('file://') ? Uri.parse(p).toFilePath() : p;
+        await systemShare(
+          ShareParams(files: [XFile(ButtonFiles.pathOf(file))]),
         );
-      } else if (!await launchUrl(uri)) {
+      } else if (!await launchUrl(fileToLaunch(ButtonFiles.pathOf(p)))) {
         if (mounted) _showToast(l10n.marksFileCouldNotOpen);
       }
     } on Object {

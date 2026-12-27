@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/app_work.dart';
 import '../../../../core/error_log.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/own_route.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
@@ -103,7 +104,7 @@ class _ContentsPagesViewState extends State<ContentsPagesView> {
     }
     // A page number somewhere: other pages have text on them too.
     if (rows.any((r) => r[1].isNotEmpty)) {
-      return Navigator.of(context).pop(rows);
+      return closeOwnRoute(context, rows);
     }
     setState(() {
       _reading = false;

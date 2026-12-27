@@ -55,6 +55,13 @@ enum CloudService {
     iCloudDrive => false,
   };
 
+  /// Whether it may be reached while the device is [offline]: a server at
+  /// home can, on a network without internet, and Windows calls that none.
+  bool usable({required bool offline}) =>
+      !offline ||
+      ((this == webDav || this == nextcloud) &&
+          defaultTargetPlatform == TargetPlatform.windows);
+
   /// Reached through the system file picker instead of a sign-in: iCloud
   /// Drive has no API for other apps, but Apple's picker lists it (iOS,
   /// macOS), and iCloud for Windows keeps a folder of it ([iCloudFolder]).

@@ -125,7 +125,7 @@ abstract final class TrashTools {
           {
             'id': t.setlist.id,
             'name': t.setlist.name,
-            'scores': t.setlist.scoreIds.length,
+            'scores': t.setlist.count,
             'deleted': day(t.deletedAt),
             'days_left': left(t.keptSince),
           },

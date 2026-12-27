@@ -1,6 +1,8 @@
 import '../../../core/library/library.dart';
+import '../../../core/models/score.dart';
 import '../../../core/models/setlist.dart';
 import '../../../core/models/setlist_note.dart';
+import '../../../core/models/setlist_rearrange.dart';
 import '../ai_models.dart';
 import '../ai_store.dart';
 import 'backup_tools.dart';
@@ -95,33 +97,51 @@ abstract final class SetlistTools {
 
   /// Scores and empty slots are numbered together, as the running order
   /// (and 'create_setlist') has them.
-  static Map<String, Object?> get(Setlist l) => {
-    ...setlistJson(l),
-    if (l.notes.isNotEmpty) 'notes': l.notes,
-    'scores': [
-      for (final (i, e) in l.runningOrder.indexed)
-        if (e.scoreId case final id?)
-          if (Library.shared.tryById(id) case final s?)
+  static Map<String, Object?> get(Setlist l) {
+    final rows = _rows(l);
+    return {
+      ...setlistJson(l),
+      if (l.notes.isNotEmpty) 'notes': l.notes,
+      'scores': [
+        for (final (i, e) in rows.indexed)
+          if (e.score case final s?)
             {
               'position': i + 1,
               ...scoreJson(s),
-              if (_notesAt(l, i) case final notes when notes.isNotEmpty)
+              if (_notesAt(l, e.slot) case final notes when notes.isNotEmpty)
                 'notes_in_setlist': notes,
             },
-    ],
-    if (_texts(l, null) case final more when more.isNotEmpty)
-      'more_notes': more,
-    if (l.placeholders.isNotEmpty)
-      'empty_slots': [
-        for (final (i, e) in l.runningOrder.indexed)
-          if (e.slot case final p?) {'position': i + 1, 'note': p.note},
       ],
-  };
+      if (_texts(l, null) case final more when more.isNotEmpty)
+        'more_notes': more,
+      if (l.placeholders.isNotEmpty)
+        'empty_slots': [
+          for (final (i, e) in rows.indexed)
+            if (e.empty case final p?) {'position': i + 1, 'note': p.note},
+        ],
+    };
+  }
 
-  /// What the notes say about the piece at [row] of the running order.
-  static List<String> _notesAt(Setlist l, int row) {
-    final slot = l.runningOrder.take(row).where((e) => e.scoreId != null);
-    final place = l.placeAt(slot.length);
+  /// The running order without scores that are in the Trash.
+  static List<({int slot, Score? score, SetlistPlaceholder? empty})> _rows(
+    Setlist l,
+  ) {
+    var next = 0;
+    return [
+      for (final e in l.runningOrder)
+        if (e.slot case final empty?)
+          (slot: -1, score: null, empty: empty)
+        else if ((next++, Library.shared.liveScore(e.scoreId!)) case (
+          final slot,
+          final score?,
+        ))
+          (slot: slot, score: score, empty: null),
+    ];
+  }
+
+  /// What the notes say about the piece at [slot].
+  static List<String> _notesAt(Setlist l, int slot) {
+    final place = l.placeAt(slot);
     return place == null ? const [] : _texts(l, place);
   }
 
@@ -199,7 +219,7 @@ abstract final class SetlistTools {
         meta: args.text('label'),
         folder: args.text('folder'),
         notes: args.text('notes'),
-        scoreIds: ids,
+        scoreIds: ids == null ? null : l.keepingTrashed(ids),
         // Empty slots sit at running-order positions a new order loses.
         placeholders: ids == null ? null : const [],
         waiting: ids == null ? null : const {},

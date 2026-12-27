@@ -975,6 +975,7 @@
   "fileReplaceLostForGood": "Sider med markeringer uden en side i den nye fil: {count}. Deres markeringer slettes for altid.",
   "fileReplacedNoOld": "PDF’en er erstattet.",
   "fileReplacedLost": "PDF’en er erstattet. Markeringer uden en side i den nye fil blev slettet for altid.",
+  "indexImportDiscardBody": "Dine ændringer i denne tabel bliver ikke gemt.",
   "annotationStampDiscardBody": "Dit ufærdige stempel bliver ikke gemt.",
   "draftContinueTitle": "Vil du fortsætte, hvor du slap?",
   "draftContinue": "Fortsæt",

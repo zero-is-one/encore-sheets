@@ -16,6 +16,7 @@ import 'package:encore_sheets/features/backup/widgets/backup_notice.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_accounts.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_service.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
+import 'package:encore_sheets/features/reader/practice/audio_library.dart';
 import 'package:encore_sheets/features/sync/cloud/sync_drive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -251,6 +252,42 @@ void main() {
     await until(() => !restore.active);
     expect(pdf(1).readAsStringSync(), 'one');
     expect(pdf(2).readAsStringSync(), 'two');
+  });
+
+  test('the recordings of a score erased meanwhile don’t come, but one in '
+      'the audio library does', () async {
+    File audio(int id) => AppStorage.file('audio/$id/take_1.m4a');
+    for (final id in [1, 2]) {
+      await audio(id).parent.create(recursive: true);
+      await audio(id).writeAsString('take $id');
+      await pdf(id).writeAsString('pdf $id');
+    }
+    final saved = AppStorage.file('audio/1/take_2.m4a');
+    await saved.writeAsString('saved');
+    AudioLibrary.shared.adopt(
+      name: 'Saved',
+      file: 'audio/1/take_2.m4a',
+      length: Duration.zero,
+    );
+    await AppStorage.flush();
+    expect(await backup.save(backup.places.first.id), isTrue);
+    copy = (await (await backup.openFolder(cloud)).list()).first;
+    await removePdfs();
+    for (final f in [audio(1), audio(2), saved]) {
+      await f.delete();
+    }
+
+    drive.hold = true;
+    await restore.start(cloud, copy);
+    Library.shared
+      ..trashScores([1])
+      ..emptyTrash()
+      ..trashScores([2]);
+    drive.release();
+    await until(() => !restore.active);
+    expect(audio(1).existsSync(), isFalse);
+    expect(audio(2).readAsStringSync(), 'take 2');
+    expect(saved.readAsStringSync(), 'saved');
   });
 
   test('a drive unplugged part way: the rest comes once it’s back', () async {

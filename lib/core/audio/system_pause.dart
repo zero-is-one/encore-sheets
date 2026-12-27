@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
@@ -44,7 +45,12 @@ Stream<SystemPause> systemPauses() => Stream.multi((out) async {
 Future<bool> askToPlay() async {
   if (!AudioEngine.available) return true;
   try {
-    return await (await AudioSession.instance).setActive(true);
+    final session = await AudioSession.instance;
+    if (await session.setActive(true)) return true;
+    // Android remembers having asked, not the answer: without this the next
+    // try would be told yes, and nothing would pause it.
+    if (Platform.isAndroid) await session.setActive(false);
+    return false;
   } on MissingPluginException {
     return true;
   } on Object catch (e) {

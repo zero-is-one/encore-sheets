@@ -5,6 +5,7 @@ import 'package:encore_sheets/features/reader/annotation/color/color_picker.dart
 import 'package:encore_sheets/features/reader/annotation/color/color_views.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_canvas.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
+import 'package:encore_sheets/features/reader/annotation/ink/text_edit.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/text_editor.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/text_look.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/tool_settings.dart';
@@ -382,4 +383,37 @@ void main() {
     _s.finishText();
     await tester.pump();
   });
+
+  for (final align in [InkAlign.right, InkAlign.center]) {
+    test('a ${align.name} note stays put when its text ends in a space', () {
+      final ink = ScoreInk.of(6)
+        ..add(
+          0,
+          InkItem(
+            kind: InkKind.text,
+            layer: 0,
+            color: const Color(0xFF111111),
+            width: 18,
+            points: const [Offset(0.4, 0.4)],
+            text: 'rit.',
+            style: InkStyle(align: align),
+          ),
+        );
+      double side() {
+        final b = ink.on(0).single.boundsOn(ink.aspectOn(0));
+        return align == InkAlign.right ? b.right : b.center.dx;
+      }
+
+      final before = side();
+      for (final text in ['poco rit. ', 'rit.  ']) {
+        final edit = TextEdit.open(ink, 0, ink.on(0).single);
+        edit.controller.text = text;
+        edit
+          ..commit()
+          ..dispose();
+        expect(ink.on(0).single.text, text.trimRight());
+        expect(side(), closeTo(before, 1e-9));
+      }
+    });
+  }
 }

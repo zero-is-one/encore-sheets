@@ -6,8 +6,9 @@ part of 'reader_screen.dart';
 /// marking up, audio and Perform stay as they were.
 extension _SetlistEdits on _ReaderScreenState {
   /// The order to read now and the open piece's slot in it, when that isn't
-  /// the one being read. An open piece taken out of the setlist keeps its
-  /// place, after the piece it followed, until the reader moves on from it.
+  /// the one being read, or a piece went to the Trash. An open piece taken
+  /// out of the setlist keeps its place, after the piece it followed, until
+  /// the reader moves on from it; so does one that's in the Trash now.
   ({Setlist setlist, int slot})? _editedOrder() {
     final was = _setlist;
     if (was == null) return null;
@@ -28,7 +29,9 @@ extension _SetlistEdits on _ReaderScreenState {
       slot = saved.slotAfter(was, here < 0 ? _slot ?? 0 : here);
       now = saved.copyWith(scoreIds: [...saved.scoreIds]..insert(slot, id));
     }
-    return now.sameOrderAs(was) ? null : (setlist: now, slot: slot);
+    final same =
+        now.sameOrderAs(was) && !(_pieces?.holdsTrashed(open: here) ?? false);
+    return same ? null : (setlist: now, slot: slot);
   }
 
   /// The title dropdown, a card (Share, a score's details) and a screen in

@@ -489,7 +489,8 @@ class Library extends ChangeNotifier {
   static Future<void> close() => _close();
 
   /// A score window: takes what the main app saved since the last look.
-  static Future<void> reloadIfChanged() => _reloadIfChanged();
+  /// Whether that was anything, a score's documents (ink…) included.
+  static Future<bool> reloadIfChanged() => _reloadIfChanged();
 
   /// Reads the library saved in [file] (sync's reader, on its own
   /// isolate). A [copy] of it (unpacked from a backup) may be from an

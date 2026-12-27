@@ -1141,7 +1141,7 @@ packages:
     source: hosted
     version: "1.0.4"
   pdfium_dart:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: pdfium_dart
       sha256: b8cfc581c0267075f7052d803a46bbc05c7b3ced8537f432060366edd61679aa

@@ -975,6 +975,7 @@
   "fileReplaceLostForGood": "Pagini cu adnotări fără pagină în fișierul nou: {count}. Adnotările lor vor fi șterse definitiv.",
   "fileReplacedNoOld": "PDF înlocuit.",
   "fileReplacedLost": "PDF înlocuit. Adnotările fără pagină în fișierul nou au fost șterse definitiv.",
+  "indexImportDiscardBody": "Modificările din acest tabel nu vor fi salvate.",
   "annotationStampDiscardBody": "Ștampila neterminată nu va fi salvată.",
   "draftContinueTitle": "Continuați de unde ați rămas?",
   "draftContinue": "Continuă",

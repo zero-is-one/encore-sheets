@@ -16,6 +16,9 @@ class MainActivity : FlutterActivity() {
     /** Import › Google Drive: Android's file picker, opened in Drive. */
     private var drive: DrivePicker? = null
 
+    /** Android's file picker, for everything else that asks for files. */
+    private var files: FilePicker? = null
+
     /** Marking up: a hovering pen moving away from the glass. */
     private var penHover: PenHover? = null
 
@@ -43,6 +46,8 @@ class MainActivity : FlutterActivity() {
         bluetooth = BluetoothSync(this, flutterEngine.dartExecutor.binaryMessenger)
         drive?.dispose()
         drive = DrivePicker(this, flutterEngine.dartExecutor.binaryMessenger)
+        files?.dispose()
+        files = FilePicker(this, flutterEngine.dartExecutor.binaryMessenger)
         // The home screen widget, Today's setlist.
         SetlistWidget.register(this, flutterEngine.dartExecutor.binaryMessenger)
         penHover = PenHover(flutterEngine.dartExecutor.binaryMessenger)
@@ -70,6 +75,7 @@ class MainActivity : FlutterActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (bluetooth?.onActivityResult(requestCode, resultCode) == true) return
         if (drive?.onActivityResult(requestCode, resultCode, data) == true) return
+        if (files?.onActivityResult(requestCode, resultCode, data) == true) return
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
     }
@@ -81,6 +87,8 @@ class MainActivity : FlutterActivity() {
         bluetooth = null
         drive?.dispose()
         drive = null
+        files?.dispose()
+        files = null
         penHover = null
         IncomingFiles.detach(flutterEngine?.dartExecutor?.binaryMessenger)
         super.onDestroy()

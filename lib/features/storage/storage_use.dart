@@ -123,6 +123,7 @@ class StorageUse {
       ('ensemble', StorageKind.scores),
       ('earlier-versions', StorageKind.trash),
       ('drafts', StorageKind.scores),
+      ('button-files', StorageKind.scores),
       ('snapshots', StorageKind.backups),
       ('damaged', StorageKind.backups),
     ]) {

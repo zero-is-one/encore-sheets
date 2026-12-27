@@ -181,24 +181,31 @@ class StampDraft extends ChangeNotifier {
     _future.clear();
   }
 
+  /// The press on the drawing area still draws or erases: not once Undo,
+  /// Redo or Clear changed the lines under it.
+  bool _pressing = false;
+
   void startStroke(Offset p) => set(() {
+    _pressing = true;
     _remember();
     strokes.add(PadStroke([p], penColor, penWidth));
   });
 
   void extendStroke(Offset p) {
-    if (strokes.isEmpty) return;
+    if (!_pressing || strokes.isEmpty) return;
     set(() => strokes.last.points.add(p));
   }
 
   /// An eraser drag starts: one undo step for all it rubs out.
   void startErase(Offset p) {
+    _pressing = true;
     _remember();
     eraseAt(p);
   }
 
   /// Removes the lines the eraser touches at [p].
   void eraseAt(Offset p) {
+    if (!_pressing) return;
     final before = strokes.length;
     strokes.removeWhere((s) => s.near(p, 10, padScale));
     if (strokes.length != before) notifyListeners();
@@ -207,6 +214,7 @@ class StampDraft extends ChangeNotifier {
   /// The pen takes the colour, transparency and width of the line at [p]
   /// (the top one), and the pen is chosen again.
   void pickAt(Offset p) => set(() {
+    _pressing = false;
     for (final s in strokes.reversed) {
       if (!s.near(p, 12, padScale)) continue;
       pen = HSVColor.fromColor(s.color.withAlpha(255));
@@ -220,6 +228,7 @@ class StampDraft extends ChangeNotifier {
   void clearDrawing() {
     if (strokes.isEmpty) return;
     set(() {
+      _pressing = false;
       _remember();
       strokes.clear();
     });
@@ -228,6 +237,7 @@ class StampDraft extends ChangeNotifier {
   void undo() {
     if (_past.isEmpty) return;
     set(() {
+      _pressing = false;
       _future.add(_copy());
       strokes
         ..clear()
@@ -238,6 +248,7 @@ class StampDraft extends ChangeNotifier {
   void redo() {
     if (_future.isEmpty) return;
     set(() {
+      _pressing = false;
       _past.add(_copy());
       strokes
         ..clear()
@@ -253,6 +264,7 @@ class StampDraft extends ChangeNotifier {
     font = StampFont.serif;
     frame = TextFrame.none;
     size = StampPrefs.defaultSize;
+    _pressing = false;
     strokes.clear();
     _past.clear();
     _future.clear();
@@ -261,6 +273,7 @@ class StampDraft extends ChangeNotifier {
     penAlpha = 1;
     penWidth = drawLineWidth;
     source = null;
+    preparing = false;
     picture = null;
     pictureFailed = false;
     inkOnly = true;

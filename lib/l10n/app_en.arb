@@ -3806,6 +3806,10 @@
       }
     }
   },
+  "indexImportDiscardBody": "Your changes to this table won’t be saved.",
+  "@indexImportDiscardBody": {
+    "description": "Body of the ‘Discard changes?’ question asked when a link, a file or closing the app would take away the “Check the index” window after something in it was changed."
+  },
   "indexImportPrintedPage": "Page in the book",
   "@indexImportPrintedPage": {
     "description": "Check the index window, after reading a contents page: label of the field with the page number printed for the chosen piece, to correct it. Keep short."

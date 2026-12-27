@@ -143,19 +143,20 @@ object IncomingFiles {
 
     /**
      * A safe file name for [name]. The importer goes by the extension, so
-     * one that's missing is added from the file's [mime] type.
+     * one that's missing is added from the file's [mime] type. One longer than
+     * [max] is cut short.
      */
-    internal fun fileName(name: String?, mime: String?): String {
+    internal fun fileName(name: String?, mime: String?, max: Int = MAX_NAME): String {
         val clean = name.orEmpty().replace(Regex("[/\\\\\\p{Cntrl}]"), "_").trim().trimStart('.')
         val base = clean.ifEmpty { "file" }
         val known = EXTENSIONS[mime?.lowercase()]
         val ext = base.substringAfterLast('.', "").lowercase()
         // ("Op.27" has no extension of a PDF.)
         val full = if (known == null || ext in known) base else "$base.${known.first()}"
-        if (full.length <= MAX_NAME) return full
+        if (full.length <= max) return full
         // (The longest one the app opens is "encoresetlist".)
         val end = full.substringAfterLast('.', "").take(16)
-        return full.take(MAX_NAME - end.length - 1) + "." + end
+        return full.take(max - end.length - 1) + "." + end
     }
 
     private fun remove(context: Context, paths: List<String>) {
@@ -167,7 +168,7 @@ object IncomingFiles {
     }
 
     /** Short enough for 255 bytes in any script. */
-    private const val MAX_NAME = 80
+    internal const val MAX_NAME = 80
 
     /** The extensions that go with a type; the first is added when missing. */
     private val EXTENSIONS = mapOf(

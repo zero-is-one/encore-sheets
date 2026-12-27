@@ -43,7 +43,7 @@ The devices must be on the same Wi-Fi network. While following, the card lets yo
 
 Two switches go with the scores you send. In **Their own part** they apply to copies players ask for.
 
-- **Include my markings** sends your ink as it is when the score is sent; ink you add later isn't sent. Links, buttons and bookmarks always go along.
+- **Include my markings** sends your ink, practice notes, bookmarks, tags and rating as they are when the score is sent; ones you add later aren't sent. Off, none of them are. Links and buttons always go along.
 - **Let players keep the scores** decides what happens at the end. Off, the shared scores are removed from the players' tablets when the session ends or they leave; one that's being read goes once the player leaves it. On, each player is asked whether to keep them in their library. It's a courtesy setting, not copy protection.
 
 Only send music you have the right to share with the others.

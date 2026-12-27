@@ -135,6 +135,27 @@ void main() {
     expect(argOf(r)['path'], '/Música/Ave.pdf');
   });
 
+  test('an account disconnected during a refresh leaves no sign-in', () async {
+    final account = tokens.account;
+    final store = OAuthTokenStore(
+      accounts,
+      account,
+      config: OAuthConfig(
+        authorize: Uri.parse('https://auth.example/authorize'),
+        token: Uri.parse('https://auth.example/token'),
+        clientId: 'app',
+        scopes: const [],
+        mobileRedirect: Uri.parse('encore://oauth/dropbox'),
+      ),
+      client: MockClient((_) async {
+        await accounts.remove(account);
+        return http.Response('{"access_token": "new"}', 200);
+      }),
+    );
+    expect(await store.accessToken(forceRefresh: true), 'new');
+    expect(await accounts.secret(account), '');
+  });
+
   test('a refused sign-in is a login error', () async {
     answer = (r) => http.Response('', 401);
     final store = OAuthTokenStore(

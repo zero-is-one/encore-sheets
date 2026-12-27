@@ -59,10 +59,22 @@ class PdfSource {
     from: j['from'] as String? ?? '',
     folder: j['folder'] as String? ?? '',
     account: j['account'] as String? ?? '',
-    file: j['file'] as String? ?? '',
+    file: _withoutLogin(j['file'] as String? ?? ''),
     size: j['size'] as int?,
     modified: DateTime.tryParse(j['modified'] as String? ?? ''),
   );
+
+  /// [file] without a login in its address, which earlier versions saved
+  /// ("https://name:password@server/…").
+  static String _withoutLogin(String file) {
+    if (!_mayHaveLogin.hasMatch(file)) return file;
+    final uri = Uri.tryParse(file);
+    return uri == null || uri.userInfo.isEmpty
+        ? file
+        : uri.replace(userInfo: '').toString();
+  }
+
+  static final _mayHaveLogin = RegExp('^https?://[^/]*@');
 
   final PdfOrigin origin;
 
@@ -174,8 +186,14 @@ class PdfSources extends ChangeNotifier {
   /// Reads `pdf-sources.json` (at launch, and after a restore).
   void load() {
     _all.clear();
-    PdfSource? source(Object? j) =>
-        j is Map ? PdfSource.fromJson(j.cast()) : null;
+    var changed = false;
+    PdfSource? source(Object? j) {
+      if (j is! Map) return null;
+      final s = PdfSource.fromJson(j.cast());
+      if (s.file != (j['file'] ?? '')) changed = true;
+      return s;
+    }
+
     for (final MapEntry(:key, :value)
         in (AppStorage.read(_doc) ?? const {}).entries) {
       if (value is! Map) continue;
@@ -185,6 +203,8 @@ class PdfSources extends ChangeNotifier {
         first: value['same'] == true ? now : source(value['first']),
       );
     }
+    // Not left in the file, which backups take along.
+    if (changed && !AppStorage.readOnly) return _save();
     notifyListeners();
   }
 

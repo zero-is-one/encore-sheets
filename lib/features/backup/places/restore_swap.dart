@@ -8,6 +8,7 @@ import '../../../core/storage/app_storage.dart';
 import '../../../core/storage/db/library_db.dart' show LibraryDb;
 import '../../../core/storage/recovery_plan.dart';
 import '../../import/paper/own_papers.dart';
+import '../../reader/practice/audio_library.dart';
 import 'backup_folder.dart';
 
 /// A PDF of the replaced library that's to be deleted, as it was then:
@@ -30,6 +31,9 @@ abstract final class RestoreSwap {
 
   @visibleForTesting
   static void resetDelete() => delete = _delete;
+
+  /// A file of one score's own audio, by its id.
+  static final _recording = RegExp(r'^audio/(\d+)/');
 
   static File get _marker => AppStorage.file(marker);
 
@@ -111,9 +115,14 @@ abstract final class RestoreSwap {
     };
   }
 
-  /// Whether [path] is the PDF of a score that's gone, also from the Trash.
+  /// Whether [path] is the PDF of a score that's gone, also from the Trash,
+  /// or a recording of one that the audio library doesn't have.
   static bool isErased(String path) {
     final library = Library.shared;
+    if (_recording.firstMatch(path)?[1] case final id?) {
+      return library.tryById(int.parse(id)) == null &&
+          AudioLibrary.shared.byFile(path) == null;
+    }
     return RecoveryPlan.isOwn(path) &&
         !library.scores.any((s) => s.file == path) &&
         !library.trash.any((t) => t.score.file == path);

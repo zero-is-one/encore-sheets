@@ -176,6 +176,8 @@ class PageMarksLayer extends StatelessWidget {
     final e = editor;
     final at = landing ? l.landing : l.at;
     void move(Offset finger) {
+      // Undo put another in its place.
+      if (!_held(l, landing: landing)) return;
       final to = e?.drag.moved(landing ? l.to : l.from, finger);
       if (to == null) return;
       if (landing) {
@@ -289,6 +291,7 @@ class PageMarksLayer extends StatelessWidget {
           e.drag.start(b, page, b.at, d.globalPosition);
         },
         onPanUpdate: (d) {
+          if (!_held(b)) return;
           final to = e.drag.moved(b.page, d.globalPosition);
           if (to == null) return;
           b

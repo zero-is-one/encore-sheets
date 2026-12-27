@@ -64,7 +64,7 @@ List<Widget> importGroupFields(
           if (setlistName(id).isNotEmpty) setlistName(id),
         ...g.newSetlists,
       ],
-      vocab: {for (final l in setlists) l.name: l.scoreIds.length},
+      vocab: {for (final l in setlists) l.name: l.count},
       onChanged: (names) {
         final all = [for (final l in setlists) (l.id, l.name)];
         final ids = _picked(names, all, g.setlists);

@@ -263,6 +263,20 @@ void main() {
     }
   });
 
+  test('a setlist is shared without its scores in the Trash', () async {
+    final lib = Library.shared;
+    final a = await lib.importPdf(pdf, fileName: 'a.pdf');
+    final b = await lib.importPdf(pdf, fileName: 'b.pdf');
+    final list = lib.saveSetlist(
+      Setlist(id: 'new', name: 'Gig', meta: '', scoreIds: [b.id, a.id]),
+    );
+    lib.trashScores([b.id]);
+    final added = await importPackage(await setlistPackage(list));
+    expect(added.single.title, 'a');
+    final got = lib.setlists.singleWhere((l) => l.id != list.id);
+    expect(got.scoreIds, [added.single.id]);
+  });
+
   test('a duplicate keeps its categories', () async {
     final lib = Library.shared;
     final s = await lib.importPdf(pdf, fileName: 'Minuet.pdf', pages: 1);

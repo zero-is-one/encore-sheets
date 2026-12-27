@@ -54,7 +54,7 @@ Future<PrintedNames> readPhotoNames(Uint8List photo) async {
 
 Future<List<TextWord>?> _ofPage(PdfPage page, GrayPicture picture) async {
   final saved = await savedWords(page);
-  return readable(saved) ? saved : TextReader.shared.read(picture);
+  return readable(saved, page) ? saved : TextReader.shared.read(picture);
 }
 
 Future<PrintedNames> _names(GrayPicture picture, List<TextWord>? words) async {

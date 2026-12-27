@@ -234,6 +234,32 @@ void main() {
     expect(find.text('From Files'), findsOneWidget);
   });
 
+  testWidgets('a server at home opens where Windows finds no internet', (
+    tester,
+  ) async {
+    const account = CloudAccount(
+      service: CloudService.webDav,
+      name: 'Band folder',
+    );
+    const dropbox = CloudAccount(service: CloudService.dropbox, name: 'Mine');
+    final opened = <CloudAccount>[];
+    var connecting = 0;
+    await _on(TargetPlatform.windows, () async {
+      await _pump(
+        tester,
+        accounts: [account, dropbox],
+        offline: true,
+        onAccount: opened.add,
+        onConnectCloud: () => connecting++,
+      );
+      await tester.tap(find.text('Band folder'));
+      await tester.tap(find.text('Mine'));
+      await tester.tap(find.text('Connect another service'));
+    });
+    expect(opened, [account]);
+    expect(connecting, 1);
+  });
+
   testWidgets('the shelf opens the Blank templates window', (tester) async {
     var opened = 0;
     await _pump(tester, onBlankPaper: () => opened++);

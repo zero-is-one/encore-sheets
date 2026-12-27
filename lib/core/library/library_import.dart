@@ -105,6 +105,7 @@ extension LibraryImport on Library {
   /// [order] has, for each new page, the old one it was, or [pageIds] gives
   /// them. With neither, they're another PDF's. [check] throws when the score
   /// isn't as it was any more: a sync may have changed it while this waited.
+  /// It's asked again once the new PDF is written, which may take a while.
   Future<Score> replacePdf(
     Score s,
     Uint8List bytes, {
@@ -123,7 +124,7 @@ extension LibraryImport on Library {
       await writeFile(() async {
         final before = order == null ? null : await PageIds.now(s);
         check?.call();
-        await replaceFile(AppStorage.file(to), bytes);
+        await replaceFile(AppStorage.file(to), bytes, check: check);
         PageIds.save(
           s.id,
           before == null || order!.length != pages

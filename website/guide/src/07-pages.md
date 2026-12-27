@@ -50,4 +50,4 @@ There are more ways to open the card:
 
 ### Print
 
-**Tools** › **Print** opens the same kind of card, with **What**, **Pages** and **Markings**. The button says how many pages will come out, such as **Print 2 pages**.
+**Tools** › **Print** opens the same kind of card, with **What**, **Pages** and **Markings**. The button says how many pages will come out, such as **Print 2 pages**. Each page is made to fit the paper you pick, and a wide page is turned to fill it.

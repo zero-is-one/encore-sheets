@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../../core/app_work.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/library/pick_files.dart';
 import 'forscore/fsb_source.dart';
 import 'mobilesheets/msb_source.dart';
 import 'other_app.dart';
@@ -27,19 +28,17 @@ Future<void> pickOtherAppBackup(BuildContext context, OtherApp app) async {
   if (!context.mounted) return;
   final l10n = context.l10n;
   final file = await AppWork.during(
-    () => openFile(
-      acceptedTypeGroups: [
-        XTypeGroup(
-          label: l10n.importShelfBackup(app.label(l10n)),
-          extensions: [app.extension],
-          mimeTypes: const ['application/octet-stream'],
-          uniformTypeIdentifiers: const ['public.data'],
-        ),
-      ],
-    ),
+    () => pickFile([
+      XTypeGroup(
+        label: l10n.importShelfBackup(app.label(l10n)),
+        extensions: [app.extension],
+        mimeTypes: const ['application/octet-stream'],
+        uniformTypeIdentifiers: const ['public.data'],
+      ),
+    ], toImport: true),
   );
   if (file == null || !context.mounted) return;
-  return showOtherAppFile(context, readOtherAppFile(file));
+  return showOtherAppFile(context, readOtherAppFile(file, chosen: app));
 }
 
 /// Reviews and imports the backup [file] (dropped or opened), after
@@ -51,10 +50,15 @@ Future<void> importOtherAppFile(BuildContext context, XFile file) async {
   return showOtherAppFile(context, readOtherAppFile(file));
 }
 
-/// Opens the backup [file]. A copy made of it, in [temp] (null: the
+/// Opens the backup [file], of the app its name tells or else the one
+/// [chosen] (null: MobileSheets). A copy made of it, in [temp] (null: the
 /// system's temporary folder), goes when its source is disposed of, or now
 /// if it can't be opened: a backup can be gigabytes.
-Future<OtherAppBackup> readOtherAppFile(XFile file, {Directory? temp}) async {
+Future<OtherAppBackup> readOtherAppFile(
+  XFile file, {
+  OtherApp? chosen,
+  Directory? temp,
+}) async {
   var path = file.path;
   Directory? copy;
   // Some pickers give bytes without a file to read from: save a copy.
@@ -68,7 +72,7 @@ Future<OtherAppBackup> readOtherAppFile(XFile file, {Directory? temp}) async {
       : file.name;
   try {
     if (copy != null) await file.saveTo(path);
-    return await switch (otherAppOf(file.name)) {
+    return await switch (otherAppOf(file.name) ?? chosen) {
       OtherApp.forScore => openForScoreBackup(
         path,
         name: name,

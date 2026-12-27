@@ -37,6 +37,13 @@ void main() {
     ]);
   });
 
+  test('a title of two lines makes a file name of one', () {
+    expect(
+      shareFileNames(['Nocturne\nin E flat', 'Air \r\n\tfor strings'], 'pdf'),
+      ['Nocturne in E flat.pdf', 'Air for strings.pdf'],
+    );
+  });
+
   test('what the files are called', () {
     ShareJob job(
       ShareFormat format, {

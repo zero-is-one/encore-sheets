@@ -173,6 +173,30 @@ void main() {
     expect(find.text('Moved 2 scores to Trash'), findsNothing);
   });
 
+  testWidgets('a selected score erased meanwhile leaves the selection', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await _selectTwo(tester);
+    await _tap(tester, find.text('Edit details'));
+    expect(find.byType(BatchEditPanel), findsOneWidget);
+    void erase(int id) => Library.shared
+      ..trashScores([id])
+      ..eraseFromTrash(id);
+    erase(1);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.widget<BatchEditPanel>(find.byType(BatchEditPanel)).scores,
+      hasLength(1),
+    );
+    erase(2);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(BatchEditPanel), findsNothing);
+    expect(find.text('0 selected'), findsOneWidget);
+  });
+
   testWidgets('a score window only opens scores: it saves nothing', (
     tester,
   ) async {

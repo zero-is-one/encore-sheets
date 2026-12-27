@@ -1,6 +1,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'fingers_on_pages.dart';
+
 /// Under one page's marks while the Buttons editor is open: a tap (or a
 /// right-click) on an empty spot is reported to [onSpot] in page
 /// fractions. Marks sit above it and take their own taps. A finger or
@@ -16,20 +18,19 @@ class SpotCatcher extends StatefulWidget {
 }
 
 class _SpotCatcherState extends State<SpotCatcher> {
-  final _down = <int>{};
   int? _finger;
   bool _cancelled = false;
   Offset _start = Offset.zero;
 
   void _pointerDown(PointerDownEvent e) {
-    _down.add(e.pointer);
-    if (_down.length > 1) {
-      _cancelled = true;
-      return;
-    }
+    if (!fingersOnPages.land(e.pointer, _cancel)) return;
     _finger = e.pointer;
     _cancelled = false;
     _start = e.position;
+  }
+
+  void _cancel() {
+    _cancelled = true;
   }
 
   void _pointerMove(PointerMoveEvent e) {
@@ -38,10 +39,11 @@ class _SpotCatcherState extends State<SpotCatcher> {
   }
 
   void _pointerUp(PointerUpEvent e) {
-    _down.remove(e.pointer);
+    fingersOnPages.lift(e.pointer);
     if (e.pointer != _finger) return;
     _finger = null;
-    if (_cancelled) return;
+    // The page may have gone under the finger.
+    if (_cancelled || !mounted) return;
     final box = context.findRenderObject();
     if (box is! RenderBox || !box.hasSize) return;
     final local = box.globalToLocal(e.position);
@@ -54,7 +56,7 @@ class _SpotCatcherState extends State<SpotCatcher> {
   }
 
   void _pointerCancel(PointerCancelEvent e) {
-    _down.remove(e.pointer);
+    fingersOnPages.lift(e.pointer);
     if (e.pointer == _finger) _finger = null;
   }
 

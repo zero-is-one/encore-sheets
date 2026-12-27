@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,17 +19,38 @@ import 'document_window.dart';
 class SetlistPieces extends ChangeNotifier
     with WidgetsBindingObserver
     implements OpenDocumentHolder {
-  SetlistPieces(Setlist setlist) : entries = _entriesOf(setlist) {
+  /// [open]: the slot of the piece being read, which stays in the order also
+  /// once it's in the Trash.
+  SetlistPieces(Setlist setlist, {int? open})
+    : entries = _entriesOf(setlist, open: open) {
     _versions = [for (final s in scores) documentVersion(s)];
     WidgetsBinding.instance.addObserver(this);
     OpenDocuments.add(this);
     _library.addListener(_libraryChanged);
   }
 
-  static List<({int slot, Score score})> _entriesOf(Setlist setlist) => [
-    for (final e in setlist.availableEntries)
-      if (!Library.isMissing(e.score)) e,
-  ];
+  static List<({int slot, Score score})> _entriesOf(
+    Setlist setlist, {
+    int? open,
+  }) {
+    final entries = [
+      for (final e in setlist.availableEntries)
+        if (!Library.isMissing(e.score)) e,
+    ];
+    final id = setlist.scoreIds.elementAtOrNull(math.max(0, open ?? 0));
+    if (open == null || open < 0 || id == null) return entries;
+    if (!Library.shared.isTrashed(id)) return entries;
+    final score = Library.shared.byId(id);
+    if (Library.isMissing(score)) return entries;
+    final at = entries.where((e) => e.slot < open).length;
+    return entries..insert(at, (slot: open, score: score));
+  }
+
+  /// A piece went to the Trash as this was open, other than the one at slot
+  /// [open].
+  bool holdsTrashed({required int open}) => entries.any(
+    (e) => e.slot != open && Library.shared.liveScore(e.score.id) == null,
+  );
 
   /// A piece of [setlist] left out as this opened has its PDF now.
   bool lacksArrived(Setlist setlist) {
@@ -38,8 +60,8 @@ class SetlistPieces extends ChangeNotifier
 
   final _library = Library.shared;
 
-  /// The pieces in running order (scores no longer in the library, or
-  /// whose PDF is missing, left out).
+  /// The pieces in running order (scores no longer in the library, in the
+  /// Trash, or whose PDF is missing, left out).
   final List<({int slot, Score score})> entries;
   late final scores = [for (final entry in entries) entry.score];
   late final _docs = List<PdfDocumentListenable?>.filled(scores.length, null);

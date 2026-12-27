@@ -3,6 +3,7 @@ import 'package:encore_sheets/core/widgets/color_parts.dart';
 import 'package:encore_sheets/features/reader/annotation/annotation_session.dart';
 import 'package:encore_sheets/features/reader/annotation/color/color_views.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
+import 'package:encore_sheets/features/reader/annotation/ink/text_edit.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/select_options.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/tool_settings.dart';
 import 'package:encore_sheets/features/reader/annotation/stamps/stamp_actions.dart';
@@ -215,5 +216,28 @@ void main() {
       CustomStamps.shared.remove(s.stamp);
       await tester.pumpWidget(const SizedBox());
     }
+  });
+
+  testWidgets('Printed music ends the note being typed, keeping it', (
+    tester,
+  ) async {
+    final s = await _pump(tester);
+    const note = InkItem(
+      kind: InkKind.text,
+      layer: 0,
+      color: Color(0xFF111111),
+      width: 18,
+      points: [Offset(0.4, 0.4)],
+      text: 'dolce',
+    );
+    s.ink!.add(0, note);
+    s.startText(TextEdit.open(s.ink!, 0, note));
+    s.textEdit!.controller.text = 'dolcissimo';
+    await tester.pump();
+    await tester.tap(find.byTooltip('Printed music'));
+    await tester.pump();
+    expect(s.printed, isTrue);
+    expect(s.textEdit, isNull);
+    expect(s.ink!.on(0).last.text, 'dolcissimo');
   });
 }

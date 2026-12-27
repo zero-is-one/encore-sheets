@@ -116,10 +116,14 @@ class _SelectOptionsState extends State<SelectOptions> {
     );
   }
 
-  void _printed(bool on) => _s.update(() {
-    _s.printed = on;
-    _s.selection = null;
-  });
+  void _printed(bool on) {
+    // Its editor goes with the ink's canvas.
+    _s.finishText(select: false);
+    _s.update(() {
+      _s.printed = on;
+      _s.selection = null;
+    });
+  }
 
   List<Widget> _actions(BuildContext context, List<InkItem> chosen) {
     final l10n = context.l10n;

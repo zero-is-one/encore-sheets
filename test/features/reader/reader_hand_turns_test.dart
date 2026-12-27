@@ -225,4 +225,49 @@ void main() {
     expect(page(tester), greaterThan(0));
     await closeReader(tester);
   });
+
+  testWidgets('the button pedal leaves a button past the last page alone', (
+    tester,
+  ) async {
+    final keys = InputBindings.shared
+      ..bind(ReaderAction.nextButton, LogicalKeyboardKey.keyB);
+    addTearDown(
+      () => keys.unbind(ReaderAction.nextButton, LogicalKeyboardKey.keyB),
+    );
+    final buttons = ScoreMarks.of(a.id).buttons;
+    final was = [...buttons];
+    addTearDown(
+      () => buttons
+        ..clear()
+        ..addAll(was),
+    );
+    buttons
+      ..clear()
+      ..add(
+        PageButton(
+          page: 3,
+          at: const Offset(0.5, 0.5),
+          label: 'x',
+          action: ButtonAction.note,
+          value: 'Breathe',
+        ),
+      );
+    // The piece ends on its third page now, alone in its spread.
+    openPdf(a, FakePdf(3));
+    await pumpReader(
+      tester,
+      [a],
+      display: (o) => o
+        ..continuous = false
+        ..halfTurns = false
+        ..twoUp = true,
+    );
+    await press(tester);
+    expect(page(tester), 2);
+    await press(tester, LogicalKeyboardKey.keyB);
+    expect(find.text('Breathe'), findsNothing);
+    expect(find.text('No buttons on this page'), findsOneWidget);
+    await closeReader(tester);
+    await tester.pump(const Duration(seconds: 8));
+  });
 }

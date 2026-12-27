@@ -216,7 +216,7 @@ class _SetlistOption extends StatelessWidget {
                   ),
                   Text(
                     context.l10n.scoreMenuSetlistMetaPlayed(
-                      setlist.scoreIds.length,
+                      setlist.count,
                       relativeTime(context.l10n, setlist.playedAt),
                     ),
                     style: EncoreText.sans(

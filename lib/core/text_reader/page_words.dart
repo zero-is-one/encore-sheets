@@ -6,6 +6,7 @@ import 'dart:ui';
 import 'package:image/image.dart' as img;
 import 'package:pdfrx/pdfrx.dart';
 
+import '../system_picture.dart';
 import 'text_reader.dart';
 import 'text_word.dart';
 
@@ -50,7 +51,13 @@ Future<GrayPicture> _graysOf(
 
 /// A photo or picture file in grays, upright, for reading; null when it
 /// isn't one.
-Future<GrayPicture?> pictureOfPhoto(Uint8List photo) => Isolate.run(() {
+Future<GrayPicture?> pictureOfPhoto(Uint8List photo) async {
+  if (await _graysOfPhoto(photo) case final read?) return read;
+  final converted = await systemDecoded(photo);
+  return converted == null ? null : _graysOfPhoto(converted);
+}
+
+Future<GrayPicture?> _graysOfPhoto(Uint8List photo) => Isolate.run(() {
   img.Image? image;
   try {
     image = img.decodeImage(photo);
@@ -129,7 +136,11 @@ Future<List<TextWord>> savedWords(PdfPage page) async {
 
 final _letters = RegExp(r'\p{L}', unicode: true);
 
-/// Whether [words] say something: a music font's signs come out as a few
-/// odd characters.
-bool readable(List<TextWord> words) =>
-    words.where((w) => _letters.allMatches(w.text).length >= 3).length >= 2;
+/// Whether [words], saved in the PDF on [page], say what's printed on it: a
+/// music font's signs come out as a few odd characters, and a scanning app
+/// puts its own name at the foot of the picture.
+bool readable(List<TextWord> words, PdfPage page) {
+  final said = words.where((w) => _letters.allMatches(w.text).length >= 3);
+  final foot = 0.9 * page.height / page.width;
+  return said.length >= 2 && said.any((w) => w.box.center.dy < foot);
+}

@@ -117,6 +117,20 @@ void main() {
     expect(_asked, [('disconnect', 'a')]);
   });
 
+  testWidgets('offline on Windows, a server at home still opens', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    try {
+      await _pump(tester, accounts: [_home], offline: true);
+      await tester.tap(find.text('Open files'));
+      await tester.tap(find.text('Add another account'));
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+    expect(_asked, [('open', 'a'), CloudService.nextcloud]);
+  });
+
   testWidgets('Google Drive picks files; its last account can go even when '
       'this build can’t connect it', (tester) async {
     const google = CloudAccount(

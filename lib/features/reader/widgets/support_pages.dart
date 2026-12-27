@@ -12,6 +12,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/problem_report.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/storage/app_storage.dart';
+import '../../../core/system_share.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/website.dart';
@@ -137,7 +138,7 @@ Future<void> openSupportRow(BuildContext context, SupportRow row) async {
     case SupportRow.reportProblem:
       await showReportDialog(context, ProblemReport.noticed());
     case SupportRow.shareDiagnostics:
-      await SharePlus.instance.share(
+      await systemShare(
         ShareParams(
           subject: l10n.supportDiagnosticsSubject,
           text: '${deviceInformation(context)}\n\n${ErrorLog.entries()}',
@@ -145,7 +146,7 @@ Future<void> openSupportRow(BuildContext context, SupportRow row) async {
       );
     case SupportRow.feedback:
       final info = deviceInformation(context);
-      await SharePlus.instance.share(
+      await systemShare(
         ShareParams(
           subject: l10n.supportFeedbackSubject(_appName),
           text: '${l10n.supportFeedbackPrompt}\n\n\n---\n$info',

@@ -4,6 +4,7 @@ import 'package:encore_sheets/features/reader/annotation/annotation_session.dart
 import 'package:encore_sheets/features/reader/annotation/ink/ink_canvas.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_carry.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
+import 'package:encore_sheets/features/reader/annotation/ink/ink_painter.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/text_edit.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/text_editor.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/tool_settings.dart';
@@ -518,5 +519,78 @@ void main() {
       expect(b.page, 1);
       expect(b.at.dx, greaterThan(0.5));
     });
+  });
+
+  testWidgets('a note being typed hides on its own page, not on a copy of it', (
+    tester,
+  ) async {
+    Library.shared = Library.sample();
+    ScoreInk.clearCache();
+    final note = _item(InkKind.text, const [Offset(0.4, 0.4)], text: 'dolce');
+    final ink = ScoreInk.of(3)
+      ..add(0, note)
+      ..remapPages([0, 0]);
+    final s = AnnotationSession()
+      ..ink = ink
+      ..tool = AnnotationTool.text;
+    await _spread(tester, (p) => InkLayer(ink: ink, page: p, session: s));
+    List<int> shown() => [
+      for (final w in tester.widgetList<CustomPaint>(find.byType(CustomPaint)))
+        if (w.painter case final InkPainter p) p.items.length,
+    ];
+    expect(shown(), [1, 1]);
+    s.startText(TextEdit.open(ink, 1, ink.on(1).single));
+    await tester.pump();
+    expect(shown(), [1, 0]);
+    s.finishText();
+    await tester.pump();
+    expect(shown(), [1, 1]);
+  });
+
+  testWidgets('Undo while a button or a jump is dragged stays undone', (
+    tester,
+  ) async {
+    final marks = ScoreMarks.empty(1)
+      ..buttons.add(
+        PageButton(
+          page: 0,
+          at: const Offset(0.5, 0.2),
+          label: 'x',
+          action: ButtonAction.tempo,
+        ),
+      )
+      ..links.add(
+        JumpLink(label: '1', from: 0, at: const Offset(0.5, 0.8), to: 5),
+      );
+    final e = ActionButtonsEditor(marks);
+    await _spread(
+      tester,
+      (p) => PageMarksLayer(
+        marks: marks,
+        page: p,
+        halfPage: false,
+        editor: e,
+        onJump: (_) {},
+        onButton: (_) {},
+      ),
+    );
+    for (final (mark, at) in [
+      (find.byType(MarkChip), () => marks.buttons.single.at),
+      (find.byType(LinkMarker), () => marks.links.single.at),
+    ]) {
+      final before = at();
+      final g = await tester.startGesture(tester.getCenter(mark));
+      await g.moveBy(const Offset(0, 40));
+      await g.moveBy(const Offset(0, 60));
+      await tester.pump();
+      expect(at().dy, greaterThan(before.dy));
+      e.undo();
+      await tester.pump();
+      expect(at(), before);
+      await g.moveBy(const Offset(0, 5));
+      await g.up();
+      await tester.pump();
+      expect(at(), before);
+    }
   });
 }

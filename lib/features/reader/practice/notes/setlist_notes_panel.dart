@@ -180,11 +180,11 @@ class _SetlistNotesPanelState extends State<SetlistNotesPanel> {
     if (slot < 0) return l10n.notesThisPiece;
     // Its number counts the empty slots too, as in the running order.
     var left = slot;
-    final row = saved.runningOrder.indexWhere(
-      (e) => e.scoreId != null && left-- == 0,
-    );
+    final empty = saved.runningOrder
+        .takeWhile((e) => e.scoreId == null || left-- > 0)
+        .where((e) => e.scoreId == null);
     return l10n.notesPiece(
-      row + 1,
+      saved.placeOf(slot).number + empty.length,
       Library.shared.tryById(saved.scoreIds[slot])?.title ?? '',
     );
   }
@@ -195,7 +195,7 @@ class _SetlistNotesPanelState extends State<SetlistNotesPanel> {
     final mine = here == null ? const <SetlistSticky>[] : _notes.at(here);
     final whole = _notes.at(null);
     final others = [
-      for (var slot = 0; slot < saved.scoreIds.length; slot++)
+      for (final (:slot, score: _) in saved.availableEntries)
         if (saved.placeAt(slot) case final place? when place != here)
           if (_notes.at(place) case final notes when notes.isNotEmpty)
             (place: place, notes: notes),

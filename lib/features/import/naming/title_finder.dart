@@ -103,17 +103,52 @@ final _neverTitle = RegExp(
   caseSensitive: false,
 );
 
+/// Lines [_neverTitle] rules out by their first word that are titles all
+/// the same: "No Woman No Cry" (not "No. 5" or "No IV"), "Music Box Dancer"
+/// (not "Music by…" or "Words and Music").
+final _titleAfterAll = RegExp(
+  r'^no\b(?![.:]|\s*\d|\s+[ivxlc]+[.:]?$|$)'
+  r'|^(?:words|lyrics|music|musik|text)\b(?!\s*(?:[:&+/,]|$)|.*\b(?:by|von)\b'
+  r'|\s+(?:and|und)\s+(?:words|lyrics|music|musik|text)\b)',
+  caseSensitive: false,
+);
+
+/// As those, but like enough to a credit, a remark or a tempo that they're
+/// a title only when nothing else comes near their size: "By the Rivers of
+/// Babylon", "From a Distance", "Fast Car", "Adagio for Strings", "1999", and
+/// two characters of Chinese or Japanese.
+final _maybeTitle = RegExp(
+  r'^by\s+(?:the|a|an|my|your|our|his|her|this|that|and)\b'
+  r'|^from\s+(?![\p{P}]|the\s+(?:\S+\s+)?(?:film|movie|motion|musical|opera'
+  r'|ballet|play|show|album|suite)\b)'
+  r'|^(?:swing|slowly|fast|medium|freely)\s+(?!(?:swing|rock|with|and|feel'
+  r'|blues|shuffle|latin|jazz|waltz|ballad|bossa|tempo|beat|bright|slow)\b)\p{L}'
+  r'|^(?:adagio|largo|lento|presto|grave|allegr\p{L}+|andant\p{L}+)\s+'
+  r'(?:for|in|für|pour|from)\b'
+  r'|^[12]\d{3}$'
+  r'|^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}'
+  r'\p{Script=Hangul}]{2}$',
+  caseSensitive: false,
+  unicode: true,
+);
+
 bool _couldBeTitle(_Part p) {
-  final letters = _letter.allMatches(p.text).length;
-  final printed = p.text.replaceAll(' ', '').length;
+  final text = p.text.trim();
+  final letters = _letter.allMatches(text).length;
+  final printed = text.replaceAll(' ', '').length;
   return letters >= 3 &&
       letters * 10 >= printed * 6 &&
-      !_neverTitle.hasMatch(p.text.trim());
+      (!_neverTitle.hasMatch(text) || _titleAfterAll.hasMatch(text));
 }
 
 /// The lines of the title, top to bottom.
 List<_Part> _title(List<_Part> parts) {
   final able = parts.where(_couldBeTitle).toList();
+  final largest = able.fold(0.0, (s, p) => math.max(s, p.size));
+  final maybe = parts.where(
+    (p) => p.size > 1.25 * largest && _maybeTitle.hasMatch(p.text.trim()),
+  );
+  able.insertAll(0, maybe.toList());
   if (able.isEmpty) return const [];
   // The larger the likelier; in the middle helps a little, and so does
   // being higher up, between lines of about one size.
@@ -190,9 +225,11 @@ final _by = RegExp(
 
 /// Someone else's work, at the same place.
 final _notComposer = RegExp(
-  r'\b(?:arr|arranged|words|lyrics|text|edited|ed|transcribed|trans|fingered'
+  r'\b(?:arr|arranged|words|lyrics|text|edited|transcribed|trans|fingered'
   r'|op|no|nr|bwv|kv|copyright|for|and|the|version|edition|press|music'
-  r'|publish\w*|score|part)\b',
+  r'|publish\w*|score|part)\b'
+  // Not "Ed Sheeran".
+  r'|\bed(?:\.|\s+by\b)',
   caseSensitive: false,
 );
 

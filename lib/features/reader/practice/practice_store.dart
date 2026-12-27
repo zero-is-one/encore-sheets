@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart' show mapEquals, setEquals;
 
+import '../../../core/library/pick_files.dart';
 import '../../../core/storage/app_storage.dart';
 import 'practice_mix.dart';
 import 'practice_tools.dart';
@@ -286,25 +287,14 @@ abstract final class PracticeStore {
     PracticeTools t, {
     required String fileTypeLabel,
   }) async {
-    final picked = await openFiles(
-      acceptedTypeGroups: [
-        XTypeGroup(
-          label: fileTypeLabel,
-          extensions: [
-            'mp3',
-            'm4a',
-            'aac',
-            'wav',
-            'aif',
-            'aiff',
-            'flac',
-            'ogg',
-          ],
-          mimeTypes: ['audio/*'],
-          uniformTypeIdentifiers: ['public.audio'],
-        ),
-      ],
-    );
+    final picked = await pickFiles([
+      XTypeGroup(
+        label: fileTypeLabel,
+        extensions: ['mp3', 'm4a', 'aac', 'wav', 'aif', 'aiff', 'flac', 'ogg'],
+        mimeTypes: ['audio/*'],
+        uniformTypeIdentifiers: ['public.audio'],
+      ),
+    ]);
     if (picked.isEmpty) return false;
     final added = <String>[];
     (Object, StackTrace)? failed;

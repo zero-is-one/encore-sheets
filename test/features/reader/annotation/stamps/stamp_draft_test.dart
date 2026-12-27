@@ -2,10 +2,12 @@ import 'dart:typed_data';
 
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/stamps/stamp_draft.dart';
+import 'package:encore_sheets/features/reader/annotation/stamps/stamp_maker_picture.dart';
 import 'package:encore_sheets/features/reader/annotation/stamps/stamps.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:image/image.dart' as img;
 
 void main() {
   test('the drawing scales with its area, in Undo too', () {
@@ -242,5 +244,45 @@ void main() {
     expect(StampPrefs.shared.opacity, 0.5);
     StampPrefs.shared.setOpacity(0);
     expect(StampPrefs.shared.opacity, StampPrefs.minOpacity);
+  });
+
+  test(
+    'a picture still being prepared does not come back after Revert',
+    () async {
+      final picture = img.Image(width: 20, height: 20)
+        ..clear(img.ColorRgb8(0, 0, 0));
+      final d = StampDraft()
+        ..mode = MakerMode.picture
+        ..source = img.encodePng(picture);
+      final job = prepareStampPicture(d);
+      expect(d.preparing, isTrue);
+      d.revert();
+      expect(d.preparing, isFalse);
+      await job;
+      d.mode = MakerMode.picture;
+      expect(d.picture, isNull);
+      expect(d.canSave, isFalse);
+    },
+  );
+
+  test('Undo during a press ends what it draws or rubs out', () {
+    final d = StampDraft()
+      ..pad = const Size(280, 160)
+      ..startStroke(const Offset(10, 10))
+      ..extendStroke(const Offset(20, 10))
+      ..startStroke(const Offset(10, 100))
+      ..undo()
+      ..extendStroke(const Offset(99, 99));
+    expect(d.strokes.single.points, const [Offset(10, 10), Offset(20, 10)]);
+    d
+      ..startErase(const Offset(15, 10))
+      ..undo()
+      ..eraseAt(const Offset(15, 10));
+    expect(d.strokes, hasLength(1));
+    // The next press draws again.
+    d
+      ..startStroke(const Offset(50, 50))
+      ..extendStroke(const Offset(60, 50));
+    expect(d.strokes.last.points, hasLength(2));
   });
 }

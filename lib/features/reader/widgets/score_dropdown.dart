@@ -113,6 +113,11 @@ class _ScoreDropdownState extends State<ScoreDropdown> with ReopenAware {
       for (final l in Library.shared.visibleSetlists)
         if (l.scoreIds.contains(s.id)) l,
     ];
+    String position(Setlist l) {
+      final at = l.placeOf(setlistIndex(l, s));
+      return l10n.scoreMenuPosition(at.number, at.of);
+    }
+
     return [
       if (setlists.isNotEmpty) ...[
         Divider(height: 1, color: EncoreColors.divider),
@@ -126,10 +131,7 @@ class _ScoreDropdownState extends State<ScoreDropdown> with ReopenAware {
         for (final l in setlists)
           _SetlistLink(
             name: l.name,
-            position: l10n.scoreMenuPosition(
-              setlistIndex(l, s) + 1,
-              l.scoreIds.length,
-            ),
+            position: position(l),
             onTap: () =>
                 replaceReader(context, s, setlist: l, continuing: true),
           ),

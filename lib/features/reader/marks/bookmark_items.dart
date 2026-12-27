@@ -223,7 +223,12 @@ bool _adopt(Score score, ScoreMarks marks) {
 
 /// Whether [b] is an item of its own: not when that item was deleted.
 bool hasOwnItem(Bookmark b) =>
-    b.ownItem && (b.item.isEmpty || liveItemOf(b) != null);
+    b.ownItem && (b.item.isEmpty || liveItemOf(b) != null || _comesBack(b));
+
+/// [b]'s item is in the Trash only because it was turned off: on again, it
+/// comes back with [ScoreMarks.changed].
+bool _comesBack(Bookmark b) =>
+    _putAway.contains(b.item) && Library.shared.scoreByUid(b.item) != null;
 
 /// The item made from [b], if the library has it (not in the Trash).
 Score? liveItemOf(Bookmark b) {
@@ -234,10 +239,7 @@ Score? liveItemOf(Bookmark b) {
 /// Turns [b]'s own item on or off. On again after its item was deleted, it
 /// gets a new one. Call [ScoreMarks.changed] after.
 void setOwnItem(Bookmark b, {required bool on}) {
-  if (on &&
-      b.item.isNotEmpty &&
-      liveItemOf(b) == null &&
-      !_putAway.contains(b.item)) {
+  if (on && b.item.isNotEmpty && liveItemOf(b) == null && !_comesBack(b)) {
     b.item = '';
   }
   b.ownItem = on;

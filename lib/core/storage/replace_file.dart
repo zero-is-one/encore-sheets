@@ -15,12 +15,18 @@ const _done = '.done.tmp';
 /// The new file is written beside it, then renamed over it. Windows doesn't
 /// rename over a file that's open (a PDF in the reader): it's written over
 /// then, with a copy of the old one kept until that's done
-/// ([finishReplacing] puts it back).
-Future<void> replaceFile(File file, Uint8List bytes) async {
+/// ([finishReplacing] puts it back). [check], called once the new one is
+/// written, throws when it isn't wanted any more.
+Future<void> replaceFile(
+  File file,
+  Uint8List bytes, {
+  void Function()? check,
+}) async {
   await file.parent.create(recursive: true);
   final made = File('${file.path}$_new');
   try {
     await made.writeAsBytes(bytes, flush: true);
+    check?.call();
     try {
       await made.rename(file.path);
     } on FileSystemException {

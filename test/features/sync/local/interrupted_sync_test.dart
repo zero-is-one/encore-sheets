@@ -7,6 +7,9 @@ import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/library/library_import.dart';
 import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/features/reader/annotation/layers/shared_layers.dart';
+import 'package:encore_sheets/features/reader/marks/button_score.dart';
+import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/sync/local/applier.dart';
 import 'package:encore_sheets/features/sync/local/local_side.dart';
 import 'package:encore_sheets/features/sync/model/snapshot.dart';
@@ -128,6 +131,56 @@ void main() {
     expect(AppStorage.read('ink/${one.id}'), isNotNull);
     expect({for (final s in lib.scores) s.id}, hasLength(3));
     expect(AppStorage.read('score_ids')!.keys, ['erased']);
+  });
+
+  test('a sync that stopped has the layers of its markings, and buttons that '
+      'open a score paired by it', () async {
+    addTearDown(SharedLayers.reset);
+    final mine = await Library.shared.importPdf(
+      pdfOf('Mine'),
+      fileName: 'Mine.pdf',
+      pages: 1,
+    );
+    final holder = await Library.shared.importPdf(
+      pdfOf('Holder'),
+      fileName: 'Holder.pdf',
+      pages: 1,
+    );
+    ScoreMarks.of(holder.id)
+      ..buttons.add(
+        PageButton(
+          page: 0,
+          at: const Offset(0.5, 0.5),
+          label: '',
+          action: ButtonAction.openScore,
+          value: formatScoreAt(mine.uid, 0),
+        ),
+      )
+      ..changed();
+    await expectLater(
+      LocalApplier(
+        files: (_) => throw const FileSystemException('full'),
+        fingerprints: LocalSide().fingerprints,
+      ).apply(
+        SidePlan()
+          ..layers.addAll({'7001': 'Cues'})
+          ..ops.addAll([
+            ReUid(from: mine.uid, to: 'uid-theirs'),
+            incoming('New'),
+          ]),
+      ),
+      throwsA(isA<FileSystemException>()),
+    );
+    await AppStorage.flush();
+    ScoreMarks.clearCache();
+    expect(Library.shared.byId(mine.id).uid, 'uid-theirs');
+    expect(
+      scoreNamed(parseScoreAt(ScoreMarks.of(holder.id).buttons.single.value))
+          ?.id,
+      mine.id,
+    );
+    expect(SharedLayers.byId(7001)?.name, 'Cues');
+    expect('${AppStorage.read('prefs')?['layers']}', contains('Cues'));
   });
 
   test('syncs that stop before a PDF is replaced leave no copy of it, and the '

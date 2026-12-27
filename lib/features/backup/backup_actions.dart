@@ -9,6 +9,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../app.dart';
 import '../../core/known_problem.dart';
 import '../../core/library/library.dart';
+import '../../core/library/pick_files.dart';
 import '../../core/pdf/open_documents.dart';
 import '../../core/storage/backup.dart';
 import '../../core/storage/library_lock.dart';
@@ -180,7 +181,7 @@ void _drop(File spare) {
 
 /// Asks for a backup file; null when cancelled.
 Future<File?> pickBackup() async {
-  final f = await openFile(acceptedTypeGroups: const [_zip]);
+  final f = await pickFile(const [_zip]);
   return f == null ? null : File(f.path);
 }
 

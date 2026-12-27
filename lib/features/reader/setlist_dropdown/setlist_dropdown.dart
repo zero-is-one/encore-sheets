@@ -248,6 +248,7 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
       if (!_saving) {
         _openSlot = _setlist.slotNear(_openId, _openSlot);
         _followOrder();
+        _leaveTrashed();
       }
       _order = _setlist.scoreIds;
     });

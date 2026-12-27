@@ -1,5 +1,7 @@
 import 'package:file_selector/file_selector.dart';
 
+import '../../../core/library/pdf_sources.dart';
+
 /// What kind of file an import reads.
 enum ImportKind {
   pdf,
@@ -135,7 +137,7 @@ String _trimmed(String name) => name.replaceAll(RegExp(r'[\s_\-.()#]+$'), '');
 
 /// The units [files] import as, in the order picked. With [joinImages],
 /// images whose names differ only by a number ("song_1.jpg",
-/// "song_2.jpg") become one unit, in number order, after the one named the
+/// "song_2.jpg") and that come from one folder become one unit, in number order, after the one named the
 /// same without a number ("song.jpg"), if there is; every other file is a
 /// unit of its own.
 List<ImportUnit> importUnits(List<XFile> files, {required bool joinImages}) {
@@ -163,6 +165,13 @@ List<ImportUnit> importUnits(List<XFile> files, {required bool joinImages}) {
 
 typedef _Numbered = List<({XFile file, String shared, BigInt number})>;
 
+/// What tells the images named [shared] in [f]'s folder from those named so
+/// in another: only the cloud browser takes files from several.
+String _groupKey(XFile f, String shared) {
+  final from = fileSources[f];
+  return [from?.account, from?.folder, shared.toLowerCase()].join('\n');
+}
+
 /// The images of [files] that belong together, each group in number order.
 List<_Numbered> _numberedGroups(List<XFile> files) {
   final groups = <String, _Numbered>{};
@@ -170,7 +179,7 @@ List<_Numbered> _numberedGroups(List<XFile> files) {
   for (final f in files) {
     if (ImportKind.of(f.name) != ImportKind.image) continue;
     if (numberedName(f.name) case (:final shared, :final number)) {
-      groups.putIfAbsent(shared.toLowerCase(), () => []).add((
+      groups.putIfAbsent(_groupKey(f, shared), () => []).add((
         file: f,
         shared: shared,
         number: number,
@@ -184,7 +193,7 @@ List<_Numbered> _numberedGroups(List<XFile> files) {
   /// after that. False when there is none.
   bool goesFirst(XFile f) {
     final shared = _trimmed(stemOf(f.name));
-    final group = groups[shared.toLowerCase()];
+    final group = groups[_groupKey(f, shared)];
     if (group == null) return false;
     group.add((file: f, shared: shared, number: -BigInt.one));
     return true;

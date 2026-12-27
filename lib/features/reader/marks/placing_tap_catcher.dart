@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
+import 'fingers_on_pages.dart';
 
 /// Over one page while the Buttons editor places a jump:
 /// where a finger lifts is the spot, reported to [onPlace] in page
@@ -24,7 +25,6 @@ class _PlacingTapCatcherState extends State<PlacingTapCatcher> {
   static const _size = 110.0;
   static const _lift = 90.0;
 
-  final _down = <int>{};
   int? _finger;
   bool _cancelled = false;
   Offset? _start;
@@ -38,16 +38,16 @@ class _PlacingTapCatcherState extends State<PlacingTapCatcher> {
   }
 
   void _pointerDown(PointerDownEvent e) {
-    _down.add(e.pointer);
-    if (_down.length > 1) {
-      _cancelled = true;
-      _hideLoupe();
-      return;
-    }
+    if (!fingersOnPages.land(e.pointer, _cancel)) return;
     _finger = e.pointer;
     _cancelled = false;
     _start = e.position;
     if (e.kind == PointerDeviceKind.touch) _showLoupe(e.position);
+  }
+
+  void _cancel() {
+    _cancelled = true;
+    _hideLoupe();
   }
 
   void _pointerMove(PointerMoveEvent e) {
@@ -62,11 +62,12 @@ class _PlacingTapCatcherState extends State<PlacingTapCatcher> {
   }
 
   void _pointerUp(PointerUpEvent e) {
-    _down.remove(e.pointer);
+    fingersOnPages.lift(e.pointer);
     if (e.pointer != _finger) return;
     _finger = null;
     _hideLoupe();
-    if (_cancelled) return;
+    // The page may have gone under the finger.
+    if (_cancelled || !mounted) return;
     final box = context.findRenderObject();
     if (box is! RenderBox || !box.hasSize) return;
     final local = box.globalToLocal(e.position);
@@ -79,7 +80,7 @@ class _PlacingTapCatcherState extends State<PlacingTapCatcher> {
   }
 
   void _pointerCancel(PointerCancelEvent e) {
-    _down.remove(e.pointer);
+    fingersOnPages.lift(e.pointer);
     if (e.pointer != _finger) return;
     _finger = null;
     _hideLoupe();

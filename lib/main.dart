@@ -30,6 +30,7 @@ import 'features/present/presenter.dart';
 import 'features/reader/annotation/stamps/stamps.dart';
 import 'features/reader/annotation/stylus/pen_hover.dart';
 import 'features/reader/annotation/stylus/pencil_gestures.dart';
+import 'features/reader/marks/button_files.dart';
 import 'features/reader/search/page_text_index.dart';
 import 'features/reader/settings/general_settings.dart';
 import 'features/reader/settings/prefs_store.dart';
@@ -139,6 +140,8 @@ void _startServices() {
   // Reads the printed text of scores into the search index, in the
   // background.
   PageTextIndex.start();
+  // Files of "Open file" buttons that are gone.
+  unawaited(_guard('clearing old button files', ButtonFiles.clearUnused));
   // A snapshot a day, after checking the library for damage.
   DailySnapshot.start();
   // Saves changes to each backup place, and what a restore still has to

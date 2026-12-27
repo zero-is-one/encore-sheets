@@ -36,6 +36,9 @@ dependencies:
   intl: ^0.20.3
   material_ui: ^1.1.0
   pdfrx: ^3.2.0
+  # The PDF engine pdfrx is made on, for what pdfrx has no call for (fitting
+  # pages to the paper: lib/features/share/print_sheets.dart). BSD-3-Clause.
+  pdfium_dart: ^0.4.4
   google_fonts: ^9.0.0
   flutter_tabler_icons: ^1.43.0
   path_provider: ^2.1.6

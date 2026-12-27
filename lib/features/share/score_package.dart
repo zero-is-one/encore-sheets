@@ -108,7 +108,8 @@ Future<Uint8List> setlistPackage(Setlist l) async {
     jsonEncode({
       'format': 'encoresetlist',
       'version': 1,
-      'setlist': l.toJson()
+      // Nor any that are in the Trash.
+      'setlist': l.withoutTrashed.toJson()
         ..remove('stickies')
         ..remove('notesColor'),
       // Which of its scores are in the file: others were gone already.

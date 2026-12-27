@@ -16,7 +16,7 @@ Future<GrayPicture> withoutDotLeaders(GrayPicture picture) => Isolate.run(() {
   );
 });
 
-/// A mark no larger than a dot can be.
+/// A mark on the page: a dot, or a letter.
 class _Dot {
   _Dot(this.left, this.top, this.right, this.bottom);
 
@@ -27,7 +27,8 @@ class _Dot {
 
   double get x => (left + right) / 2;
   double get y => (top + bottom) / 2;
-  int get size => math.max(right - left, bottom - top) + 1;
+  int get height => bottom - top + 1;
+  int get size => math.max(right - left + 1, height);
 }
 
 /// As few dots as make a leader; "..." ends a title.
@@ -35,7 +36,7 @@ const _least = 5;
 
 Uint8List eraseDotLeaders(Uint8List gray, int width, int height) {
   final ink = PageInk.of(PageGrey(width, height, gray));
-  final dots = _smallMarks(ink, width, height, math.max(4, width ~/ 110));
+  final (:dots, :all) = _marks(ink, width, height, math.max(4, width ~/ 110));
   final out = Uint8List.fromList(gray);
   // By rows as tall as a dot may stray, so its neighbors are found quickly.
   final band = math.max(4, width ~/ 200);
@@ -59,7 +60,7 @@ Uint8List eraseDotLeaders(Uint8List gray, int width, int height) {
         if (across <= d.size || across > reach) continue;
         if (step != null && across < step * 0.6) continue;
         if ((o.y - d.y).abs() > math.max(2, d.size * 0.6)) continue;
-        if (o.size > d.size * 2 || d.size > o.size * 2) continue;
+        if ((o.size - d.size).abs() > math.max(2, d.size * 0.25)) continue;
         if (best == null || o.x < best.x) best = o;
       }
     }
@@ -80,7 +81,7 @@ Uint8List eraseDotLeaders(Uint8List gray, int width, int height) {
       chain.add(o);
       at = o;
     }
-    if (chain.length < _least) continue;
+    if (chain.length < _least || !_isLeader(chain, all, width)) continue;
     used.addAll(chain);
     for (final c in chain) {
       _paper(out, width, height, c);
@@ -89,10 +90,37 @@ Uint8List eraseDotLeaders(Uint8List gray, int width, int height) {
   return out;
 }
 
-/// The marks on the page at most [most] pixels across and down.
-List<_Dot> _smallMarks(PageInk ink, int width, int height, int most) {
+/// Whether [chain] is dots: the letters and numbers on its line are several
+/// times as tall. In small print, a row of letters like "moon" is a chain
+/// too, and nothing beside it is even twice its height.
+bool _isLeader(List<_Dot> chain, List<_Dot> all, int width) {
+  final first = chain.first, last = chain.last;
+  final size = ([for (final d in chain) d.size]..sort())[chain.length ~/ 2];
+  final slope = (last.y - first.y) / (last.x - first.x);
+  final reach = width / 4;
+  final own = chain.toSet();
+  final heights = [
+    for (final m in all)
+      if (m.x > first.x - reach && m.x < last.x + reach && !own.contains(m))
+        if (first.y + slope * (m.x - first.x) case final y
+            when m.top < y && m.bottom > y - size)
+          m.height,
+  ]..sort();
+  // Alone on its line.
+  if (heights.isEmpty) return size <= math.max(4, width ~/ 200);
+  return heights[heights.length * 9 ~/ 10] > size * 2.4;
+}
+
+/// The marks on the page, and those at most [most] pixels across and down.
+({List<_Dot> dots, List<_Dot> all}) _marks(
+  PageInk ink,
+  int width,
+  int height,
+  int most,
+) {
   final seen = Uint8List(width * height);
-  final out = <_Dot>[];
+  final dots = <_Dot>[];
+  final all = <_Dot>[];
   final stack = <int>[];
   for (var y = 0; y < height; y++) {
     for (var x = 0; x < width; x++) {
@@ -127,12 +155,15 @@ List<_Dot> _smallMarks(PageInk ink, int width, int height, int most) {
         }
       }
       final w = r - l + 1, h = b - t + 1;
+      final mark = _Dot(l, t, r, b);
+      // Not a frame or a picture.
+      if (h <= most * 8) all.add(mark);
       if (w <= most && h <= most && count > 1 && w <= h * 2.5 && h <= w * 2.5) {
-        out.add(_Dot(l, t, r, b));
+        dots.add(mark);
       }
     }
   }
-  return out;
+  return (dots: dots, all: all);
 }
 
 /// Paints [d] over with the paper around it.

@@ -12,7 +12,9 @@ import '../../core/csv_file.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/models/score.dart';
 import '../../core/models/setlist.dart';
+import '../../core/system_share.dart';
 import 'page_choice.dart';
+import 'print_sheets.dart';
 import 'score_columns.dart';
 import 'score_package.dart';
 import 'share_export.dart';
@@ -160,13 +162,13 @@ class ShareJob {
   Future<void> share(AppLocalizations l10n, {Rect? origin}) =>
       AppWork.during(() async {
         if (format == ShareFormat.textList) {
-          await SharePlus.instance.share(
+          await systemShare(
             ShareParams(text: text(l10n), sharePositionOrigin: origin),
           );
           return;
         }
         final all = files(l10n);
-        await SharePlus.instance.share(
+        await systemShare(
           ShareParams(
             files: [
               for (final f in all)
@@ -214,10 +216,14 @@ class ShareJob {
   });
 
   /// Opens the system print dialog.
-  Future<void> print(AppLocalizations l10n) => Printing.layoutPdf(
-    name: files(l10n).first.name.replaceFirst(RegExp(r'\.pdf$'), ''),
-    onLayout: (_) => pdf(),
-  );
+  Future<void> print(AppLocalizations l10n) {
+    // Asked for again each time another paper is picked: made once.
+    late final made = pdf();
+    return Printing.layoutPdf(
+      name: files(l10n).first.name.replaceFirst(RegExp(r'\.pdf$'), ''),
+      onLayout: (paper) async => fitToPaper(await made, paper),
+    );
+  }
 }
 
 /// Saving asks for a place with the computer's own window; on a tablet the

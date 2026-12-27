@@ -12,6 +12,7 @@ import 'package:encore_sheets/features/reader/widgets/reader_popover_layer.dart'
 import 'package:encore_sheets/features/setlists/setlist_editor_screen.dart';
 import 'package:encore_sheets/features/share/share_card.dart';
 import 'package:encore_sheets/features/trash/trash_card.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -279,10 +280,11 @@ void main() {
     await openDropdown(tester);
     await openPieceMenu(tester, 'Delete');
     expect(Library.shared.isTrashed(pieces[1].id), isTrue);
-    expect(saved(), isNot(contains(pieces[1].id)));
+    // It keeps its place, for when it's recovered.
+    expect(saved(), setlist.scoreIds);
     var at = reading(tester);
     expect(at.score.id, pieces[2].id);
-    expect(at.setlistSlot, 1);
+    expect(at.setlistSlot, 2);
     expect(at.page, 0);
     expect(find.byType(SetlistDropdown), findsNothing);
 
@@ -293,6 +295,35 @@ void main() {
     at = reading(tester);
     expect(at.score.id, pieces[2].id);
     expect(at.setlistSlot, 2);
+    await close(tester);
+  });
+
+  testWidgets('pieces deleted elsewhere are turned past, the open one once '
+      'it is left, and come back when recovered', (tester) async {
+    await openReader(tester);
+    Future<void> turn(LogicalKeyboardKey key) async {
+      await tester.sendKeyEvent(key);
+      await settle(tester);
+    }
+
+    Library.shared.trashScores([pieces[1].id, pieces[2].id]);
+    await settle(tester);
+    expect(reading(tester).score.id, pieces[1].id);
+    expect(reading(tester).page, 7);
+    for (var i = 0; i < 3; i++) {
+      await turn(LogicalKeyboardKey.pageDown);
+    }
+    expect(reading(tester).score.id, pieces[3].id);
+    expect(reading(tester).setlistSlot, 3);
+    await turn(LogicalKeyboardKey.pageUp);
+    expect(reading(tester).score.id, pieces[0].id);
+
+    Library.shared.recover(pieces[1].id);
+    await settle(tester);
+    await turn(LogicalKeyboardKey.pageDown);
+    expect(reading(tester).score.id, pieces[1].id);
+    expect(reading(tester).setlistSlot, 1);
+    expect(saved(), setlist.scoreIds);
     await close(tester);
   });
 
@@ -341,7 +372,7 @@ void main() {
       Library.shared.saveSetlist(setlist.copyWith(scoreIds: [pieces[1].id]));
       await settle(tester);
       await openPieceMenu(tester, item);
-      expect(saved(), isEmpty);
+      expect(Library.shared.setlistById(setlist.id)!.scores, isEmpty);
       final at = reading(tester);
       expect(at.setlist, isNull);
       if (item == 'Delete') {
