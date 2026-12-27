@@ -4,6 +4,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/csv_file.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -70,11 +71,11 @@ class _ExportDialogState extends State<ExportDialog> {
     from: csvSpanStart(CsvSpan.days90, _today, _first),
     to: _today,
   );
-  PracticeCsv? _made;
+  CsvFile? _made;
   bool _busy = false;
 
   /// The file as chosen, made again only when that changes.
-  PracticeCsv get _file =>
+  CsvFile get _file =>
       _made ??= practiceCsv(context.l10n, _choice, widget.logs);
 
   void _choose(CsvChoice choice) => setState(() {

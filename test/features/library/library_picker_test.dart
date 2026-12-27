@@ -55,6 +55,35 @@ void main() {
     expect(find.text('Delete library…'), findsNothing);
   });
 
+  testWidgets('Share score list… offers all scores, or those found', (
+    tester,
+  ) async {
+    await _pump(tester);
+    final all = Library.shared.scores.length;
+    await _openMenu(tester);
+    await tester.tap(find.text('Share score list…'));
+    await tester.pumpAndSettle();
+    expect(find.text('Share $all rows'), findsOneWidget);
+    // The list isn't narrowed: nothing to choose.
+    expect(find.text('All $all'), findsNothing);
+    await tester.tap(find.byTooltip('Close').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Search'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'prelude');
+    await tester.pumpAndSettle();
+    await _openMenu(tester);
+    await tester.tap(find.text('Share score list…'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('All $all'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Filtered'));
+    await tester.pumpAndSettle();
+    expect(find.text('Share $all rows'), findsNothing);
+    expect(find.textContaining(RegExp(r'^Share \d+ rows?$')), findsOneWidget);
+  });
+
   testWidgets("a score window's menu only shows the libraries", (tester) async {
     WindowMode.scoreWindow = true;
     addTearDown(() => WindowMode.scoreWindow = false);

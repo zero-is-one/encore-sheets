@@ -3942,27 +3942,11 @@
   },
   "toolsPrint": "Print",
   "@toolsPrint": {
-    "description": "Tools menu: prints the score (opened from a setlist, it first asks whether to print this score or the whole setlist). Also the title of that choice."
-  },
-  "printScopeScore": "This score",
-  "@printScopeScore": {
-    "description": "Print choice (reader opened from a setlist): print only the score that is open."
-  },
-  "printScopeSetlist": "Whole setlist",
-  "@printScopeSetlist": {
-    "description": "Print choice (reader opened from a setlist): print every score of the setlist, in order, as one job."
-  },
-  "printIncludeMarkings": "Include markings",
-  "@printIncludeMarkings": {
-    "description": "Switch in the print choice (always shown; remembers the last answer): print the pages with your ink, text and stamps on them (off prints the clean sheet music)."
-  },
-  "printLayersHeading": "LAYERS TO PRINT",
-  "@printLayersHeading": {
-    "description": "Label over the layers of markings (Teacher, Fingering…) to tick in the print dialog. Uppercase"
+    "description": "Tools menu: opens the Print card for the score."
   },
   "printPages": "{count, plural, =1{Print 1 page} other{Print {count} pages}}",
   "@printPages": {
-    "description": "Button in the print choice that opens the system print dialog; says how many pages will be printed.",
+    "description": "Print card: button that opens the system print dialog; says how many pages will be printed.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -9380,53 +9364,21 @@
       }
     }
   },
-  "shareFormatMarkedPdf": "PDF with markings",
-  "@shareFormatMarkedPdf": {
-    "description": "Share card: title of the format option that shares a score as a PDF including the user's markings."
-  },
-  "shareFormatMarkedPdfDescription": "Pages as you see them, with your markings",
-  "@shareFormatMarkedPdfDescription": {
-    "description": "Share card: one-line description under 'PDF with markings'. Keep short: one line."
-  },
-  "shareFormatCleanPdf": "Clean PDF",
-  "@shareFormatCleanPdf": {
-    "description": "Share card: title of the format option that shares the original PDF without markings."
-  },
-  "shareFormatCleanPdfDescription": "The original pages, without your markings",
-  "@shareFormatCleanPdfDescription": {
-    "description": "Share card: one-line description under 'Clean PDF'. Keep short: one line."
-  },
   "shareFormatEncoreFile": "Encore file",
   "@shareFormatEncoreFile": {
     "description": "Share card: format that sends the score as an Encore file (.encorescore) with its markings still editable. 'Encore' is the app name."
   },
-  "shareFormatEncoreFileDescription": "Score with markings others can keep editing in Encore",
+  "shareFormatEncoreFileDescription": "Others can open and edit it in Encore",
   "@shareFormatEncoreFileDescription": {
     "description": "Share card: one-line description under 'Encore file'. 'Encore' is the app name. Keep short: one line."
   },
   "shareFormatTextList": "Text list",
   "@shareFormatTextList": {
-    "description": "Share card (setlist): title of the format option that shares the setlist as plain text."
+    "description": "Share card: format that sends the scores’ titles as plain text."
   },
-  "shareFormatTextListDescription": "Titles, composers and timings as plain text",
+  "shareFormatTextListDescription": "Titles, composers and timings",
   "@shareFormatTextListDescription": {
     "description": "Share card (setlist): one-line description under 'Text list'. Keep short: one line."
-  },
-  "shareFormatCombinedPdf": "Combined PDF",
-  "@shareFormatCombinedPdf": {
-    "description": "Share card (setlist): title of the format option that joins every score of the setlist into one PDF."
-  },
-  "shareFormatCombinedPdfDescription": "Every score in setlist order, in one file",
-  "@shareFormatCombinedPdfDescription": {
-    "description": "Share card (setlist): one-line description under 'Combined PDF'. Keep short: one line."
-  },
-  "shareFormatPackage": "Package",
-  "@shareFormatPackage": {
-    "description": "Share card (setlist): title of the format option that shares an Encore setlist package file (scores, order and markings)."
-  },
-  "shareFormatPackageDescription": "Scores, order and markings in one Encore file",
-  "@shareFormatPackageDescription": {
-    "description": "Share card (setlist): one-line description under 'Package'. 'Encore' is the app name. Keep short: one line."
   },
   "shareTextLineTitle": "{position}. {title}",
   "@shareTextLineTitle": {
@@ -9462,33 +9414,23 @@
   "@shareCouldNotShare": {
     "description": "Toast when building or sharing the file failed."
   },
-  "shareCouldNotPrint": "Could not print: ",
-  "@shareCouldNotPrint": {
-    "description": "Toast when opening the print dialog failed."
-  },
-  "shareScoreEyebrow": "SHARE SCORE",
-  "@shareScoreEyebrow": {
-    "description": "Share card: small all-caps label above the score's title."
-  },
-  "shareSetlistEyebrow": "SHARE SETLIST",
-  "@shareSetlistEyebrow": {
-    "description": "Share card: small all-caps label above the setlist's name."
+  "sharePrintFailed": "Could not print. {error}",
+  "@sharePrintFailed": {
+    "description": "Toast when printing failed. The placeholder is a plain sentence saying what went wrong and what to do next.",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "The disk is full"
+      }
+    }
   },
   "shareTargetScore": "This score",
   "@shareTargetScore": {
-    "description": "Share card, when the score is open from a setlist: tab that shares just the open score."
+    "description": "Share and Print cards, when the score is open from a setlist: choice of just the open score."
   },
   "shareTargetSetlist": "Setlist",
   "@shareTargetSetlist": {
-    "description": "Share card, when the score is open from a setlist: tab that shares the whole setlist instead."
-  },
-  "shareLayersHeading": "LAYERS TO SEND",
-  "@shareLayersHeading": {
-    "description": "Label over the layers of markings (Teacher, Fingering…) to tick for the shared PDF, on the Share card. Uppercase"
-  },
-  "sharePagesHeading": "PAGES",
-  "@sharePagesHeading": {
-    "description": "Share card: small all-caps label above the Pages row (All pages, This page, From–to)."
+    "description": "Share and Print cards, when the score is open from a setlist: choice of the whole setlist."
   },
   "sharePagesAll": "All pages",
   "@sharePagesAll": {
@@ -9544,17 +9486,276 @@
       }
     }
   },
-  "shareFormatHeading": "FORMAT",
-  "@shareFormatHeading": {
-    "description": "Share card: all-caps section heading above the list of formats."
-  },
   "sharePreparing": "Preparing…",
   "@sharePreparing": {
     "description": "Share card: label of the Share button while the file is being built."
   },
-  "shareShareButton": "Share…",
-  "@shareShareButton": {
-    "description": "Share card: main button that builds the file and opens the system share sheet."
+  "shareTitle": "Share {name}",
+  "@shareTitle": {
+    "description": "Share card: its title. {name} is the score or setlist being shared.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Messiah"
+      }
+    }
+  },
+  "shareTitleScores": "{count, plural, =1{Share 1 score} other{Share {count} scores}}",
+  "@shareTitleScores": {
+    "description": "Share card: its title when several selected scores are shared.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareTitleList": "Share score list",
+  "@shareTitleList": {
+    "description": "Share card: its title when the list of the library’s scores is shared as a spreadsheet."
+  },
+  "shareListMenu": "Share score list…",
+  "@shareListMenu": {
+    "description": "Library menu in the Scores list: opens the Share card to send the list of scores (titles, composers, keys…) as a spreadsheet."
+  },
+  "printTitle": "Print {name}",
+  "@printTitle": {
+    "description": "Print card: its title. {name} is the score or setlist being printed.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Messiah"
+      }
+    }
+  },
+  "shareLineWhat": "What",
+  "@shareLineWhat": {
+    "description": "Share and Print cards: name of the line that says what goes out, this score or the whole setlist. Keep short."
+  },
+  "shareLineScores": "Scores",
+  "@shareLineScores": {
+    "description": "Share card for the score list: name of the line that says which scores go in, all of them or the ones that match the filters. Keep short."
+  },
+  "shareScoresAll": "All {count}",
+  "@shareScoresAll": {
+    "description": "Share card for the score list: choice of every score in the library, with how many there are. Keep short.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareScoresFiltered": "Filtered {count}",
+  "@shareScoresFiltered": {
+    "description": "Share card for the score list: choice of just the scores that match the search and filters in the Scores list, with how many there are. Keep short.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareLineFormat": "Format",
+  "@shareLineFormat": {
+    "description": "Share card: name of the line that says what kind of file is made. Keep short."
+  },
+  "shareLinePages": "Pages",
+  "@shareLinePages": {
+    "description": "Share and Print cards: name of the line that says which pages of the score go out. Also a column of the score list spreadsheet: how many pages each score has. Keep short."
+  },
+  "shareLineFiles": "Files",
+  "@shareLineFiles": {
+    "description": "Share card for several scores: name of the line that says whether one PDF is made or one for each score. Keep short."
+  },
+  "shareLineMarkings": "Markings",
+  "@shareLineMarkings": {
+    "description": "Share and Print cards: name of the line that says which layers of markings go on the pages. Also a column of the score list spreadsheet: whether a score is marked. Keep short."
+  },
+  "shareLineColumns": "Columns",
+  "@shareLineColumns": {
+    "description": "Share card: name of the line that says which columns the spreadsheet has. Keep short."
+  },
+  "shareFormatPdf": "PDF",
+  "@shareFormatPdf": {
+    "description": "Share card: format that makes a PDF."
+  },
+  "shareFormatPdfDescription": "Pages, with the markings you choose",
+  "@shareFormatPdfDescription": {
+    "description": "Share card: one-line description under ‘PDF’. Keep short: one line."
+  },
+  "shareFormatSpreadsheet": "Spreadsheet",
+  "@shareFormatSpreadsheet": {
+    "description": "Share card: format that makes a CSV file listing the scores, which any spreadsheet app opens."
+  },
+  "shareFormatSpreadsheetDescription": "A row for each score, to sort or print",
+  "@shareFormatSpreadsheetDescription": {
+    "description": "Share card: one-line description under ‘Spreadsheet’. Keep short: one line."
+  },
+  "shareFilesOne": "All in one",
+  "@shareFilesOne": {
+    "description": "Share card, Files line: every score in one PDF. Keep short."
+  },
+  "shareFilesEach": "One each",
+  "@shareFilesEach": {
+    "description": "Share card, Files line: a PDF for each score. Keep short."
+  },
+  "shareAll": "All",
+  "@shareAll": {
+    "description": "Share and Print cards, Markings and Columns lines: every one is on. Also the button that switches every one on. Keep short."
+  },
+  "shareChosen": "{count} chosen",
+  "@shareChosen": {
+    "description": "Share and Print cards, Markings and Columns lines: how many are on, when it is some of them. Keep short.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareVisible": "Visible",
+  "@shareVisible": {
+    "description": "Share and Print cards, Markings menu: button that switches on just the layers shown in the reader. Keep short."
+  },
+  "shareUsual": "Usual",
+  "@shareUsual": {
+    "description": "Share card, Columns menu: button that goes back to the columns chosen at first. Keep short."
+  },
+  "shareLayerHidden": "Hidden in the reader",
+  "@shareLayerHidden": {
+    "description": "Share and Print cards, Markings menu: small line under a layer of markings that isn’t shown in the reader. Keep short."
+  },
+  "shareMarkingsPasted": "Cut and pasted music",
+  "@shareMarkingsPasted": {
+    "description": "Share and Print cards, Markings menu: switch, beside the layers of markings, for pieces of the printed music the user cut out or pasted onto a page. Off, the pages are as they were in the PDF."
+  },
+  "sharePagesBetween": "to",
+  "@sharePagesBetween": {
+    "description": "Share and Print cards: the word between the first and last page number of a range, each in a box (‘48 to 96’)."
+  },
+  "sharePagesSays": "{from} to {to} of {total}",
+  "@sharePagesSays": {
+    "description": "Share and Print cards, Pages line: the range of pages chosen and how many the score has. Keep short.",
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sharePdfs": "{count, plural, =1{Share 1 PDF} other{Share {count} PDFs}}",
+  "@sharePdfs": {
+    "description": "Share card: main button when a PDF is made for each score.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareRows": "{count, plural, =1{Share 1 row} other{Share {count} rows}}",
+  "@shareRows": {
+    "description": "Share card: main button when a spreadsheet is made; {count} is how many scores it lists.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareTextListGo": "Share text list",
+  "@shareTextListGo": {
+    "description": "Share card: main button when the scores are listed as plain text."
+  },
+  "shareEncoreFiles": "{count, plural, =1{Share Encore file} other{Share {count} Encore files}}",
+  "@shareEncoreFiles": {
+    "description": "Share card: main button when Encore files are made. ‘Encore’ is the app name.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareSaveFile": "Save to a file",
+  "@shareSaveFile": {
+    "description": "Share card, on computers: tooltip of the button beside Share that saves the file in a folder."
+  },
+  "shareSaved": "Saved {name}",
+  "@shareSaved": {
+    "description": "Toast after saving a file from the Share card.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Messiah.pdf"
+      }
+    }
+  },
+  "shareSavedFiles": "{count, plural, =1{Saved 1 file} other{Saved {count} files}}",
+  "@shareSavedFiles": {
+    "description": "Toast after saving several files from the Share card in a folder.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareSaveFailed": "Could not save. {error}",
+  "@shareSaveFailed": {
+    "description": "Toast when a file from the Share card couldn’t be made or saved. The placeholder is a plain sentence saying what went wrong and what to do next.",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "The disk is full"
+      }
+    }
+  },
+  "shareTextTimed": "{line} ({time})",
+  "@shareTextTimed": {
+    "description": "One line of a list shared as plain text, with how long the score takes. {line} is its number, title and composer.",
+    "placeholders": {
+      "line": {
+        "type": "String",
+        "example": "1. Prelude in C Major — J. S. Bach"
+      },
+      "time": {
+        "type": "String",
+        "example": "2:50"
+      }
+    }
+  },
+  "shareListFileName": "Scores {date}",
+  "@shareListFileName": {
+    "description": "File name (without .csv or .pdf) of a list of scores, or of several scores in one file. {date} is like 2026-12-27.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "2026-12-27"
+      }
+    }
+  },
+  "shareColumnNumber": "No.",
+  "@shareColumnNumber": {
+    "description": "Column of a setlist’s spreadsheet: the score’s place in the setlist. Short for number."
+  },
+  "shareColumnLastPlayed": "Last played",
+  "@shareColumnLastPlayed": {
+    "description": "Column of the score list spreadsheet: the day the score was last open."
+  },
+  "shareColumnAdded": "Added",
+  "@shareColumnAdded": {
+    "description": "Column of the score list spreadsheet: the day the score was added."
+  },
+  "shareColumnEdited": "Edited",
+  "@shareColumnEdited": {
+    "description": "Column of the score list spreadsheet: the day the score last changed."
+  },
+  "shareColumnBook": "In book",
+  "@shareColumnBook": {
+    "description": "Column of the score list spreadsheet: the book a piece is in, and its pages there."
+  },
+  "shareColumnYes": "Yes",
+  "@shareColumnYes": {
+    "description": "Cell of the score list spreadsheet, Markings column: the score is marked."
   },
   "presentEyebrow": "THIS SCORE",
   "@presentEyebrow": {
