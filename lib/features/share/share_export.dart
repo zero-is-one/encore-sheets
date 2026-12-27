@@ -25,6 +25,7 @@ import '../reader/annotation/stamps/stamp_images.dart';
 import '../reader/marks/score_marks.dart';
 import '../reader/settings/general_settings.dart';
 import 'page_choice.dart';
+import 'print_sheets.dart';
 import 'score_package.dart';
 import 'share_formats.dart';
 
@@ -299,15 +300,19 @@ Future<void> printScores({
   Setlist? setlist,
   bool markings = true,
   Set<int>? layers,
-}) => Printing.layoutPdf(
-  name: setlist?.name ?? scoreFileName(l10n, score, pages: pages),
-  onLayout: (_) => switch ((setlist, markings)) {
+}) {
+  // Asked for again each time another paper is picked: made once.
+  late final pdf = switch ((setlist, markings)) {
     (final l?, true) => markedSetlistPdf(l, layers: layers),
     (final l?, false) => combinedPdf(l),
     (null, true) => markedPdf(score, pages: pages, layers: layers),
     (null, false) => scorePdfBytes(score, pages: pages),
-  },
-);
+  };
+  return Printing.layoutPdf(
+    name: setlist?.name ?? scoreFileName(l10n, score, pages: pages),
+    onLayout: (paper) async => fitToPaper(await pdf, paper),
+  );
+}
 
 /// Paints page [i]'s boxes cut out of the music (in white) and the music
 /// pasted onto it from other pages, on a canvas of [size].

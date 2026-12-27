@@ -24,7 +24,7 @@ With two pages showing, crop starts on the left page; tap the right page, or pic
 
 ### Print
 
-**Tools** › **Print** asks first which pages to print and whether to **Include markings**, and remembers your answer about the markings. In a setlist it also asks whether to print **This score** or the **Whole setlist**.
+**Tools** › **Print** asks first which pages to print and whether to **Include markings**, and remembers your answer about the markings. In a setlist it also asks whether to print **This score** or the **Whole setlist**. Each page is made to fit the paper you pick, and a wide page is turned to fill it.
 
 - **All pages** prints the whole score.
 - **This page** prints the page you're on. With two pages showing it says **These pages** and prints both.
