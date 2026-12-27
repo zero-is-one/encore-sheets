@@ -6,6 +6,7 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../practice/beat_dot.dart';
+import '../practice/beat_notes.dart';
 import '../practice/practice_tools.dart';
 import 'top_bar_button.dart';
 
@@ -125,7 +126,9 @@ class PracticeButton extends StatelessWidget {
         text: '${m.bpm}',
         mark: _Mark.beat,
         color: amber,
-        tooltip: l10n.toolbarPracticeMetronome(m.bpm),
+        tooltip: m.unit == BeatUnit.quarter
+            ? l10n.toolbarPracticeMetronome(m.bpm)
+            : l10n.toolbarPracticeTempo(m.unit.mark(m.bpm)),
       ),
       PracticeTool.tuner => (
         icon: tool.barIcon,
@@ -180,23 +183,40 @@ class PracticeButton extends StatelessWidget {
     };
   }
 
-  /// The reading in the icon's place, its mark at the corner.
-  Widget _reading(_Face face) => Stack(
-    clipBehavior: Clip.none,
-    children: [
-      Text(
-        face.text!,
-        maxLines: 1,
-        style: EncoreText.sans(
-          size: TextSize.title,
-          weight: FontWeight.w600,
-          height: 1,
-          color: face.color,
-        ),
+  /// The reading in the icon's place, its mark at the corner. A tempo that
+  /// isn't in quarters has its beat's note in front.
+  Widget _reading(_Face face) {
+    final unit = metronome.unit;
+    final noted = face.mark == _Mark.beat && unit != BeatUnit.quarter;
+    final text = Text(
+      face.text!,
+      maxLines: 1,
+      style: EncoreText.sans(
+        size: noted ? TextSize.subhead : TextSize.title,
+        weight: FontWeight.w600,
+        height: 1,
+        color: face.color,
       ),
-      PositionedDirectional(top: -2, end: -7, child: _mark(face.mark, 5)),
-    ],
-  );
+    );
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        if (noted)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            textDirection: TextDirection.ltr,
+            spacing: 3,
+            children: [
+              BeatNotes(count: 1, unit: unit, height: 15, color: face.color),
+              text,
+            ],
+          )
+        else
+          text,
+        PositionedDirectional(top: -2, end: -7, child: _mark(face.mark, 5)),
+      ],
+    );
+  }
 
   Widget _mark(_Mark mark, double size) => switch (mark) {
     _Mark.beat => BeatDot(metronome: metronome, size: size),

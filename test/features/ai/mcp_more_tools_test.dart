@@ -411,6 +411,13 @@ void main() {
         ],
       });
       expect(bad['error'], contains('changes[0]'));
+      expect((got['metronome']! as Map)['beat'], 'quarter');
+      final quarters = await client.tool('update_practice_settings', token, {
+        'changes': [
+          {'id': s.id, 'beat': 'dotted_quarter'},
+        ],
+      });
+      expect(quarters['error'], contains('6/8'));
     },
   );
 

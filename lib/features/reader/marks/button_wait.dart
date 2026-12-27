@@ -9,18 +9,27 @@ import 'score_marks.dart';
 /// A wait to count down: [count] seconds or beats, each [step] long.
 typedef WaitLength = ({int count, Duration step});
 
-/// [b]'s wait. Bars are counted at the button's own tempo if it sets one,
-/// else the metronome's, and in the metronome's beats per bar.
+/// The tempo button [b] sets, and whether it's in dotted quarters where the
+/// time signature has the choice; the metronome's own when it's blank.
+({int bpm, bool dotted}) buttonTempo(PageButton b, Metronome metronome) =>
+    switch (int.tryParse(b.value.trim())) {
+      final own? when b.action == ButtonAction.tempo => (
+        bpm: own.clamp(Metronome.minBpm, Metronome.maxBpm),
+        dotted: b.dottedBeat,
+      ),
+      _ => (bpm: metronome.bpm, dotted: metronome.dottedBeat),
+    };
+
+/// [b]'s wait. Bars are counted at the button's own tempo and in its beats
+/// if it sets one, else the metronome's.
 WaitLength waitLength(PageButton b, Metronome metronome) {
   if (b.waitUnit == WaitUnit.seconds) {
     return (count: b.wait, step: const Duration(seconds: 1));
   }
-  final own = b.action == ButtonAction.tempo
-      ? int.tryParse(b.value.trim())
-      : null;
-  final bpm = (own ?? metronome.bpm).clamp(Metronome.minBpm, Metronome.maxBpm);
+  final (:bpm, :dotted) = buttonTempo(b, metronome);
+  final meter = metronome.meter;
   return (
-    count: b.wait * metronome.beatsPerBar,
+    count: b.wait * BeatUnit.of(meter, dotted: dotted).beatsIn(meter),
     step: Duration(microseconds: 60000000 ~/ bpm),
   );
 }

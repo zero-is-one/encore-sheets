@@ -3,27 +3,29 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_theme.dart';
+import 'beat_unit.dart';
 
 /// One beat split into [count] notes under their beams: a quarter, two
-/// eighths, a triplet or four sixteenths. Where the beat is an eighth
-/// ([eighths]), each has one beam more.
+/// eighths, a triplet or four sixteenths. Where the beat ([unit]) is an
+/// eighth, each has one beam more; a dotted quarter splits into three
+/// eighths or six sixteenths.
 class BeatNotes extends StatelessWidget {
   const BeatNotes({
     required this.count,
-    required this.eighths,
+    required this.unit,
     required this.color,
     this.height = 20,
     super.key,
   });
 
   final int count;
-  final bool eighths;
+  final BeatUnit unit;
   final Color color;
   final double height;
 
   @override
   Widget build(BuildContext context) {
-    final painter = _NotesPainter(count, color, eighths: eighths);
+    final painter = _NotesPainter(count, color, unit);
     return CustomPaint(
       size: Size(painter.width * height / _NotesPainter.height, height),
       painter: painter,
@@ -34,11 +36,11 @@ class BeatNotes extends StatelessWidget {
 /// Draws in units of its own, [height] of them from the triplet's 3 to the
 /// noteheads.
 class _NotesPainter extends CustomPainter {
-  _NotesPainter(this.count, this.color, {required this.eighths});
+  _NotesPainter(this.count, this.color, this.unit);
 
   final int count;
   final Color color;
-  final bool eighths;
+  final BeatUnit unit;
 
   static const height = 26.0;
 
@@ -47,12 +49,25 @@ class _NotesPainter extends CustomPainter {
   static const _headY = 23.0;
   static const _firstX = 4.0;
 
-  double get _gap => count == 4 ? 8.5 : 10;
-  bool get _flag => count == 1 && eighths;
+  double get _gap => switch (count) {
+    6 => 7.4,
+    4 => 8.5,
+    _ => 10,
+  };
+  bool get _flag => count == 1 && unit == BeatUnit.eighth;
+  bool get _dot => count == 1 && unit == BeatUnit.dottedQuarter;
 
-  int get _beams => count == 1 ? 0 : (count == 4 ? 2 : 1) + (eighths ? 1 : 0);
+  int get _beams =>
+      count == 1 ? 0 : (count >= 4 ? 2 : 1) + (unit == BeatUnit.eighth ? 1 : 0);
 
-  double get width => 9 + _gap * (count - 1) + (_flag ? 4 : 0);
+  double get width =>
+      9 +
+      _gap * (count - 1) +
+      (_flag
+          ? 4
+          : _dot
+          ? 6
+          : 0);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -95,12 +110,13 @@ class _NotesPainter extends CustomPainter {
         line..strokeWidth = 1.6,
       );
     }
-    if (count == 3) {
+    if (_dot) canvas.drawCircle(const Offset(12.4, _headY - 1), 1.7, fill);
+    if (count == 3 && unit != BeatUnit.dottedQuarter) {
       final three = TextPainter(
         text: TextSpan(
           text: '3',
           style: EncoreText.sans(
-            size: 7,
+            size: _stemTop * 0.875,
             weight: FontWeight.w600,
             color: color,
             height: 1,
@@ -115,5 +131,5 @@ class _NotesPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_NotesPainter old) =>
-      old.count != count || old.color != color || old.eighths != eighths;
+      old.count != count || old.color != color || old.unit != unit;
 }

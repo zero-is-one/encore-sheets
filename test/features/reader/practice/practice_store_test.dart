@@ -27,7 +27,7 @@ void main() {
     expect(a.toneName, 'F4');
     a.metronome
       ..setBpm(66)
-      ..setBeatsPerBar(3);
+      ..setMeter(3);
     a
       ..setReferencePitch(443)
       ..setToneNote(9);

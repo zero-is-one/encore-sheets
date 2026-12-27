@@ -2094,6 +2094,16 @@
       }
     }
   },
+  "readerMetronomeTempo": "Metronome · {tempo}",
+  "@readerMetronomeTempo": {
+    "description": "Reader toast after an on-page tempo button starts the metronome in 6/8 and other eighth-note time signatures. The tempo is a note and the beats per minute.",
+    "placeholders": {
+      "tempo": {
+        "type": "String",
+        "example": "♩. = 120"
+      }
+    }
+  },
   "readerNoWebAddress": "No web address set",
   "@readerNoWebAddress": {
     "description": "Reader toast when an on-page website button has no address."
@@ -3338,6 +3348,16 @@
     "placeholders": {
       "bpm": {
         "type": "int"
+      }
+    }
+  },
+  "toolbarPracticeTempo": "Practice tools · {tempo}",
+  "@toolbarPracticeTempo": {
+    "description": "Tooltip of the reader toolbar's Practice button while the metronome runs in 6/8 and other eighth-note time signatures. The tempo is a note and the beats per minute.",
+    "placeholders": {
+      "tempo": {
+        "type": "String",
+        "example": "♩. = 120"
       }
     }
   },
@@ -5511,13 +5531,13 @@
       }
     }
   },
-  "marksWaitTempo": "♩ = {bpm} in {time} · tap to cancel",
+  "marksWaitTempo": "{tempo} in {time} · tap to cancel",
   "@marksWaitTempo": {
     "description": "Short message after tapping an on-page button that waits first: after this time the metronome starts at this tempo; tapping the button again cancels. The time is one of marksWaitSeconds or marksWaitBars.",
     "placeholders": {
-      "bpm": {
-        "type": "int",
-        "example": "96"
+      "tempo": {
+        "type": "String",
+        "example": "♩. = 120"
       },
       "time": {
         "type": "String",
@@ -6994,6 +7014,64 @@
   "metronomeTapTempo": "Tap tempo",
   "@metronomeTapTempo": {
     "description": "Metronome: small button; tapping it repeatedly sets the tempo to the speed of the taps. Keep short."
+  },
+  "metronomeOneBeatIs": "One beat is",
+  "@metronomeOneBeatIs": {
+    "description": "Metronome: before two buttons showing a note each, an eighth and a dotted quarter: which one the metronome counts as one beat in 6/8, 9/8 and 12/8. Keep short."
+  },
+  "metronomeQuarter": "Quarter",
+  "@metronomeQuarter": {
+    "description": "Metronome: the note one beat is, for screen readers. The music term, singular."
+  },
+  "metronomeEighth": "Eighth",
+  "@metronomeEighth": {
+    "description": "Metronome: tooltip and screen-reader name of a button that makes one beat an eighth note. The music term, singular."
+  },
+  "metronomeDottedQuarter": "Dotted quarter",
+  "@metronomeDottedQuarter": {
+    "description": "Metronome: tooltip and screen-reader name of a button that makes one beat a dotted quarter note. The music term, singular."
+  },
+  "metronomeNoteTempo": "{note} = {bpm}",
+  "@metronomeNoteTempo": {
+    "description": "Metronome: screen-reader name of a tempo shown as a drawn note and a number. The note is metronomeEighth or metronomeDottedQuarter.",
+    "placeholders": {
+      "note": {
+        "type": "String",
+        "example": "Dotted quarter"
+      },
+      "bpm": {
+        "type": "int",
+        "example": "120"
+      }
+    }
+  },
+  "metronomeEighthsLimit": "Eighths go up to {most}, so this is slower than {tempo}.",
+  "@metronomeEighthsLimit": {
+    "description": "Metronome: shown under One beat is after switching to eighths, when the same speed would be faster than the metronome goes.",
+    "placeholders": {
+      "most": {
+        "type": "int",
+        "example": "240"
+      },
+      "tempo": {
+        "type": "String",
+        "example": "♩. = 120"
+      }
+    }
+  },
+  "metronomeDottedLimit": "Dotted quarters start at {least}, so this is faster than {tempo}.",
+  "@metronomeDottedLimit": {
+    "description": "Metronome: shown under One beat is after switching to dotted quarters, when the same speed would be slower than the metronome goes.",
+    "placeholders": {
+      "least": {
+        "type": "int",
+        "example": "30"
+      },
+      "tempo": {
+        "type": "String",
+        "example": "♪ = 60"
+      }
+    }
   },
   "metronomeBeatsOnly": "Beats only",
   "@metronomeBeatsOnly": {

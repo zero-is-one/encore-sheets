@@ -57,6 +57,7 @@ Map<String, Object?> marksToJson(ScoreMarks m) => {
         'size': b.size.name,
         if (b.wait > 0) 'wait': b.wait,
         if (b.waitUnit != WaitUnit.seconds) 'waitUnit': b.waitUnit.name,
+        if (b.dottedBeat) 'dottedBeat': true,
         if (b.midi.isNotEmpty) 'midi': [for (final x in b.midi) x.toJson()],
       },
   ],
@@ -210,6 +211,7 @@ ScoreMarks marksFromJson(int id, Map<String, Object?> j) {
           unit(b['waitUnit']).most,
         ),
         waitUnit: unit(b['waitUnit']),
+        dottedBeat: b['dottedBeat'] == true,
         midi: [
           for (final x in (b['midi'] as List?) ?? const [])
             if (x is Map) MidiMessage.fromJson(x.cast()),

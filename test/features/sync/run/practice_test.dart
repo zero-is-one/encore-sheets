@@ -49,7 +49,7 @@ void main() {
       );
       check();
       // The next save doesn't bring the old ones back.
-      t.metronome.setBeatsPerBar(3);
+      t.metronome.setMeter(3);
       await d.sync();
       check();
     });
