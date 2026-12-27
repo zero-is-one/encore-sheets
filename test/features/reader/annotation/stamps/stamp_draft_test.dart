@@ -264,4 +264,25 @@ void main() {
       expect(d.canSave, isFalse);
     },
   );
+
+  test('Undo during a press ends what it draws or rubs out', () {
+    final d = StampDraft()
+      ..pad = const Size(280, 160)
+      ..startStroke(const Offset(10, 10))
+      ..extendStroke(const Offset(20, 10))
+      ..startStroke(const Offset(10, 100))
+      ..undo()
+      ..extendStroke(const Offset(99, 99));
+    expect(d.strokes.single.points, const [Offset(10, 10), Offset(20, 10)]);
+    d
+      ..startErase(const Offset(15, 10))
+      ..undo()
+      ..eraseAt(const Offset(15, 10));
+    expect(d.strokes, hasLength(1));
+    // The next press draws again.
+    d
+      ..startStroke(const Offset(50, 50))
+      ..extendStroke(const Offset(60, 50));
+    expect(d.strokes.last.points, hasLength(2));
+  });
 }
