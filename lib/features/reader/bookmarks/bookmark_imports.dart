@@ -52,7 +52,11 @@ Future<int?> importSongbookBookmarks(
       XTypeGroup(
         label: 'CSV',
         extensions: ['csv', 'tsv', 'txt'],
-        uniformTypeIdentifiers: ['public.comma-separated-values-text'],
+        uniformTypeIdentifiers: [
+          'public.comma-separated-values-text',
+          'public.tab-separated-values-text',
+          'public.plain-text',
+        ],
         mimeTypes: ['text/csv', 'text/tab-separated-values', 'text/plain'],
       ),
     ],
