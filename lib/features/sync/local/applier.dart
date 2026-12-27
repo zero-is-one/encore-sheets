@@ -177,6 +177,13 @@ class LocalApplier {
       lib.renameScoreUid(from, to);
       renamed[from] = to;
     }
+    // The other side has these already, so if this stops partway, the next
+    // sync doesn't bring them.
+    if (SharedLayers.adopt(plan.layers)) PrefsStore.save();
+    void renameButtons() => SectionStamper.quietlySync(
+      () => renameSavedButtonScores((ref) => renamed[ref] ?? ref),
+    );
+    if (renamed.isNotEmpty) renameButtons();
     bool book(SyncOp op) => op is PutScore && !op.score.isItem;
     final books = plan.ops.where(book).cast<PutScore>();
     // A version holds its pieces too, and the buttons that open it: all of
@@ -244,16 +251,11 @@ class LocalApplier {
     }
     changed += done.length;
     puts.flush();
-    if (renamed.isNotEmpty) {
-      SectionStamper.quietlySync(
-        () => renameSavedButtonScores((ref) => renamed[ref] ?? ref),
-      );
-    }
+    // Those that came just now too.
+    if (renamed.isNotEmpty) renameButtons();
     if (_midiChanged) {
       SectionStamper.writeSynced('midi', MidiHub.shared.toJson());
     }
-    // Layers the ink just written is on, made on the other side.
-    if (SharedLayers.adopt(plan.layers)) PrefsStore.save();
     _refresh();
     await fingerprints.save();
     // Every document written above lands in one transaction, on the
