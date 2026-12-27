@@ -107,9 +107,12 @@ class TextEdit extends ChangeNotifier {
   /// the side it grows from where it was: its left edge when left-aligned,
   /// its middle when centred, its right edge when right-aligned.
   void _redraw(InkItem next, {bool anchored = true, bool widened = false}) {
-    if (anchored &&
-        (widened || !next.style.fixedBox) &&
-        _draft.points.isNotEmpty) {
+    _draft = anchored ? _anchored(next, widened: widened) : next;
+    notifyListeners();
+  }
+
+  InkItem _anchored(InkItem next, {bool widened = false}) {
+    if ((widened || !next.style.fixedBox) && _draft.points.isNotEmpty) {
       final aspect = ink.aspectOn(page);
       final was = _draft.boundsOn(aspect);
       final now = next.boundsOn(aspect);
@@ -118,10 +121,9 @@ class TextEdit extends ChangeNotifier {
         InkAlign.center => was.center.dx - now.center.dx,
         InkAlign.right => was.right - now.right,
       };
-      if (dx != 0) next = next.moved(Offset(dx, 0));
+      if (dx != 0) return next.moved(Offset(dx, 0));
     }
-    _draft = next;
-    notifyListeners();
+    return next;
   }
 
   /// Ends the edit: an empty note goes (an existing one in an undoable
@@ -131,7 +133,9 @@ class TextEdit extends ChangeNotifier {
   /// note was added.
   int? commit() {
     final text = controller.text.trimRight();
+    // Spaces typed last took room: without them it stays in its place too.
     var done = _draft.copyWith(text: text);
+    if (text != _draft.text) done = _anchored(done);
     // Ended before it was let go: on this page, not off its edge.
     if (dragging) done = inkOnPage([done], ink.aspectOn(page)).single;
     final items = ink.on(home);
