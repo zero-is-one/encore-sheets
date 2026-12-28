@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit. -->
+<resources>
+    <string name="widget_setlist_name">Heutige Setlist</string>
+    <string name="widget_setlist_description">Die zuletzt geöffnete Setlist. Tippe auf ein Stück, um es dort zu öffnen.</string>
+    <string name="widget_setlist_none">Öffne eine Setlist in Encore Sheets, dann erscheint sie hier. Tippe, um eine zu wählen.</string>
+</resources>

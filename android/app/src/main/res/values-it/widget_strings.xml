@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit. -->
+<resources>
+    <string name="widget_setlist_name">Scaletta di oggi</string>
+    <string name="widget_setlist_description">L’ultima scaletta che hai aperto. Tocca un brano per aprirlo da lì.</string>
+    <string name="widget_setlist_none">Apri una scaletta in Encore Sheets e apparirà qui. Tocca per sceglierne una.</string>
+</resources>

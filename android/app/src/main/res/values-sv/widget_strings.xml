@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit. -->
+<resources>
+    <string name="widget_setlist_name">Dagens setlista</string>
+    <string name="widget_setlist_description">Setlistan du öppnade senast. Tryck på ett stycke för att öppna det där.</string>
+    <string name="widget_setlist_none">Öppna en setlista i Encore Sheets så visas den här. Tryck för att välja en.</string>
+</resources>

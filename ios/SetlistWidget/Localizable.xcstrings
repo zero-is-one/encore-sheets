@@ -5,10 +5,154 @@
       "comment": "Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit.",
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قائمة عزف اليوم"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repertori d’avui"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dnešní setlist"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dagens setliste"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heutige Setlist"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Σημερινή σετλίστ"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Today’s setlist"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setlist de hoy"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Päivän settilista"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setlist du jour"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הסטליסט של היום"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mai setlista"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scaletta di oggi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日のセットリスト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오늘의 세트리스트"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dagens settliste"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setlijst van vandaag"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dzisiejsza setlista"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setlist de hoje"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setlistul de azi"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сет-лист на сегодня"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dagens setlista"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugünün set listesi"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сьогоднішній сет-лист"
+          }
+        },
+        "zh": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日曲目单"
           }
         }
       }
@@ -17,10 +161,154 @@
       "comment": "Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit.",
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخر قائمة عزف فتحتها. انقر قطعة لفتحها فيها."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’últim repertori que has obert. Toca una peça per obrir-la allà."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naposledy otevřený setlist. Klepnutím na skladbu ji v něm otevřeš."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den setliste, du senest åbnede. Tryk på et stykke for at åbne den der."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die zuletzt geöffnete Setlist. Tippe auf ein Stück, um es dort zu öffnen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η σετλίστ που ανοίξατε τελευταία. Πατήστε ένα κομμάτι για να ανοίξει εκεί."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "The setlist you opened last. Tap a piece to open it there."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El último setlist que abriste. Toca una obra para abrirlo en ella."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viimeksi avaamasi settilista. Avaa se tietyn kappaleen kohdalta napauttamalla kappaletta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La dernière setlist ouverte. Touchez un morceau pour l’y ouvrir."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הסטליסט האחרון שפתחת. הקשה על יצירה פותחת אותה בסטליסט."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A legutóbb megnyitott setlista. Koppints egy darabra, hogy ott nyíljon meg."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’ultima scaletta che hai aperto. Tocca un brano per aprirlo da lì."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最後に開いたセットリストです。曲をタップすると、その曲から開きます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마지막으로 연 세트리스트예요. 곡을 탭하면 그 곡에서 열려요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settlisten du åpnet sist. Trykk på et stykke for å åpne det der."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De setlijst die je het laatst hebt geopend. Tik op een stuk om het daar te openen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ostatnio otwarta setlista. Dotknij utworu, aby otworzyć go w aplikacji."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A última setlist que você abriu. Toque em uma peça para abri-la ali."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ultimul setlist deschis. Atinge o piesă ca să o deschizi de acolo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последний открытый сет-лист. Коснитесь пьесы, чтобы открыть его на ней."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setlistan du öppnade senast. Tryck på ett stycke för att öppna det där."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son açtığınız set listesi. Bir parçayı orada açmak için dokunun."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сет-лист, який ви відкривали останнім. Торкніться твору, щоб відкрити його там."
+          }
+        },
+        "zh": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你上次打开的曲目单。点按曲目即可从该处打开。"
           }
         }
       }
@@ -29,10 +317,154 @@
       "comment": "Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit.",
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح قائمة عزف في Encore Sheets لتظهر هنا. انقر لاختيار واحدة."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obre un repertori a Encore Sheets i es mostrarà aquí. Toca per triar-ne un."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otevři v Encore Sheets setlist a objeví se tady. Klepnutím si ho vybereš."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Åbn en setliste i Encore Sheets, så vises den her. Tryk for at vælge en."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne eine Setlist in Encore Sheets, dann erscheint sie hier. Tippe, um eine zu wählen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ανοίξτε μια σετλίστ στο Encore Sheets και θα εμφανιστεί εδώ. Πατήστε για να επιλέξετε."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Open a setlist in Encore Sheets and it shows up here. Tap to choose one."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre un setlist en Encore Sheets y aparecerá aquí. Toca para elegir uno."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avaa settilista Encore Sheetsissä, niin se näkyy täällä. Valitse settilista napauttamalla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez une setlist dans Encore Sheets et elle apparaîtra ici. Touchez pour en choisir une."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "סטליסט שייפתח ב־Encore Sheets יופיע כאן. הקשה לבחירת סטליסט."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyiss meg egy setlistát az Encore Sheetsben, és itt megjelenik. Koppints a választáshoz."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri una scaletta in Encore Sheets e apparirà qui. Tocca per sceglierne una."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encore Sheets でセットリストを開くと、ここに表示されます。タップして選択してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encore Sheets에서 세트리스트를 열면 여기에 표시돼요. 탭하여 선택하세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Åpne en settliste i Encore Sheets, så vises den her. Trykk for å velge en."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open een setlijst in Encore Sheets en hij verschijnt hier. Tik om er een te kiezen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz setlistę w Encore Sheets, a pojawi się tutaj. Dotknij, aby ją wybrać."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra uma setlist no Encore Sheets e ela aparece aqui. Toque para escolher uma."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deschide un setlist în Encore Sheets și va apărea aici. Atinge ca să alegi unul."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откройте сет-лист в Encore Sheets, и он появится здесь. Коснитесь, чтобы выбрать."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna en setlista i Encore Sheets så visas den här. Tryck för att välja en."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encore Sheets’te bir set listesi açın, burada görünür. Seçmek için dokunun."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрийте сет-лист в Encore Sheets, і він з’явиться тут. Торкніться, щоб вибрати."
+          }
+        },
+        "zh": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Encore Sheets 中打开曲目单后，它会显示在这里。点按以选择一个。"
           }
         }
       }
