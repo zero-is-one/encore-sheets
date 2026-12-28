@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit. -->
+<resources>
+    <string name="widget_setlist_name">הסטליסט של היום</string>
+    <string name="widget_setlist_description">הסטליסט האחרון שפתחת. הקשה על יצירה פותחת אותה בסטליסט.</string>
+    <string name="widget_setlist_none">סטליסט שייפתח ב־Encore Sheets יופיע כאן. הקשה לבחירת סטליסט.</string>
+</resources>

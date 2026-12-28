@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit. -->
+<resources>
+    <string name="widget_setlist_name">Сет-лист на сегодня</string>
+    <string name="widget_setlist_description">Последний открытый сет-лист. Коснитесь пьесы, чтобы открыть его на ней.</string>
+    <string name="widget_setlist_none">Откройте сет-лист в Encore Sheets, и он появится здесь. Коснитесь, чтобы выбрать.</string>
+</resources>

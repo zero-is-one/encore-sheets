@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit. -->
+<resources>
+    <string name="widget_setlist_name">Setlistul de azi</string>
+    <string name="widget_setlist_description">Ultimul setlist deschis. Atinge o piesă ca să o deschizi de acolo.</string>
+    <string name="widget_setlist_none">Deschide un setlist în Encore Sheets și va apărea aici. Atinge ca să alegi unul.</string>
+</resources>

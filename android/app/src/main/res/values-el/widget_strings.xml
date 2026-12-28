@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit. -->
+<resources>
+    <string name="widget_setlist_name">Σημερινή σετλίστ</string>
+    <string name="widget_setlist_description">Η σετλίστ που ανοίξατε τελευταία. Πατήστε ένα κομμάτι για να ανοίξει εκεί.</string>
+    <string name="widget_setlist_none">Ανοίξτε μια σετλίστ στο Encore Sheets και θα εμφανιστεί εδώ. Πατήστε για να επιλέξετε.</string>
+</resources>

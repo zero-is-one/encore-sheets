@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit. -->
+<resources>
+    <string name="widget_setlist_name">Dagens settliste</string>
+    <string name="widget_setlist_description">Settlisten du åpnet sist. Trykk på et stykke for å åpne det der.</string>
+    <string name="widget_setlist_none">Åpne en settliste i Encore Sheets, så vises den her. Trykk for å velge en.</string>
+</resources>

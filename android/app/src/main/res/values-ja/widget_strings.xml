@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit. -->
+<resources>
+    <string name="widget_setlist_name">今日のセットリスト</string>
+    <string name="widget_setlist_description">最後に開いたセットリストです。曲をタップすると、その曲から開きます。</string>
+    <string name="widget_setlist_none">Encore Sheets でセットリストを開くと、ここに表示されます。タップして選択してください。</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit. -->
+<resources>
+    <string name="widget_setlist_name">Dnešní setlist</string>
+    <string name="widget_setlist_description">Naposledy otevřený setlist. Klepnutím na skladbu ji v něm otevřeš.</string>
+    <string name="widget_setlist_none">Otevři v Encore Sheets setlist a objeví se tady. Klepnutím si ho vybereš.</string>
+</resources>
