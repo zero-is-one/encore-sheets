@@ -29,9 +29,15 @@ Type at least three letters to search inside scores in the current library. Page
 
 **Settings** › **General** › **Search** chooses which fields count and clears the search history.
 
+### The open score's menu
+
+While you read a score on its own, tap its title in the top bar. The menu is the one behind its **⋯** in **Scores**: look through its pages, share it, open it in a tab or window, edit its details, add it to a setlist, duplicate it or delete it.
+
+Below that are the setlists it's in, and which piece it is in each. Tap one to keep reading the score as part of that setlist. When it's in more than four, the menu shows three, those you opened most recently first; the last row, such as **17 more**, lists them all.
+
 ### Score details
 
-Tap the title in the top bar, then the pencil, or choose **Edit details** in a score's **⋯** menu. Everything is saved as you type. To rename the score, tap its name at the top.
+Tap the title in the top bar, then **Edit details**. A score's **⋯** menu in **Scores** has it too. Everything is saved as you type. To rename the score, tap its name at the top.
 
 - **Properties:** composers, genres, tags, rating, difficulty, duration, key and your categories. As you type, the app suggests values you already use. The **⋯** beside a field's name has **Clear**, which empties it on this score, and **Edit**, which opens the library's whole list in the **Fields** window.
 - **Setlists** and **Libraries:** tick the ones the score belongs to. **Libraries** shows once you have more than one.

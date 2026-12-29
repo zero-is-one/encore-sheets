@@ -19,6 +19,7 @@ class RowMenuItem extends StatelessWidget {
     this.value,
     this.more = false,
     this.danger = false,
+    this.iconColor,
     super.key,
   });
 
@@ -28,6 +29,7 @@ class RowMenuItem extends StatelessWidget {
   final String? value;
   final bool more;
   final bool danger;
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +47,9 @@ class RowMenuItem extends StatelessWidget {
               AppIcon(
                 icon,
                 size: 15,
-                color: danger ? EncoreColors.rose : EncoreColors.textPrimary,
+                color:
+                    iconColor ??
+                    (danger ? EncoreColors.rose : EncoreColors.textPrimary),
               ),
               Expanded(
                 flex: 3,

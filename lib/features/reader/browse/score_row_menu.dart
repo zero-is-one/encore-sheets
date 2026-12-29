@@ -15,11 +15,13 @@ import 'row_menu.dart';
 ///
 /// [wide], where there is room, shows the score's pages on the left
 /// ([MenuPagePreview]), to look through: Open still starts on page 1.
+/// The reader's title dropdown is one too, for the open score: no Open,
+/// and with [below] and [over] (see [RowMenu]).
 /// A score window, which only reads the library, keeps Open and Share.
 class ScoreRowMenu extends StatefulWidget {
   const ScoreRowMenu({
     required this.score,
-    required this.onOpen,
+    this.onOpen,
     this.wide = false,
     this.onNewTab,
     this.onNewWindow,
@@ -31,12 +33,14 @@ class ScoreRowMenu extends StatefulWidget {
     this.onSelect,
     this.onRemove,
     this.onDelete,
+    this.below,
+    this.over,
     super.key,
   });
 
   final Score score;
   final bool wide;
-  final VoidCallback onOpen;
+  final VoidCallback? onOpen;
   final VoidCallback? onNewTab;
   final VoidCallback? onNewWindow;
   final VoidCallback? onEditMetadata;
@@ -51,6 +55,8 @@ class ScoreRowMenu extends StatefulWidget {
   /// Takes the score out of the setlist the menu was opened in.
   final VoidCallback? onRemove;
   final VoidCallback? onDelete;
+  final Widget? below;
+  final Widget? over;
 
   @override
   State<ScoreRowMenu> createState() => _ScoreRowMenuState();
@@ -79,6 +85,8 @@ class _ScoreRowMenuState extends State<ScoreRowMenu> {
               onPage: (p) => setState(() => _page = p),
             )
           : null,
+      below: w.below,
+      over: w.over,
       actions: RowMenuActions(
         onOpen: w.onOpen,
         onOpenInNewTab: w.onNewTab,
