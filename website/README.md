@@ -34,7 +34,7 @@ Sans and EB Garamond, bundled in `fonts/`). `kitchen-sink.html` shows its
 tokens and components, and `sections.html` example page sections. The other
 pages still share `style.css` and the same header and footer: when you add a
 page, copy an existing one and add it to the footer of all of them (the header
-has only the user guide, Help and GitHub).
+has only the user guide, Help, Discord and GitHub).
 
 The app's Support popup opens these pages (`lib/core/website.dart`): keep
 their file names, or update the links there too.
