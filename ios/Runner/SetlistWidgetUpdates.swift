@@ -4,7 +4,7 @@ import WidgetKit
 /// Takes what the home screen widget shows from the app
 /// ("encore/setlist_widget", see setlist_widget.dart), leaves it for the
 /// widget, and has it drawn again. In a build without the widget
-/// (docs/setlist-widget.md) there is nowhere to leave it, and nothing
+/// (docs/releasing.md) there is nowhere to leave it, and nothing
 /// happens.
 enum SetlistWidgetUpdates {
   static func register(messenger: FlutterBinaryMessenger) {

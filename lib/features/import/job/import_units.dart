@@ -71,7 +71,9 @@ enum ImportKind {
 
   /// Every extension a score can be made from (for pickers and cloud
   /// listings), and MobileSheets and forScore backups (`importFiles`
-  /// sends those to their own review).
+  /// sends those to their own review). What the system offers the app for
+  /// goes by its own lists: keep both Info.plist files, AndroidManifest.xml
+  /// and windows/runner/incoming_files.cpp in step.
   static Set<String> get importable => {
     'pdf',
     ...imageExtensions,

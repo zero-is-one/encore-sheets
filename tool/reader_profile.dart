@@ -1,5 +1,21 @@
-// Run with tool/dev.ps1 run --profile -t tool/reader_profile.dart
-// --android-project-arg=worktree=profile -d <id>. No persistent storage.
+// Measures the reader on a real tablet, with made-up scores in memory (no
+// persistent storage). Run it with
+//
+//     tool/dev.ps1 run --profile -t tool/reader_profile.dart -d <device>
+//
+// adding --android-project-arg=worktree=profile outside a worktree, so it
+// installs beside the app. Hold the tablet upright, awake, with the app in
+// front, and read the log lines with "EncoreProfile". More workloads:
+//
+// - --dart-define=SETLIST_STRESS=true: 60 separate PDFs, fast turns, scrolling
+//   (reader_stress.dart). It passed when every check= is true and the last
+//   line says stressDone failures=[].
+// - --dart-define=ANDROID_SWIPE=true, with that one: waits for a left, right,
+//   left and right swipe, one per androidSwipe= line.
+// - --dart-define=SPREADS_ONLY=true: only the two-page spreads.
+//
+// Times end at Flutter's frame, not when the screen has shown it. Compare runs
+// on the same tablet, equally warm; memory only over repeated runs.
 import 'dart:io';
 import 'dart:ui';
 

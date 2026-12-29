@@ -9,7 +9,7 @@ import '../../sync/cloud/sync_drive.dart';
 
 /// Backups in the iCloud of the device's own Apple account (iPad, Mac).
 /// Off unless the build asks for it with `ENCORE_ICLOUD=true`, as the app
-/// must be signed for it: see docs/icloud-backup.md.
+/// must be signed for it: see docs/releasing.md.
 abstract final class ICloud {
   static const channel = MethodChannel('encore/icloud');
   static const _built = bool.fromEnvironment('ENCORE_ICLOUD');

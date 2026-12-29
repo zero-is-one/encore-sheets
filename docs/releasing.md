@@ -50,10 +50,18 @@ extension, widget), and set the five secrets again. Builds already in TestFlight
 
 ## The share extension, widget and iCloud
 
-The variables `ENCORE_SHARE`, `ENCORE_WIDGET` and `ENCORE_ICLOUD` turn them
-on with `true` (share-extension.md, setlist-widget.md, icloud-backup.md); copy
-the variables to `ENCORE_IDS` afterwards. The app ids, the app group, the
-iCloud container and the profiles are set up for all three.
+The variables `ENCORE_SHARE`, `ENCORE_WIDGET` and `ENCORE_ICLOUD` turn these
+on with `true`; copy the variables to `ENCORE_IDS` afterwards. `tool/dev.sh`
+then writes the xcconfig files that sign them and put them in the app, also
+for a build on your own Mac: choose the team in Xcode if it asks. Off, a build
+is signed without them.
+
+In the Apple Developer account they use:
+
+- the app group `group.com.encoresheets.encoreSheets`, on all three app ids:
+  the app, `com.encoresheets.encoreSheets.ShareExtension` and
+  `com.encoresheets.encoreSheets.SetlistWidget`;
+- the iCloud container `iCloud.com.encoresheets.encoreSheets`, on the app.
 
 # Android release builds
 

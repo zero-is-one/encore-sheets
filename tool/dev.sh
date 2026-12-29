@@ -40,16 +40,16 @@ if [ -n "$cloud" ]; then
           awk -F. '{ for (i = NF; i > 0; i--) printf "%s%s", $i, (i > 1 ? "." : "") }')
         printf 'GOOGLE_REVERSED_CLIENT_ID=%s\n' "$reversed" \
           > "$(git rev-parse --show-toplevel)/ios/Flutter/Google.xcconfig" ;;
-      # Backups in iCloud: signed with its entitlements (docs/icloud-backup.md).
+      # Backups in iCloud: signed with its entitlements (docs/releasing.md).
       ENCORE_ICLOUD=true)
         swift='OTHER_SWIFT_FLAGS=$(inherited) -D ENCORE_ICLOUD'
         printf '%s\n' 'CODE_SIGN_ENTITLEMENTS=Runner/ICloud.entitlements' \
           "$swift" > "$ios_icloud"
         printf '%s\n' 'ENCORE_ENTITLEMENTS=ICloud' "$swift" > "$mac_icloud" ;;
-      # The share extension on iPad (docs/share-extension.md).
+      # The share extension on iPad (docs/releasing.md).
       ENCORE_SHARE=true)
         printf '%s\n' 'ENCORE_SHARE=YES' > "$ios_share" ;;
-      # The home screen widget on iPad (docs/setlist-widget.md).
+      # The home screen widget on iPad (docs/releasing.md).
       ENCORE_WIDGET=true)
         printf '%s\n' 'ENCORE_WIDGET=YES' > "$ios_widget" ;;
     esac

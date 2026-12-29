@@ -4,7 +4,7 @@ import Foundation
 /// setlist_summary.dart, which writes it. It waits in the app group's
 /// folder. Built into both the app, which saves it, and the widget.
 ///
-/// Without the app group's entitlement (docs/setlist-widget.md) there is no
+/// Without the app group's entitlement (docs/releasing.md) there is no
 /// such folder, and nothing is ever saved.
 struct SetlistSummary: Decodable {
   struct Piece: Decodable {

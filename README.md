@@ -94,18 +94,11 @@ assets/          bundled scores, fonts, sounds and brand artwork
 test/            tests, mirroring lib/
 ```
 
-Contributor and agent conventions are in [AGENTS.md](AGENTS.md).
-
 ## Contributing
 
-- Every layout must work in tablet portrait, tablet landscape and resizable
-  desktop windows.
-- Every user-visible string goes in `lib/l10n`.
-- Keep files under about 500 lines. Split them before they grow past that.
-- Use only original or openly licensed code and assets. No GPL, LGPL or AGPL
-  code.
-- By contributing, you agree that your contribution is licensed under the
-  Apache License 2.0, like the rest of the code.
+Follow the conventions and rules in [AGENTS.md](AGENTS.md); they are for people
+too. By contributing, you agree that your contribution is licensed under the
+Apache License 2.0, like the rest of the code.
 
 ## License
 
