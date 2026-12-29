@@ -5,7 +5,7 @@ Buttons sit on the music and do something when you tap them: jump back for a rep
 
 ![A repeat: tap the button on page 2 to jump back to page 1](figures/repeat-jump.html)
 
-- Open **Tools** › **Buttons**, then tap the music where a button goes. A menu opens right there: **What happens when you tap here?** Pick under **GO SOMEWHERE** for a jump, or under **DO SOMETHING** for anything else.
+- Open **Tools** › **Buttons & Links**, then tap the music where a button goes. A menu opens right there: **What happens when you tap here?** Pick under **GO SOMEWHERE** for a jump, or under **DO SOMETHING** for anything else.
 - A jump then asks where it lands: tap the spot, using the strip of pages to get there. **D.C.** lands at the top of page 1 by itself.
 - Tap a button to open its card: its label, **Change** for what it does (a jump can become a tempo button and back), its setting, how long it waits, color and size, and delete. Drag a button or its landing to move it, also onto the other page when two are showing.
 - **All** lists every button in the score by page; the **⋯** button sets the order the pedal follows jumps in and how jumps look. Tap **Done** to finish.
