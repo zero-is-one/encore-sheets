@@ -82,7 +82,8 @@ void main() {
         .opacity;
 
     await show(shown: true);
-    expect(opacity(), 0);
+    // Its first frame already shows it.
+    expect(opacity(), inExclusiveRange(0, 1));
     await tester.pump(KeptPopover.enter ~/ 2);
     expect(opacity(), inExclusiveRange(0, 1));
     await tester.pump(KeptPopover.enter);

@@ -11,7 +11,7 @@ import 'score_sections.dart';
 /// [sections], the rows are grouped under sticky headers,
 /// each section's group keyed by [sectionKeys] so the index rail can find
 /// where it starts.
-class ScoreList extends StatelessWidget {
+class ScoreList extends StatefulWidget {
   const ScoreList({
     required this.scores,
     required this.padding,
@@ -62,22 +62,31 @@ class ScoreList extends StatelessWidget {
   final double endInset;
 
   @override
+  State<ScoreList> createState() => _ScoreListState();
+}
+
+class _ScoreListState extends State<ScoreList> {
+  /// Measured in the first section, for all of them.
+  final _rowHeight = RowHeight();
+
+  @override
   Widget build(BuildContext context) {
-    final sections = this.sections;
+    final sections = widget.sections;
+    final padding = widget.padding;
     return SliverPadding(
-      padding: EdgeInsets.fromLTRB(padding, 0, padding + endInset, 20),
+      padding: EdgeInsets.fromLTRB(padding, 0, padding + widget.endInset, 20),
       sliver: sections == null
-          ? _rows(scores)
+          ? _rows(widget.scores)
           : SliverMainAxisGroup(
               slivers: [
                 for (final (i, section) in sections.indexed)
                   SliverMainAxisGroup(
-                    key: sectionKeys[i],
+                    key: widget.sectionKeys[i],
                     slivers: [
                       PinnedHeaderSliver(
                         child: ScoreSectionHeader(label: section.label),
                       ),
-                      _rows(section.scores),
+                      _rows(section.scores, measure: i == 0),
                     ],
                   ),
               ],
@@ -86,15 +95,20 @@ class ScoreList extends StatelessWidget {
   }
 
   /// With [leading], nothing takes up the ⋯ button's space.
-  Widget? get _trailing => leading == null ? null : const SizedBox.shrink();
+  Widget? get _trailing =>
+      widget.leading == null ? null : const SizedBox.shrink();
 
-  Widget _rows(List<Score> scores) {
-    final selected = this.selected;
+  /// With [measure], a row is laid out to see how tall they all are.
+  Widget _rows(List<Score> scores, {bool measure = true}) {
+    final ScoreList(:selected, :leading, :onLongPress, :onMenu) = widget;
     return fixedRows(
       count: scores.length,
       gap: 2,
+      height: _rowHeight,
       // Marked open: the fullest a row gets.
-      prototype: scores.isEmpty
+      prototype: !measure
+          ? null
+          : scores.isEmpty
           ? const SizedBox()
           : ScoreListRow(
               score: scores.first,
@@ -109,9 +123,9 @@ class ScoreList extends StatelessWidget {
         final s = scores[i];
         final row = ScoreListRow(
           score: s,
-          open: s.id == openId,
+          open: s.id == widget.openId,
           selected: selected?.contains(s.id),
-          onTap: () => onOpen(s),
+          onTap: () => widget.onOpen(s),
           onLongPress: switch (onLongPress) {
             final long? => (r) => long(s, r),
             null => null,
@@ -123,7 +137,7 @@ class ScoreList extends StatelessWidget {
           leading: leading?.call(s),
           trailing: _trailing,
         );
-        return wrapRow?.call(s, row) ?? row;
+        return widget.wrapRow?.call(s, row) ?? row;
       },
     );
   }

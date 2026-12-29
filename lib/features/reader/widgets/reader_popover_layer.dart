@@ -99,11 +99,16 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
   /// hidden, so it isn't built again.
   final _last = <ReaderPop, Widget>{};
 
-  /// The popovers with long lists, built hidden ahead of their first open.
-  static const _ahead = [
+  /// The popovers slowest to build, built hidden ahead of their first open.
+  /// Not those that start something: Practice (the sound engine), Import
+  /// (watching the network) and a lone score's title menu (drawing its
+  /// page).
+  late final _ahead = [
     ReaderPop.scores,
     ReaderPop.setlists,
     ReaderPop.search,
+    if (widget.at.setlist != null) ReaderPop.info,
+    ReaderPop.tools,
   ];
 
   Timer? _settle;
