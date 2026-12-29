@@ -90,6 +90,8 @@ android/.kotlin/
 /ios/Flutter/Google.xcconfig
 # Written by .github/workflows/testflight.yml
 /ios/Flutter/Signing.xcconfig
+/ios/Flutter/SigningShare.xcconfig
+/ios/Flutter/SigningWidget.xcconfig
 # Written by tool/dev.sh when ENCORE_ICLOUD is true
 /ios/Flutter/ICloud.xcconfig
 /macos/Runner/Configs/ICloud.xcconfig

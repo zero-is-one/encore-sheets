@@ -1,0 +1,53 @@
+name: Apple build check
+
+# Compiles the iPad and Mac apps with everything on (iCloud, the share
+# extension, the widget), without signing, so it needs no keys. Most work is
+# done on Windows, where none of this Swift can be built.
+on:
+  pull_request:
+    paths:
+      - "ios/**"
+      - "macos/**"
+      - "tool/dev.sh"
+      - ".github/workflows/apple.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apple-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [ios, macos]
+    env:
+      ENCORE_IDS: |-
+        ENCORE_ICLOUD=true
+        ENCORE_SHARE=true
+        ENCORE_WIDGET=true
+      # Flutter hands FLUTTER_XCODE_* on to Xcode as build settings.
+      FLUTTER_XCODE_CODE_SIGNING_ALLOWED: "NO"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+      - name: Install Flutter
+        run: |
+          dart pub global activate fvm
+          echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
+          # The download fails now and then.
+          for try in 1 2 3; do
+            "$HOME/.pub-cache/bin/fvm" install && exit 0
+            sleep 20
+          done
+          exit 1
+      - name: Build
+        run: >-
+          sh tool/dev.sh build ${{ matrix.app }} --release
+          ${{ matrix.app == 'ios' && '--no-codesign' || '' }}
