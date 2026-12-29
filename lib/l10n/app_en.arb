@@ -3948,7 +3948,7 @@
   "@toolsFind": {
     "description": "Tool name in the Tools menu: search the score's text."
   },
-  "toolsActionButtons": "Buttons",
+  "toolsActionButtons": "Buttons & Links",
   "@toolsActionButtons": {
     "description": "Tool name in the Tools menu: places buttons on the score’s pages that do something when tapped, including jumps (repeats, D.S., codas). Keep short."
   },
@@ -4360,7 +4360,7 @@
   "@releaseNotesMarkup": {
     "description": "Support › Release notes, version 1.0.0, list item 4."
   },
-  "releaseNotesOrganizing": "Search inside scores, filters, tags, categories, bookmarks, and Links & Buttons.",
+  "releaseNotesOrganizing": "Search inside scores, filters, tags, categories, bookmarks, and Buttons & Links.",
   "@releaseNotesOrganizing": {
     "description": "Support › Release notes, version 1.0.0, list item 5."
   },

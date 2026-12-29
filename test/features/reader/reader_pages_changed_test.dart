@@ -61,7 +61,7 @@ void main() {
     openPdf(score, FakePdf(4));
     await pumpReader(tester, [score]);
     await rearranged(tester);
-    await openTool(tester, 'Buttons');
+    await openTool(tester, 'Buttons & Links');
     expect(find.byType(ButtonsEditorLayer), findsOneWidget);
     expect(find.text('Pages saved'), findsNothing);
     await closeReader(tester);
@@ -101,7 +101,7 @@ void main() {
       ..buttons.clear();
     openPdf(score, FakePdf(4));
     await pumpReader(tester, [score]);
-    await openTool(tester, 'Buttons');
+    await openTool(tester, 'Buttons & Links');
     editor(tester)
       ..placeButton(ButtonAction.tempo, 0, const Offset(0.5, 0.5), label: 'A')
       ..placeButton(ButtonAction.tempo, 2, const Offset(0.5, 0.5), label: 'B');
