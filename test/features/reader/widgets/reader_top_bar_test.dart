@@ -264,6 +264,51 @@ void main() {
     expect(opened, [ReaderPop.info, ReaderPop.info]);
   });
 
+  testWidgets('the setlist line is as wide as the setlist name, on the '
+      'bar\'s bottom edge like the amber line', (tester) async {
+    Library.shared = Library.sample();
+    final setlist = sampleSetlists.first;
+    final score = Library.shared.tryById(setlist.scoreIds[1])!;
+    await _pump(
+      tester,
+      1200,
+      setlist: setlist,
+      setlistSlot: 1,
+      score: score,
+      openPop: ReaderPop.scores,
+    );
+
+    final line = tester.getRect(find.byKey(ReaderTitleBlock.lineKey));
+    final name = tester.getRect(find.textContaining('2 of 5'));
+    final amber = tester.getRect(find.byKey(TopBarButton.lineKey));
+    expect(line.width, moreOrLessEquals(name.width, epsilon: 0.5));
+    expect(line.center.dx, moreOrLessEquals(name.center.dx, epsilon: 0.5));
+    expect(line.height, amber.height);
+    expect(line.bottom, amber.bottom);
+  });
+
+  testWidgets('a gray caret follows the title, up while its menu is open', (
+    tester,
+  ) async {
+    await _pump(tester, 640);
+    final caret = find.descendant(
+      of: find.byKey(ReaderTitleBlock.caretKey),
+      matching: find.byType(Icon),
+    );
+    expect(tester.widget<Icon>(caret).icon, TablerIcons.chevron_down);
+    expect(tester.widget<Icon>(caret).color, EncoreColors.textMuted);
+    expect(
+      tester.getRect(caret).left,
+      greaterThanOrEqualTo(
+        tester.getRect(find.text(sampleScores.first.title)).right,
+      ),
+    );
+    expect(find.byKey(ReaderTitleBlock.lineKey), findsNothing);
+
+    await _pump(tester, 640, openPop: ReaderPop.info);
+    expect(tester.widget<Icon>(caret).icon, TablerIcons.chevron_up);
+  });
+
   testWidgets('the title alone is one tap target outside a setlist', (
     tester,
   ) async {

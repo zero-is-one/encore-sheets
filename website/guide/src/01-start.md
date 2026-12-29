@@ -15,7 +15,7 @@ The controls sit over the music and hide while you read. Tap the middle of the p
 ![The reader with its controls showing. The numbers match the list below.](figures/reader-screen.html)
 
 1. **Top bar, left:** **Scores**, **Setlists**, **Search** and **Import**.
-2. **Top bar, middle:** the title. Tap it for the score's menu: its details, and the setlists it's in. While you play a setlist, the setlist's name and your place in it are above the title, with a violet line below, and the menu has two tabs: **Setlist** and **Score**.
+2. **Top bar, middle:** the title, with a small arrow after it. Tap it for the score's menu: its details, and the setlists it's in. While you play a setlist, the setlist's name and your place in it are above the title, with a violet line along the bottom of the bar, and the menu has two tabs: **Setlist** and **Score**.
 3. **Top bar, right:** **Annotate** (the brush), **Bookmarks**, **Practice** and **More**. The buttons are icons without names, and the bar looks the same in portrait and landscape. Hold a button, or point at it with a mouse, to see its name. The button whose menu is open turns amber, with a line under it. On a phone or in a narrow window, **Search** and **Import** may move into **More**.
 4. **Seek bar.** Drag along it to look ahead and let go to jump there. The grid button at its left end shows every page as a thumbnail.
 5. **Round button:** opens [auto-turn and the page lock](#perform).

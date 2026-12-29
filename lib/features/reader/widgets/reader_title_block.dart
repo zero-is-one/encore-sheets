@@ -1,18 +1,24 @@
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/press_tap.dart';
 
 import '../reader_models.dart';
+import 'top_bar_button.dart';
 
-/// Centered title of the reader's top bar. Outside a setlist the composer
+/// Centered title of the reader's top bar, with a gray caret after it
+/// (pointing up while its dropdown is open). Outside a setlist the composer
 /// and page count sit under it; in a setlist its name sits above it in
-/// violet ("Spring recital · 2 of 5"), with a short violet line below. The
-/// whole block is one tap target opening the title dropdown
-/// ([ReaderPop.info]): the score, plus its setlist when reading one.
+/// violet ("Spring recital · 2 of 5"), and a violet line as wide as that
+/// name runs along the bar's bottom edge, drawn like an open button's amber
+/// line ([TopBarButton]). The whole block is one tap target opening the
+/// title dropdown ([ReaderPop.info]): the score, plus its setlist when
+/// reading one.
 class ReaderTitleBlock extends StatelessWidget {
   const ReaderTitleBlock({
     required this.score,
@@ -29,6 +35,15 @@ class ReaderTitleBlock extends StatelessWidget {
   final ReaderPop? openPop;
   final ValueChanged<ReaderPop> onPop;
 
+  /// The violet line along the bar's bottom edge in a setlist.
+  static const lineKey = ValueKey('title-setlist-line');
+
+  /// The caret after the title.
+  static const caretKey = ValueKey('title-caret');
+
+  /// Space on each side of the text, inside the pressed surface.
+  static const _sidePadding = 8.0;
+
   @override
   Widget build(BuildContext context) {
     final l = setlist;
@@ -36,6 +51,11 @@ class ReaderTitleBlock extends StatelessWidget {
     final tip = l == null
         ? l10n.toolbarTitleMenu
         : l10n.toolbarTitleMenuSetlist;
+    final open = openPop == ReaderPop.info;
+    final at = l?.placeOf(setlistSlot);
+    final eyebrow = l == null
+        ? null
+        : l10n.toolbarSetlistEyebrow(l.name, at!.number, at.of);
     // One target with one highlight shape, so the eyebrow and the title
     // never draw separate, overlapping ink.
     // Opens on press, like the toolbar buttons beside it.
@@ -45,28 +65,79 @@ class ReaderTitleBlock extends StatelessWidget {
       child: Semantics(
         button: true,
         hint: tip,
-        child: PressTap(
-          onPress: () => onPop(ReaderPop.info),
-          color: openPop == ReaderPop.info
-              ? EncoreColors.fill
-              : Colors.transparent,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: l == null
-                  ? [_title(), _byline(context)]
-                  : [
-                      _eyebrow(context, l, l.placeOf(setlistSlot)),
-                      _title(),
-                      const SizedBox(height: 3),
-                      const _SetlistLine(),
-                    ],
+        child: SizedBox(
+          height: TopBarButton.height,
+          child: LayoutBuilder(
+            builder: (context, box) => Stack(
+              alignment: Alignment.center,
+              children: [
+                Padding(
+                  // Room above and below the pressed surface, as the
+                  // buttons beside it leave for their focus ring.
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: PressTap(
+                    onPress: () => onPop(ReaderPop.info),
+                    minHit: TopBarButton.height,
+                    color: open ? EncoreColors.fill : Colors.transparent,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: _sidePadding,
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: eyebrow == null
+                            ? [_titleRow(open), _byline(context)]
+                            : [_eyebrow(eyebrow), _titleRow(open)],
+                      ),
+                    ),
+                  ),
+                ),
+                if (eyebrow != null)
+                  Positioned(
+                    bottom: 0,
+                    height: 3,
+                    width: _eyebrowWidth(
+                      context,
+                      eyebrow,
+                      box.maxWidth - 2 * _sidePadding,
+                    ),
+                    child: const IgnorePointer(
+                      child: DecoratedBox(
+                        key: lineKey,
+                        decoration: BoxDecoration(
+                          color: EncoreColors.setlist,
+                          borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(3),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
         ),
       ),
     );
+  }
+
+  /// How wide [text] draws as the eyebrow, at most [max] (where it's cut
+  /// off with an ellipsis).
+  double _eyebrowWidth(BuildContext context, String text, double max) {
+    final painter = TextPainter(
+      // Merged with the inherited style, as [Text] draws it.
+      text: TextSpan(
+        text: text,
+        style: DefaultTextStyle.of(context).style.merge(_eyebrowStyle),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width.clamp(0.0, max < 0 ? 0.0 : max);
   }
 
   /// Outside a setlist: composer and page count, or only the page count when
@@ -85,18 +156,33 @@ class ReaderTitleBlock extends StatelessWidget {
   );
 
   /// In a setlist: its name and position.
-  Widget _eyebrow(BuildContext context, Setlist l, ({int number, int of}) at) =>
-      Text(
-        context.l10n.toolbarSetlistEyebrow(l.name, at.number, at.of),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: EncoreText.sans(
-          size: TextSize.footnote,
-          weight: FontWeight.w500,
-          height: 16 / 12,
-          color: EncoreColors.setlist,
-        ),
-      );
+  Widget _eyebrow(String text) => Text(
+    text,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: _eyebrowStyle,
+  );
+
+  static final _eyebrowStyle = EncoreText.sans(
+    size: TextSize.footnote,
+    weight: FontWeight.w500,
+    height: 16 / 12,
+    color: EncoreColors.setlist,
+  );
+
+  /// The title, and the caret after it.
+  Widget _titleRow(bool open) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Flexible(child: _title()),
+      const SizedBox(width: 2),
+      AppIcon(
+        open ? TablerIcons.chevron_up : TablerIcons.chevron_down,
+        key: caretKey,
+        color: EncoreColors.textMuted,
+      ),
+    ],
+  );
 
   Widget _title() => Text(
     score.title,
@@ -108,19 +194,5 @@ class ReaderTitleBlock extends StatelessWidget {
       weight: FontWeight.w500,
       height: 22 / 18,
     ),
-  );
-}
-
-/// The violet line under the title while a setlist is read.
-class _SetlistLine extends StatelessWidget {
-  const _SetlistLine();
-
-  @override
-  Widget build(BuildContext context) => const DecoratedBox(
-    decoration: BoxDecoration(
-      color: EncoreColors.setlist,
-      borderRadius: BorderRadius.all(Radius.circular(2)),
-    ),
-    child: SizedBox(width: 44, height: 4),
   );
 }
