@@ -6,6 +6,10 @@ import 'package:encore_sheets/core/widgets/kept_popover.dart';
 import 'package:encore_sheets/features/reader/browse/score_info_line.dart';
 import 'package:encore_sheets/features/reader/browse/score_list_row.dart';
 import 'package:encore_sheets/features/reader/setlist_dropdown/setlist_dropdown.dart';
+import 'package:encore_sheets/features/reader/setlist_dropdown/setlist_dropdown_bars.dart';
+import 'package:encore_sheets/features/reader/widgets/score_dropdown.dart';
+import 'package:encore_sheets/features/reader/widgets/setlist_progress_bar.dart';
+import 'package:encore_sheets/features/reader/widgets/title_menu_parts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,6 +37,7 @@ Future<_Calls> _pump(
   Setlist? setlist,
   double width = 1000,
   bool shown = true,
+  int opens = 1,
 }) async {
   tester.view.physicalSize = Size(width, 900);
   tester.view.devicePixelRatio = 1;
@@ -49,7 +54,7 @@ Future<_Calls> _pump(
               top: 0,
               child: KeptPopover(
                 shown: shown,
-                opens: 1,
+                opens: opens,
                 child: SetlistDropdown(
                   setlist: setlist ?? _setlist,
                   slot: slot,
@@ -80,6 +85,16 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
+/// Switches to a view by its tab. The score's page preview may still be
+/// loading: no settling.
+Future<void> _show(WidgetTester tester, String tab) async {
+  await tester.tap(
+    find.descendant(of: find.byType(TitleMenuTabs), matching: find.text(tab)),
+  );
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
 Finder _button(String semanticLabel) => find.byWidgetPredicate(
   (w) => w is Semantics && w.properties.label == semanticLabel,
 );
@@ -90,11 +105,13 @@ void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
   setUp(() => Library.shared = Library.sample());
 
-  testWidgets('heads the list with the setlist, its count and Edit', (
+  testWidgets('heads the list with the Setlist and Score tabs and Edit', (
     tester,
   ) async {
     final calls = await _pump(tester);
-    expect(find.textContaining(_setlist.name), findsOneWidget);
+    // The setlist's name is in the top bar, right above.
+    expect(find.textContaining(_setlist.name), findsNothing);
+    expect(find.byType(TitleMenuTabs), findsOneWidget);
     expect(find.text('New tab'), findsNothing);
     await _tap(tester, find.byTooltip('Edit setlist'));
     expect(calls.editedSetlists.single.id, _setlist.id);
@@ -456,11 +473,101 @@ void main() {
     expect(find.text('1'), findsNothing);
   });
 
+  testWidgets('Score shows the open score in the same place', (tester) async {
+    final calls = await _pump(tester);
+    final setlistTab = tester.getRect(find.text('Setlist'));
+    final scoreTab = tester.getRect(find.text('Score'));
+    await _show(tester, 'Score');
+    expect(find.byType(ScoreDropdown), findsOneWidget);
+    expect(find.text('Edit details'), findsOneWidget);
+    expect(find.text('Für Elise'), findsNothing);
+    expect(find.byType(SetlistStepBar), findsNothing);
+    expect(tester.getCenter(find.text('Setlist')).dy, setlistTab.center.dy);
+    expect(tester.getRect(find.text('Setlist')).left, setlistTab.left);
+    expect(tester.getCenter(find.text('Score')).dy, scoreTab.center.dy);
+    await _show(tester, 'Setlist');
+    expect(find.byType(ScoreDropdown), findsNothing);
+    expect(find.text('Für Elise'), findsOneWidget);
+    expect(calls.dismissed, 0);
+  });
+
+  testWidgets('the setlist stays as it was while the score shows', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await _tap(tester, find.byTooltip('Search'));
+    await tester.enterText(find.byType(TextField), 'elise');
+    await tester.pumpAndSettle();
+    await _show(tester, 'Score');
+    await _show(tester, 'Setlist');
+    expect(find.text('Für Elise'), findsOneWidget);
+    expect(find.text('Nocturne Op. 9 No. 2'), findsNothing);
+  });
+
+  testWidgets('opened again, it shows the setlist', (tester) async {
+    await _pump(tester);
+    await _show(tester, 'Score');
+    await _pump(tester, shown: false);
+    await _pump(tester, opens: 2);
+    expect(find.byType(ScoreDropdown), findsNothing);
+    expect(find.text('Für Elise'), findsOneWidget);
+  });
+
+  testWidgets('Remove from setlist in the Score view takes out the open '
+      'piece', (tester) async {
+    await _pump(tester);
+    await _show(tester, 'Score');
+    await tester.tap(find.text('Remove from setlist'));
+    await tester.pump();
+    expect(_saved, [..._setlist.scoreIds]..removeAt(1));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 8));
+  });
+
+  testWidgets('the progress is on the bottom bar, not while searching', (
+    tester,
+  ) async {
+    await _pump(tester);
+    expect(
+      find.descendant(
+        of: find.byType(SetlistStepBar),
+        matching: find.byType(SetlistProgressBar),
+      ),
+      findsOneWidget,
+    );
+    await _tap(tester, find.byTooltip('Search'));
+    await tester.enterText(find.byType(TextField), 'elise');
+    await tester.pumpAndSettle();
+    expect(find.byType(SetlistProgressBar), findsNothing);
+  });
+
+  testWidgets('select mode puts the tabs away', (tester) async {
+    await _pump(tester);
+    await tester.longPress(find.text('Für Elise'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 selected'), findsOneWidget);
+    expect(find.byType(TitleMenuTabs), findsNothing);
+  });
+
+  testWidgets('on a phone the setlist keeps its name under the tabs', (
+    tester,
+  ) async {
+    await _pump(tester, width: 360);
+    expect(find.textContaining(_setlist.name), findsOneWidget);
+    expect(
+      tester.getRect(find.byType(TitleMenuTabs)).bottom,
+      lessThanOrEqualTo(tester.getRect(find.byTooltip('Edit setlist')).top),
+    );
+  });
+
   for (final width in [360.0, 744.0, 1400.0]) {
     testWidgets('fits a screen ${width.toInt()} wide', (tester) async {
       await _pump(tester, width: width);
       expect(tester.takeException(), isNull);
       expect(find.byTooltip('Share setlist'), findsOneWidget);
+      await _show(tester, 'Score');
+      expect(tester.takeException(), isNull);
+      expect(find.text('Edit details'), findsOneWidget);
     });
   }
 }

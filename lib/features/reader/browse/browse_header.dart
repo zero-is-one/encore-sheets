@@ -27,6 +27,7 @@ class BrowseHeader extends StatefulWidget {
     this.sort,
     this.above,
     this.leading,
+    this.heading,
     this.detail,
     this.tools = true,
     super.key,
@@ -41,6 +42,9 @@ class BrowseHeader extends StatefulWidget {
 
   /// Shown before [title] (a back arrow).
   final Widget? leading;
+
+  /// Shown in the place of [title] and [count].
+  final Widget? heading;
 
   /// A line under the heading.
   final Widget? detail;
@@ -93,7 +97,7 @@ class _BrowseHeaderState extends State<BrowseHeader> {
         Row(
           children: [
             ?widget.leading,
-            Expanded(child: _title()),
+            Expanded(child: widget.heading ?? _title()),
             const SizedBox(width: 8),
             if (widget.tools) ...[
               if (widget.sort case final sort?) ...[

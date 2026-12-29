@@ -79,7 +79,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text(sampleScores.first.title), findsOneWidget);
+    expect(find.textContaining(sampleScores.first.title), findsOneWidget);
     expect(find.text('New tab'), findsNothing);
   });
 }

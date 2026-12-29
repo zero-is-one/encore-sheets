@@ -7,6 +7,13 @@ import '../../library/library_actions.dart';
 import 'menu_page_preview.dart';
 import 'row_menu.dart';
 
+/// The line under or beside a score's title in its menu: who wrote it and
+/// how many pages it has.
+String scoreMenuDetail(AppLocalizations l10n, Score s) => [
+  if (s.composer.isNotEmpty) s.composer,
+  l10n.commonPageCount(s.pages),
+].join(' · ');
+
 /// A score row's ⋯ menu (also a long press on the row), a [RowMenu]: Open
 /// from the start, Open in tab, Open in window, Edit details (the Metadata
 /// popup), Add to setlist and Libraries (each opens its picker in the
@@ -16,7 +23,7 @@ import 'row_menu.dart';
 /// [wide], where there is room, shows the score's pages on the left
 /// ([MenuPagePreview]), to look through: Open still starts on page 1.
 /// The reader's title dropdown is one too, for the open score: no Open,
-/// and with [below] and [over] (see [RowMenu]).
+/// and with [below], [over] and [bare] (see [RowMenu]).
 /// A score window, which only reads the library, keeps Open and Share.
 class ScoreRowMenu extends StatefulWidget {
   const ScoreRowMenu({
@@ -35,6 +42,7 @@ class ScoreRowMenu extends StatefulWidget {
     this.onDelete,
     this.below,
     this.over,
+    this.bare = false,
     super.key,
   });
 
@@ -57,6 +65,7 @@ class ScoreRowMenu extends StatefulWidget {
   final VoidCallback? onDelete;
   final Widget? below;
   final Widget? over;
+  final bool bare;
 
   @override
   State<ScoreRowMenu> createState() => _ScoreRowMenuState();
@@ -74,10 +83,7 @@ class _ScoreRowMenuState extends State<ScoreRowMenu> {
     VoidCallback? edit(VoidCallback? f) => WindowMode.scoreWindow ? null : f;
     return RowMenu(
       title: s.title,
-      detail: [
-        if (s.composer.isNotEmpty) s.composer,
-        l10n.commonPageCount(s.pages),
-      ].join(' · '),
+      detail: scoreMenuDetail(l10n, s),
       side: w.wide
           ? MenuPagePreview(
               score: s,
@@ -87,6 +93,7 @@ class _ScoreRowMenuState extends State<ScoreRowMenu> {
           : null,
       below: w.below,
       over: w.over,
+      bare: w.bare,
       actions: RowMenuActions(
         onOpen: w.onOpen,
         onOpenInNewTab: w.onNewTab,

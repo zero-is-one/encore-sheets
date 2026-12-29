@@ -1,21 +1,18 @@
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
-import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/press_tap.dart';
 
 import '../reader_models.dart';
 
 /// Centered title of the reader's top bar. Outside a setlist the composer
-/// and page count sit under it; in a setlist a violet eyebrow sits above it
-/// ("SPRING RECITAL · 2 OF 5"). The whole block is one tap target opening
-/// the title dropdown ([ReaderPop.info]): the score, plus its setlist when
-/// reading one. A chevron beside the title, a tooltip and a hover fill
-/// show that it opens something.
+/// and page count sit under it; in a setlist its name sits above it in
+/// violet ("Spring recital · 2 of 5"), with a short violet line below. The
+/// whole block is one tap target opening the title dropdown
+/// ([ReaderPop.info]): the score, plus its setlist when reading one.
 class ReaderTitleBlock extends StatelessWidget {
   const ReaderTitleBlock({
     required this.score,
@@ -54,18 +51,16 @@ class ReaderTitleBlock extends StatelessWidget {
               ? EncoreColors.fill
               : Colors.transparent,
           child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: 6,
-              vertical: l == null ? 4 : 3,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: l == null
                   ? [_title(), _byline(context)]
                   : [
                       _eyebrow(context, l, l.placeOf(setlistSlot)),
-                      const SizedBox(height: 1),
                       _title(),
+                      const SizedBox(height: 3),
+                      const _SetlistLine(),
                     ],
             ),
           ),
@@ -91,51 +86,41 @@ class ReaderTitleBlock extends StatelessWidget {
 
   /// In a setlist: its name and position.
   Widget _eyebrow(BuildContext context, Setlist l, ({int number, int of}) at) =>
-      Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 5,
-        children: [
-          const AppIcon(
-            TablerIcons.playlist,
-            size: 11,
-            color: EncoreColors.setlist,
-          ),
-          Flexible(
-            child: Text(
-              context.l10n
-                  .toolbarSetlistEyebrow(l.name, at.number, at.of)
-                  .toUpperCase(),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: EncoreText.label(color: EncoreColors.setlist),
-            ),
-          ),
-        ],
+      Text(
+        context.l10n.toolbarSetlistEyebrow(l.name, at.number, at.of),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: EncoreText.sans(
+          size: TextSize.footnote,
+          weight: FontWeight.w500,
+          height: 16 / 12,
+          color: EncoreColors.setlist,
+        ),
       );
 
-  /// The title, with a chevron for the dropdown it opens.
-  Widget _title() => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Flexible(
-        child: Text(
-          score.title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-          style: EncoreText.serif(
-            size: TextSize.title,
-            weight: FontWeight.w500,
-            height: 22 / 18,
-          ),
-        ),
-      ),
-      const SizedBox(width: 6),
-      AppIcon(
-        TablerIcons.chevron_down,
-        size: 13,
-        color: setlist == null ? EncoreColors.textTertiary : EncoreColors.amber,
-      ),
-    ],
+  Widget _title() => Text(
+    score.title,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    textAlign: TextAlign.center,
+    style: EncoreText.serif(
+      size: TextSize.title,
+      weight: FontWeight.w500,
+      height: 22 / 18,
+    ),
+  );
+}
+
+/// The violet line under the title while a setlist is read.
+class _SetlistLine extends StatelessWidget {
+  const _SetlistLine();
+
+  @override
+  Widget build(BuildContext context) => const DecoratedBox(
+    decoration: BoxDecoration(
+      color: EncoreColors.setlist,
+      borderRadius: BorderRadius.all(Radius.circular(2)),
+    ),
+    child: SizedBox(width: 44, height: 4),
   );
 }

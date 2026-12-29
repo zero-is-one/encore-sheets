@@ -6,6 +6,7 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/open_pill.dart';
+import '../browse/list_popover_panel.dart';
 import '../browse/row_menu_parts.dart';
 import '../browse/select_bar.dart';
 
@@ -15,30 +16,45 @@ enum SetlistMove { next, start, end }
 /// The frosted bar along the bottom of the title dropdown, as the
 /// Scores and Setlists popovers have for their select bars.
 class _Bar extends StatelessWidget {
-  const _Bar({required this.child});
+  const _Bar({required this.child, this.above});
 
   final Widget child;
+
+  /// A thin line over [child] (the progress).
+  final Widget? above;
 
   @override
   Widget build(BuildContext context) => FrostedPanel(
     radius: 14,
     padding: const EdgeInsets.all(6),
     borderColor: EncoreColors.border,
-    child: SizedBox(height: 44, child: child),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (above case final above?)
+          Padding(padding: const EdgeInsets.fromLTRB(4, 4, 4, 8), child: above),
+        SizedBox(height: 44, child: child),
+      ],
+    ),
   );
 }
 
 /// Previous and Next piece, at the bottom of the title dropdown. Next
 /// names the piece it opens ([nextTitle]); each is dimmed and inert at its
-/// end of the setlist (its callback null).
+/// end of the setlist (its callback null). [progress] is over them.
 class SetlistStepBar extends StatelessWidget {
   const SetlistStepBar({
     required this.nextTitle,
     required this.onPrevious,
     required this.onNext,
+    this.progress,
     super.key,
   });
 
+  /// Room a list leaves for the bar with its [progress] line, 16 high.
+  static const spaceWithProgress = ListPopoverPanel.defaultFooterSpace + 16;
+
+  final Widget? progress;
   final String? nextTitle;
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
@@ -48,6 +64,7 @@ class SetlistStepBar extends StatelessWidget {
     final l10n = context.l10n;
     final next = nextTitle;
     return _Bar(
+      above: progress,
       child: Row(
         spacing: 6,
         children: [

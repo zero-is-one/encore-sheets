@@ -66,6 +66,9 @@ class RowMenuActions {
 ///
 /// [below] goes under the items; [over] takes the place of everything but
 /// [side], in the room it had, for a longer list to scroll in.
+///
+/// [bare], it has no heading (so no Share) and no panel around it, and
+/// takes the width it's given: the reader's title menu has its own.
 class RowMenu extends StatelessWidget {
   const RowMenu({
     required this.title,
@@ -74,6 +77,7 @@ class RowMenu extends StatelessWidget {
     this.side,
     this.below,
     this.over,
+    this.bare = false,
     super.key,
   });
 
@@ -90,6 +94,9 @@ class RowMenu extends StatelessWidget {
   /// The wide menu's least height: a portrait page fills [side]'s width.
   static const wideMinHeight = 356.0;
 
+  /// The same without the panel's padding.
+  static const _bareMinHeight = 336.0;
+
   /// The wide menu's [side] width, and the gap beside it.
   static const sideWidth = 220.0;
   static const _sideGap = 14.0;
@@ -100,11 +107,16 @@ class RowMenu extends StatelessWidget {
   final Widget? side;
   final Widget? below;
   final Widget? over;
+  final bool bare;
 
   @override
   Widget build(BuildContext context) {
     final side = this.side;
     if (side == null) {
+      final list = _under(
+        SingleChildScrollView(child: _body(context, wide: false)),
+      );
+      if (bare) return list;
       // Scrolls where the popover is too short for all of it.
       return ConstrainedBox(
         constraints: BoxConstraints(
@@ -113,9 +125,15 @@ class RowMenu extends StatelessWidget {
         child: FrostedPanel(
           width: RowMenu.width,
           padding: const EdgeInsets.all(6),
-          child: _under(
-            SingleChildScrollView(child: _body(context, wide: false)),
-          ),
+          child: list,
+        ),
+      );
+    }
+    if (bare) {
+      return SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: RowMenu._bareMinHeight),
+          child: _beside(context, side),
         ),
       );
     }
@@ -124,28 +142,31 @@ class RowMenu extends StatelessWidget {
       child: FrostedPanel(
         width: RowMenu.wideWidth,
         padding: const EdgeInsets.all(10),
-        child: Stack(
-          // Hands the least height on to the items.
-          fit: StackFit.passthrough,
-          children: [
-            Padding(
-              padding: const EdgeInsetsDirectional.only(
-                start: RowMenu.sideWidth + _sideGap,
-              ),
-              child: _under(_body(context, wide: true)),
-            ),
-            PositionedDirectional(
-              start: 0,
-              top: 0,
-              bottom: 0,
-              width: RowMenu.sideWidth,
-              child: side,
-            ),
-          ],
-        ),
+        child: _beside(context, side),
       ),
     );
   }
+
+  /// The wide menu: [side], and the items beside it.
+  Widget _beside(BuildContext context, Widget side) => Stack(
+    // Hands the least height on to the items.
+    fit: StackFit.passthrough,
+    children: [
+      Padding(
+        padding: const EdgeInsetsDirectional.only(
+          start: RowMenu.sideWidth + _sideGap,
+        ),
+        child: _under(_body(context, wide: true)),
+      ),
+      PositionedDirectional(
+        start: 0,
+        top: 0,
+        bottom: 0,
+        width: RowMenu.sideWidth,
+        child: side,
+      ),
+    ],
+  );
 
   /// [body] with [over] on top, if any: hidden then, but keeping its size.
   Widget _under(Widget body) => Stack(
@@ -191,15 +212,18 @@ class RowMenu extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _heading(context),
+            if (!bare) _heading(context),
             if (actions.onOpen case final open?)
               Padding(
                 padding: EdgeInsets.fromLTRB(wide ? 0 : 4, 12, wide ? 0 : 4, 6),
                 child: _openButton(context, open),
               )
-            else
+            else if (!bare)
               const SizedBox(height: 6),
-            if (items.isNotEmpty) ...[const RowMenuDivider(), ...items],
+            if (items.isNotEmpty) ...[
+              if (!bare) const RowMenuDivider(),
+              ...items,
+            ],
             if (below case final below?) ...[const RowMenuDivider(), below],
           ],
         ),

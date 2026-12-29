@@ -3506,7 +3506,7 @@
   },
   "toolbarSetlistEyebrow": "{setlist} · {position} of {count}",
   "@toolbarSetlistEyebrow": {
-    "description": "Eyebrow above the score title in the reader's top bar when reading a setlist: setlist name and the piece's position in it. Shown in capitals.",
+    "description": "Eyebrow above the score title in the reader's top bar when reading a setlist: setlist name and the piece's position in it.",
     "placeholders": {
       "setlist": {
         "type": "String",
@@ -6444,11 +6444,11 @@
   },
   "notesTabScore": "Score",
   "@notesTabScore": {
-    "description": "Practice tools popover (reader) › Notes, while playing a setlist: tab with the notes that belong to the score (the other is notesTabSetlist). Keep short."
+    "description": "Practice tools popover (reader) › Notes, while playing a setlist: tab with the notes that belong to the score (the other is notesTabSetlist). Also a tab of the title's dropdown while reading a setlist: the open score's menu. Keep short."
   },
   "notesTabSetlist": "Setlist",
   "@notesTabSetlist": {
-    "description": "Practice tools popover (reader) › Notes, while playing a setlist: tab with the notes that belong to the setlist (the other is notesTabScore). Keep short."
+    "description": "Practice tools popover (reader) › Notes, while playing a setlist: tab with the notes that belong to the setlist (the other is notesTabScore). Also a tab of the title's dropdown while reading a setlist: the setlist's running order. Keep short."
   },
   "notesThisPiece": "This piece",
   "@notesThisPiece": {

@@ -19,6 +19,7 @@ import '../browse/score_row_menu.dart';
 import '../open_reader.dart';
 import '../search/recent_searches.dart';
 import 'score_setlists.dart';
+import 'title_menu_parts.dart';
 
 /// What the title dropdown shows.
 enum _View {
@@ -35,14 +36,26 @@ enum _View {
   libraries,
 }
 
-/// The reader's title dropdown for the open score: the ⋯ menu its row has
-/// in the Scores popover ([ScoreRowMenu], wide where there's room), without
-/// Open, and with the setlists the score is in ([ScoreSetlists]; tapping
-/// one reads the score from it).
+/// What the score's menu needs while a setlist is read, where it is one of
+/// the title dropdown's two views: the setlist's [id], the [tabs] in the
+/// place of the score's name, and [onShow] to go to the setlist.
+/// [onRemove] takes the score out of it (null when it can't be), and
+/// [onDelete] also moves the reader on.
+typedef ScoreInSetlist = ({
+  String id,
+  Widget tabs,
+  VoidCallback onShow,
+  VoidCallback? onRemove,
+  VoidCallback onDelete,
+});
+
+/// The reader's title dropdown for the open score: its name, then the ⋯
+/// menu its row has in the Scores popover ([ScoreRowMenu], wide where
+/// there's room), without Open, and with the setlists the score is in
+/// ([ScoreSetlists]; tapping one reads the score from it).
 ///
-/// For a score read on its own: in a setlist, the title opens the setlist
-/// instead (see SetlistDropdown). It scrolls when it's taller than the room
-/// under [top].
+/// While a setlist is read, SetlistDropdown shows it as its Score view
+/// ([inSetlist]). It scrolls when it's taller than the room under [top].
 class ScoreDropdown extends StatefulWidget {
   const ScoreDropdown({
     required this.score,
@@ -52,9 +65,19 @@ class ScoreDropdown extends StatefulWidget {
     this.onNewTab,
     this.onNewWindow,
     this.onEditSetlist,
+    this.inSetlist,
     this.top = 0,
     super.key,
   });
+
+  /// Its least width, where the screen has it: room for the pages beside
+  /// two columns of items.
+  static const minWidth = RowMenu.wideWidth;
+
+  /// The least width and height with the pages beside the items.
+  static const _besideWidth = 540.0;
+  static const _besideHeight =
+      TitleMenuScorePanel.headingHeight + RowMenu.wideMinHeight + 24;
 
   final Score score;
 
@@ -69,6 +92,8 @@ class ScoreDropdown extends StatefulWidget {
   /// Opens a setlist in the setlist editor (one made with New setlist
   /// with this).
   final ValueChanged<Setlist>? onEditSetlist;
+
+  final ScoreInSetlist? inSetlist;
 
   /// Distance from the top of the screen to the dropdown.
   final double top;
@@ -111,13 +136,20 @@ class _ScoreDropdownState extends State<ScoreDropdown> with ReopenAware {
   };
 
   void _read(Setlist l) {
+    if (widget.inSetlist case final reading? when reading.id == l.id) {
+      return reading.onShow();
+    }
     RecentSearches.shared.openedSetlist(l.id);
     replaceReader(context, widget.score, setlist: l, continuing: true);
   }
 
   @override
   Widget build(BuildContext context) {
-    final room = ListPopoverPanel.sizeOf(context, widget.top);
+    final room = ListPopoverPanel.sizeOf(
+      context,
+      widget.top,
+      minWidth: ScoreDropdown.minWidth,
+    );
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: room.height),
       child: switch (_view) {
@@ -136,73 +168,102 @@ class _ScoreDropdownState extends State<ScoreDropdown> with ReopenAware {
             child: ScoreLibraryOptions(scoreIds: [widget.score.id]),
           ),
         ),
-        _View.menu || _View.setlists => _menu(context, room.height),
+        _View.menu || _View.setlists => _menu(context, room),
       },
     );
   }
 
-  Widget _menu(BuildContext context, double height) {
+  /// [menu] under the score's name, or the setlist's tabs.
+  Widget _panel(Score s, Size room, VoidCallback? onShare, Widget menu) =>
+      TitleMenuScorePanel(
+        width: room.width,
+        heading:
+            widget.inSetlist?.tabs ??
+            TitleMenuScoreName(
+              title: s.title,
+              detail: scoreMenuDetail(context.l10n, s),
+            ),
+        onShare: onShare,
+        child: menu,
+      );
+
+  Widget _menu(BuildContext context, Size room) {
     final s = Library.shared.tryById(widget.score.id) ?? widget.score;
     final wide =
-        MediaQuery.sizeOf(context).width >= RowMenu.wideWidth + 16 &&
-        height >= RowMenu.wideHeight;
+        room.width >= ScoreDropdown._besideWidth &&
+        room.height >= ScoreDropdown._besideHeight;
     final key = ValueKey((s.id, _generation));
     // One shared for an Ensemble session isn't the library's.
     if (SharedScores.has(s)) {
-      return ScoreRowMenu(
-        key: key,
-        score: s,
-        wide: wide,
-        below: Padding(
-          padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
-          child: Text(
-            context.l10n.ensembleSharedOnly(
-              SharedScores.shared.leaderOf(s.id) ?? '',
-            ),
-            style: EncoreText.sans(
-              size: TextSize.callout,
-              color: EncoreColors.textTertiary,
+      return _panel(
+        s,
+        room,
+        null,
+        ScoreRowMenu(
+          key: key,
+          score: s,
+          wide: wide,
+          bare: true,
+          below: Padding(
+            padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+            child: Text(
+              context.l10n.ensembleSharedOnly(
+                SharedScores.shared.leaderOf(s.id) ?? '',
+              ),
+              style: EncoreText.sans(
+                size: TextSize.callout,
+                color: EncoreColors.textTertiary,
+              ),
             ),
           ),
         ),
       );
     }
+    final inSetlist = widget.inSetlist;
     final setlists = setlistsWith(s);
     final listing =
         _view == _View.setlists && setlists.length > ScoreSetlists.most;
-    return ScoreRowMenu(
-      key: key,
-      score: s,
-      wide: wide,
-      onNewTab: widget.onNewTab,
-      onNewWindow: widget.onNewWindow,
-      onEditMetadata: widget.onEdit,
-      onAddTo: () => _show(_View.addTo),
-      onShare: widget.onShare,
-      onDuplicate: _then(
-        () => unawaited(duplicateScoreOrToast(context, s, say: true)),
+    return _panel(
+      s,
+      room,
+      widget.onShare,
+      ScoreRowMenu(
+        key: key,
+        score: s,
+        wide: wide,
+        bare: true,
+        onNewTab: widget.onNewTab,
+        onNewWindow: widget.onNewWindow,
+        onEditMetadata: widget.onEdit,
+        onAddTo: () => _show(_View.addTo),
+        onDuplicate: _then(
+          () => unawaited(duplicateScoreOrToast(context, s, say: true)),
+        ),
+        onLibraries: () => _show(_View.libraries),
+        onRemove: inSetlist?.onRemove,
+        onDelete:
+            inSetlist?.onDelete ??
+            _then(() => trashScoresWithUndo(context, {s.id})),
+        below: setlists.isEmpty
+            ? null
+            : ScoreSetlists(
+                score: s,
+                setlists: setlists,
+                recent: RecentSearches.shared.setlistIds,
+                wide: wide,
+                onOpen: _read,
+                onMore: () => _show(_View.setlists),
+              ),
+        over: listing
+            ? ScoreSetlistList(
+                score: s,
+                setlists: setlists,
+                wide: wide,
+                onOpen: _read,
+                onBack: () => _show(_View.menu),
+              )
+            : null,
       ),
-      onLibraries: () => _show(_View.libraries),
-      onDelete: _then(() => trashScoresWithUndo(context, {s.id})),
-      below: setlists.isEmpty
-          ? null
-          : ScoreSetlists(
-              score: s,
-              setlists: setlists,
-              recent: RecentSearches.shared.setlistIds,
-              wide: wide,
-              onOpen: _read,
-              onMore: () => _show(_View.setlists),
-            ),
-      over: listing
-          ? ScoreSetlistList(
-              score: s,
-              setlists: setlists,
-              wide: wide,
-              onOpen: _read,
-              onBack: () => _show(_View.menu),
-            )
-          : null,
     );
   }
 }

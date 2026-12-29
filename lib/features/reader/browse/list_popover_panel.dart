@@ -24,6 +24,7 @@ class ListPopoverPanel extends StatefulWidget {
     required this.header,
     required this.list,
     this.footer,
+    this.footerSpace = defaultFooterSpace,
     this.overlays = const [],
     this.controller,
     this.headerController,
@@ -45,8 +46,10 @@ class ListPopoverPanel extends StatefulWidget {
   final Widget? footer;
   final List<Widget> overlays;
 
-  /// Room the list leaves below its last row for the [footer].
-  static const footerSpace = 76.0;
+  /// Room the list leaves below its last row for the [footer]: by default,
+  /// for a bar 56 high.
+  final double footerSpace;
+  static const defaultFooterSpace = 76.0;
   final ScrollController? controller;
 
   /// Puts the header away after a jump (see [FloatingHeaderController]).
@@ -117,9 +120,7 @@ class _ListPopoverPanelState extends State<ListPopoverPanel> {
       slivers: [
         ...slivers,
         if (widget.footer != null)
-          const SliverToBoxAdapter(
-            child: SizedBox(height: ListPopoverPanel.footerSpace),
-          ),
+          SliverToBoxAdapter(child: SizedBox(height: widget.footerSpace)),
       ],
     );
     final panel = Stack(
@@ -172,7 +173,7 @@ class _ListPopoverPanelState extends State<ListPopoverPanel> {
             right: 6,
             width: widget.railWidth,
             top: _headerTop,
-            bottom: widget.footer == null ? 16 : ListPopoverPanel.footerSpace,
+            bottom: widget.footer == null ? 16 : widget.footerSpace,
             child: BelowHeader(from: _headerHeight, gap: 8, child: rail),
           ),
       ],
