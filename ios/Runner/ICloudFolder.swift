@@ -1,4 +1,4 @@
-// Built only when tool/dev.sh turns iCloud on (docs/icloud-backup.md).
+// Built only when tool/dev.sh turns iCloud on (docs/releasing.md).
 #if ENCORE_ICLOUD
 
 import Foundation
@@ -11,7 +11,8 @@ import Foundation
 
 /// Encore's private folder in the user's iCloud ("encore/icloud"), for
 /// cloud backups. iPad and Mac build this same file; see
-/// docs/icloud-backup.md for what the app's signing needs.
+/// docs/releasing.md for what the app's signing needs. The folder doesn't
+/// show in the Files app, only in Settings under iCloud storage.
 ///
 /// Putting a file here only copies it into the folder on this device: the
 /// system uploads it when it likes. `waitUploaded` says when it's really in

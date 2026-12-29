@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 /// app group, one folder per share, and in it one folder per file (so two
 /// files of one name both keep it). Built into both.
 ///
-/// Without the app group's entitlement (docs/share-extension.md) there is no
+/// Without the app group's entitlement (docs/releasing.md) there is no
 /// such folder, and nothing is ever waiting.
 enum ShareInbox {
   static let group = "group.com.encoresheets.encoreSheets"

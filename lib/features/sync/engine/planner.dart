@@ -1,3 +1,25 @@
+// How sync decides what changes, and why.
+//
+// Every small part of the library (a title, a tag, a bookmark, one page of
+// ink) is an item, settled on its own. Each library keeps, for every item,
+// when it was last changed and which versions that replaced
+// (item_record.dart), and takes that along to whatever it syncs with.
+// Nothing is remembered about the other side.
+//
+// It used to settle whole blocks at once, guess a removal from something
+// being absent, know pages by their number, and remember per pair of devices
+// what both had last. Each of those kept losing changes or bringing deleted
+// things back, so don't go back to them:
+//
+// - A version made knowing the other one wins, whatever the clocks say.
+//   Dates only decide when both sides changed something.
+// - A removal is a record of its own. What's merely absent says nothing.
+// - Pages have ids of their own, so what's on a page follows it.
+// - The outcome is the same whichever two devices sync first.
+//
+// After changing anything here, run the random sync test with a few hundred
+// seeds: SYNC_RUNS=300 fvm flutter test test/features/sync/random
+
 import 'dart:math';
 
 import 'package:flutter/foundation.dart' show listEquals, mergeSort;
@@ -37,8 +59,7 @@ typedef Held = ({Items items, Records records});
 /// has is taken apart into items, each settled on its own by its records
 /// ([pick]); what comes out is fitted to each side (its libraries and
 /// categories, the pages its scores have, what's left out) and put together
-/// again. A side gets a change where that isn't what it has. See
-/// docs/library-sync-plan.md, "Every part settled on its own".
+/// again. A side gets a change where that isn't what it has.
 class Planner {
   Planner(
     this.here,

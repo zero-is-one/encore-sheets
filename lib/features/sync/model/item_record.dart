@@ -8,8 +8,7 @@ typedef Past = ({String fp, int at});
 
 /// What a library keeps of one small part ("item") of a score, setlist,
 /// library or paper: which version it has, since when, and which versions
-/// that replaced. See docs/library-sync-plan.md, "Every part settled on
-/// its own".
+/// that replaced. Why it's done like this: see planner.dart.
 class ItemRecord {
   const ItemRecord({
     required this.fp,

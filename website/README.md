@@ -30,11 +30,11 @@ and commit the new ones.
 the UI changes, see `tool/launch_video/README.md`.
 
 `index.html` uses `theme.css`, the web version of the app's dark theme (Work
-Sans and EB Garamond, bundled in `fonts/`). `kitchen-sink.html` shows its
-tokens and components, and `sections.html` example page sections. The other
-pages still share `style.css` and the same header and footer: when you add a
-page, copy an existing one and add it to the footer of all of them (the header
-has only the user guide, Help, Discord and GitHub).
+Sans and EB Garamond, bundled in `fonts/`). `tool/website_samples/`, which isn't
+published, shows its tokens and components (`kitchen-sink.html`) and example
+page sections (`sections.html`). The other pages still share `style.css` and
+the same header and footer: when you add a page, copy an existing one and add
+it to the footer of all of them (the header has only the user guide, Help, Discord and GitHub).
 
 The app's Support popup opens these pages (`lib/core/website.dart`): keep
 their file names, or update the links there too.

@@ -7,6 +7,6 @@ ARCHS=arm64
 EXCLUDED_ARCHS=x86_64
 
 // Backups in iCloud: tool/dev.sh writes ICloud.xcconfig (optional), which
-// signs with the ICloud*.entitlements. See docs/icloud-backup.md.
+// signs with the ICloud*.entitlements. See docs/releasing.md.
 ENCORE_ENTITLEMENTS=
 #include? "ICloud.xcconfig"

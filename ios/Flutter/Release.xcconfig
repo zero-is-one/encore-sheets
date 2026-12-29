@@ -11,18 +11,18 @@ GOOGLE_REVERSED_CLIENT_ID=encore
 #include? "Google.xcconfig"
 
 // Backups in iCloud: tool/dev.sh writes ICloud.xcconfig (optional), which
-// signs with Runner/ICloud.entitlements. See docs/icloud-backup.md.
+// signs with Runner/ICloud.entitlements. See docs/releasing.md.
 #include? "ICloud.xcconfig"
 
 // The share extension: tool/dev.sh writes Share.xcconfig (optional), which
 // signs it and puts it in the app. Left out otherwise. See
-// docs/share-extension.md.
+// docs/releasing.md.
 ENCORE_SHARE=NO
 #include? "Share.xcconfig"
 ENCORE_SHARE_LEFT_OUT_NO=ShareExtension.appex
 
 // The home screen widget: tool/dev.sh writes Widget.xcconfig (optional), in
-// the same way. See docs/setlist-widget.md.
+// the same way. See docs/releasing.md.
 ENCORE_WIDGET=NO
 #include? "Widget.xcconfig"
 ENCORE_WIDGET_LEFT_OUT_NO=SetlistWidget.appex
