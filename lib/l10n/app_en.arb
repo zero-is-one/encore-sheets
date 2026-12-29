@@ -3997,13 +3997,18 @@
   "@toolsSync": {
     "description": "Tool name in the Tools menu: sync the library with a WebDAV folder or nearby devices. Keep short."
   },
-  "scoreMenuAddToSetlist": "Add to setlist…",
-  "@scoreMenuAddToSetlist": {
-    "description": "Row in the reader's title dropdown that opens a checklist of setlists to add the score to."
-  },
   "scoreMenuInSetlists": "{count, plural, =1{IN 1 SETLIST} other{IN {count} SETLISTS}}",
   "@scoreMenuInSetlists": {
     "description": "Small all-caps heading in the reader's title dropdown above the setlists that contain the score.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scoreMenuMoreSetlists": "{count} more",
+  "@scoreMenuMoreSetlists": {
+    "description": "Row after the first setlists in the reader's title menu, when the score is in many: opens the list of all of them. The count is how many aren't shown yet.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -4045,15 +4050,6 @@
       "title": {
         "type": "String",
         "example": "Nocturne Op. 9 No. 2"
-      }
-    }
-  },
-  "scoreMenuPages": "{pages, plural, =1{1 page} other{{pages} pages}}",
-  "@scoreMenuPages": {
-    "description": "Page count under the composer at the top of the reader's title dropdown.",
-    "placeholders": {
-      "pages": {
-        "type": "int"
       }
     }
   },
@@ -11313,6 +11309,16 @@
       "error": {
         "type": "String",
         "example": "No app can handle this"
+      }
+    }
+  },
+  "browseDuplicated": "“{title}” is in your library",
+  "@browseDuplicated": {
+    "description": "Short toast after the open score was duplicated from the reader's title menu. The title is the copy's.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Clair de lune copy"
       }
     }
   },

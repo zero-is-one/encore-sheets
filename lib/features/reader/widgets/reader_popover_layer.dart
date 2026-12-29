@@ -332,6 +332,12 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
           score: at.score,
           top: top,
           onEdit: () => does.onEditMetadata(at.score),
+          onShare: () => does.onTool(ReaderTool.share),
+          onNewTab: () => does.onNewTab(at.score),
+          onNewWindow: switch (does.onNewWindow) {
+            final open? => () => open(at.score, 0),
+            null => null,
+          },
           onDismiss: does.onDismiss,
           onEditSetlist: does.onEditSetlist,
         ),

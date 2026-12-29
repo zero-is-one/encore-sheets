@@ -1,21 +1,44 @@
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
-import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/kept_popover.dart';
 import '../../ensemble/shared/shared_scores.dart';
+import '../../library/widgets/library_options.dart';
 import '../browse/add_to_setlist_menu.dart';
+import '../browse/delete_with_undo.dart';
+import '../browse/duplicate_score_action.dart';
 import '../browse/list_popover_panel.dart';
+import '../browse/row_menu.dart';
+import '../browse/row_menu_parts.dart';
+import '../browse/score_row_menu.dart';
 import '../open_reader.dart';
-import 'score_summary.dart';
+import '../search/recent_searches.dart';
+import 'score_setlists.dart';
 
-/// The reader's title dropdown for the open score: the score on top
-/// ([ScoreSummary], with the edit button), then the setlists the score is
-/// in (tapping one reads the score from it) and "Add to setlist…".
+/// What the title dropdown shows.
+enum _View {
+  /// The score's menu.
+  menu,
+
+  /// Every setlist it's in, in the menu's items' place.
+  setlists,
+
+  /// The Add to setlist picker, instead of the menu.
+  addTo,
+
+  /// The libraries to put it in, instead of the menu.
+  libraries,
+}
+
+/// The reader's title dropdown for the open score: the ⋯ menu its row has
+/// in the Scores popover ([ScoreRowMenu], wide where there's room), without
+/// Open, and with the setlists the score is in ([ScoreSetlists]; tapping
+/// one reads the score from it).
 ///
 /// For a score read on its own: in a setlist, the title opens the setlist
 /// instead (see SetlistDropdown). It scrolls when it's taller than the room
@@ -25,17 +48,23 @@ class ScoreDropdown extends StatefulWidget {
     required this.score,
     required this.onEdit,
     required this.onDismiss,
+    this.onShare,
+    this.onNewTab,
+    this.onNewWindow,
     this.onEditSetlist,
     this.top = 0,
     super.key,
   });
 
-  static const _pad = ListPopoverPanel.pad;
-
   final Score score;
 
   final VoidCallback onEdit;
   final VoidCallback onDismiss;
+  final VoidCallback? onShare;
+  final VoidCallback? onNewTab;
+
+  /// No item without it.
+  final VoidCallback? onNewWindow;
 
   /// Opens a setlist in the setlist editor (one made with New setlist
   /// with this).
@@ -49,183 +78,131 @@ class ScoreDropdown extends StatefulWidget {
 }
 
 class _ScoreDropdownState extends State<ScoreDropdown> with ReopenAware {
-  /// Showing the Add to setlist picker instead.
-  bool _adding = false;
+  _View _view = _View.menu;
 
-  /// Opens on the score again, however it was left.
-  @override
-  void reopened() => _adding = false;
+  /// Bumped to show the menu's pages from the first again.
+  int _generation = 0;
 
   @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: BoxConstraints(
-      maxHeight: ListPopoverPanel.sizeOf(context, widget.top).height,
-    ),
-    child: _panel(context),
-  );
+  void initState() {
+    super.initState();
+    Library.shared.addListener(rebuildWhenShown);
+  }
 
-  Widget _panel(BuildContext context) {
-    final s = widget.score;
-    if (_adding) {
-      final size = ListPopoverPanel.sizeOf(context, widget.top);
-      return SizedBox(
-        width: size.width,
-        child: AddToSetlistMenu(
-          scoreIds: [s.id],
-          size: size,
-          onDone: widget.onDismiss,
-          onBack: () => setState(() => _adding = false),
-          onCreated: widget.onEditSetlist,
+  @override
+  void dispose() {
+    Library.shared.removeListener(rebuildWhenShown);
+    super.dispose();
+  }
+
+  /// Opens on the menu again, however it was left.
+  @override
+  void reopened() {
+    _view = _View.menu;
+    _generation++;
+  }
+
+  void _show(_View view) => setState(() => _view = view);
+
+  /// Shuts the dropdown, then runs [f].
+  VoidCallback _then(VoidCallback f) => () {
+    widget.onDismiss();
+    f();
+  };
+
+  void _read(Setlist l) {
+    RecentSearches.shared.openedSetlist(l.id);
+    replaceReader(context, widget.score, setlist: l, continuing: true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final room = ListPopoverPanel.sizeOf(context, widget.top);
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: room.height),
+      child: switch (_view) {
+        _View.addTo => SizedBox(
+          width: room.width,
+          child: AddToSetlistMenu(
+            scoreIds: [widget.score.id],
+            size: room,
+            onDone: widget.onDismiss,
+            onBack: () => _show(_View.menu),
+            onCreated: widget.onEditSetlist,
+          ),
         ),
-      );
-    }
-    return FrostedPanel(
-      width: ListPopoverPanel.sizeOf(context, 0).width,
-      padding: EdgeInsets.zero,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(ScoreDropdown._pad),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ScoreSummary(
-              score: s,
-              onEdit: SharedScores.has(s) ? null : widget.onEdit,
-            ),
-            const SizedBox(height: 14),
-            // One shared for an Ensemble session isn't the library's.
-            if (SharedScores.has(s))
-              Text(
-                context.l10n.ensembleSharedOnly(
-                  SharedScores.shared.leaderOf(s.id) ?? '',
-                ),
-                style: EncoreText.sans(
-                  size: TextSize.callout,
-                  color: EncoreColors.textTertiary,
-                ),
-              )
-            else
-              ..._setlistLinks(s),
-          ],
+        _View.libraries => RowMenuLibraries(
+          options: SingleChildScrollView(
+            child: ScoreLibraryOptions(scoreIds: [widget.score.id]),
+          ),
         ),
-      ),
+        _View.menu || _View.setlists => _menu(context, room.height),
+      },
     );
   }
 
-  /// The setlists the score is in, then "Add to setlist…".
-  List<Widget> _setlistLinks(Score s) {
-    final l10n = context.l10n;
-    final setlists = [
-      for (final l in Library.shared.visibleSetlists)
-        if (l.scoreIds.contains(s.id)) l,
-    ];
-    String position(Setlist l) {
-      final at = l.placeOf(setlistIndex(l, s));
-      return l10n.scoreMenuPosition(at.number, at.of);
-    }
-
-    return [
-      if (setlists.isNotEmpty) ...[
-        Divider(height: 1, color: EncoreColors.divider),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(10, 12, 10, 4),
+  Widget _menu(BuildContext context, double height) {
+    final s = Library.shared.tryById(widget.score.id) ?? widget.score;
+    final wide =
+        MediaQuery.sizeOf(context).width >= RowMenu.wideWidth + 16 &&
+        height >= RowMenu.wideHeight;
+    final key = ValueKey((s.id, _generation));
+    // One shared for an Ensemble session isn't the library's.
+    if (SharedScores.has(s)) {
+      return ScoreRowMenu(
+        key: key,
+        score: s,
+        wide: wide,
+        below: Padding(
+          padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
           child: Text(
-            l10n.scoreMenuInSetlists(setlists.length),
-            style: EncoreText.label(color: EncoreColors.textTertiary),
-          ),
-        ),
-        for (final l in setlists)
-          _SetlistLink(
-            name: l.name,
-            position: position(l),
-            onTap: () =>
-                replaceReader(context, s, setlist: l, continuing: true),
-          ),
-        const SizedBox(height: 10),
-      ],
-      SizedBox(
-        height: 44,
-        child: DashedBox(
-          radius: 12,
-          color: EncoreColors.fillStrong,
-          child: Tap(
-            onTap: () => setState(() => _adding = true),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 8,
-              children: [
-                const AppIcon(TablerIcons.plus, size: 13),
-                Flexible(
-                  child: Text(
-                    l10n.scoreMenuAddToSetlist,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: EncoreText.sans(size: TextSize.callout),
-                  ),
-                ),
-              ],
+            context.l10n.ensembleSharedOnly(
+              SharedScores.shared.leaderOf(s.id) ?? '',
+            ),
+            style: EncoreText.sans(
+              size: TextSize.callout,
+              color: EncoreColors.textTertiary,
             ),
           ),
         ),
+      );
+    }
+    final setlists = setlistsWith(s);
+    final listing =
+        _view == _View.setlists && setlists.length > ScoreSetlists.most;
+    return ScoreRowMenu(
+      key: key,
+      score: s,
+      wide: wide,
+      onNewTab: widget.onNewTab,
+      onNewWindow: widget.onNewWindow,
+      onEditMetadata: widget.onEdit,
+      onAddTo: () => _show(_View.addTo),
+      onShare: widget.onShare,
+      onDuplicate: _then(
+        () => unawaited(duplicateScoreOrToast(context, s, say: true)),
       ),
-    ];
+      onLibraries: () => _show(_View.libraries),
+      onDelete: _then(() => trashScoresWithUndo(context, {s.id})),
+      below: setlists.isEmpty
+          ? null
+          : ScoreSetlists(
+              score: s,
+              setlists: setlists,
+              recent: RecentSearches.shared.setlistIds,
+              wide: wide,
+              onOpen: _read,
+              onMore: () => _show(_View.setlists),
+            ),
+      over: listing
+          ? ScoreSetlistList(
+              score: s,
+              setlists: setlists,
+              wide: wide,
+              onOpen: _read,
+              onBack: () => _show(_View.menu),
+            )
+          : null,
+    );
   }
-}
-
-/// A setlist the score is in: its name and the score's place in it; tapping
-/// reads the score from that setlist.
-class _SetlistLink extends StatelessWidget {
-  const _SetlistLink({
-    required this.name,
-    required this.position,
-    required this.onTap,
-  });
-
-  final String name;
-  final String position;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    height: 44,
-    child: Tap(
-      onTap: onTap,
-      radius: 10,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        child: Row(
-          children: [
-            const AppIcon(
-              TablerIcons.playlist,
-              size: 14,
-              color: EncoreColors.setlist,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: EncoreText.sans(size: TextSize.callout),
-              ),
-            ),
-            Text(
-              position,
-              style: EncoreText.sans(
-                size: TextSize.caption,
-                color: EncoreColors.textTertiary,
-              ),
-            ),
-            const SizedBox(width: 8),
-            AppIcon(
-              TablerIcons.chevron_right,
-              size: 10,
-              color: EncoreColors.textMuted,
-              directional: true,
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
 }

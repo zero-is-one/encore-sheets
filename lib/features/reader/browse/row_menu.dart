@@ -13,7 +13,7 @@ import 'row_menu_parts.dart';
 /// action has no item.
 class RowMenuActions {
   const RowMenuActions({
-    required this.onOpen,
+    this.onOpen,
     this.onOpenInNewTab,
     this.onOpenInNewWindow,
     this.onEditDetails,
@@ -28,8 +28,8 @@ class RowMenuActions {
     this.onDelete,
   });
 
-  /// Opens it from the start: the amber button.
-  final VoidCallback onOpen;
+  /// Opens it from the start: the amber button. Null for one already open.
+  final VoidCallback? onOpen;
 
   /// Side by side right under Open when wide.
   final VoidCallback? onOpenInNewTab;
@@ -63,12 +63,17 @@ class RowMenuActions {
 /// wide: [side] on the left, the items in two columns on the right, and
 /// Delete on the bottom edge; the items set its height and [side] fills
 /// it. Without one it is a single narrow list.
+///
+/// [below] goes under the items; [over] takes the place of everything but
+/// [side], in the room it had, for a longer list to scroll in.
 class RowMenu extends StatelessWidget {
   const RowMenu({
     required this.title,
     required this.detail,
     required this.actions,
     this.side,
+    this.below,
+    this.over,
     super.key,
   });
 
@@ -93,6 +98,8 @@ class RowMenu extends StatelessWidget {
   final String detail;
   final RowMenuActions actions;
   final Widget? side;
+  final Widget? below;
+  final Widget? over;
 
   @override
   Widget build(BuildContext context) {
@@ -106,7 +113,9 @@ class RowMenu extends StatelessWidget {
         child: FrostedPanel(
           width: RowMenu.width,
           padding: const EdgeInsets.all(6),
-          child: SingleChildScrollView(child: _body(context, wide: false)),
+          child: _under(
+            SingleChildScrollView(child: _body(context, wide: false)),
+          ),
         ),
       );
     }
@@ -123,7 +132,7 @@ class RowMenu extends StatelessWidget {
               padding: const EdgeInsetsDirectional.only(
                 start: RowMenu.sideWidth + _sideGap,
               ),
-              child: _body(context, wide: true),
+              child: _under(_body(context, wide: true)),
             ),
             PositionedDirectional(
               start: 0,
@@ -137,6 +146,21 @@ class RowMenu extends StatelessWidget {
       ),
     );
   }
+
+  /// [body] with [over] on top, if any: hidden then, but keeping its size.
+  Widget _under(Widget body) => Stack(
+    fit: StackFit.passthrough,
+    children: [
+      Visibility(
+        visible: over == null,
+        maintainState: true,
+        maintainAnimation: true,
+        maintainSize: true,
+        child: body,
+      ),
+      if (over case final over?) Positioned.fill(child: over),
+    ],
+  );
 
   Widget _body(BuildContext context, {required bool wide}) {
     final a = actions;
@@ -168,11 +192,15 @@ class RowMenu extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _heading(context),
-            Padding(
-              padding: EdgeInsets.fromLTRB(wide ? 0 : 4, 12, wide ? 0 : 4, 6),
-              child: _openButton(context),
-            ),
+            if (actions.onOpen case final open?)
+              Padding(
+                padding: EdgeInsets.fromLTRB(wide ? 0 : 4, 12, wide ? 0 : 4, 6),
+                child: _openButton(context, open),
+              )
+            else
+              const SizedBox(height: 6),
             if (items.isNotEmpty) ...[const RowMenuDivider(), ...items],
+            if (below case final below?) ...[const RowMenuDivider(), below],
           ],
         ),
         if (bottom.isNotEmpty)
@@ -308,10 +336,10 @@ class RowMenu extends StatelessWidget {
   }
 
   /// The amber Open.
-  Widget _openButton(BuildContext context) => SizedBox(
+  Widget _openButton(BuildContext context, VoidCallback open) => SizedBox(
     height: 44,
     child: Tap(
-      onTap: actions.onOpen,
+      onTap: open,
       radius: 10,
       color: EncoreColors.amber,
       child: Row(
