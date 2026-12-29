@@ -1,6 +1,11 @@
 #include "../../Flutter/Flutter-Debug.xcconfig"
 #include "Warnings.xcconfig"
 
+// Apple silicon only: mediapipe_vision (face gestures) has no Intel library.
+// Here and not in AppInfo.xcconfig, so Flutter's own target has it too.
+ARCHS=arm64
+EXCLUDED_ARCHS=x86_64
+
 // Backups in iCloud: tool/dev.sh writes ICloud.xcconfig (optional), which
 // signs with the ICloud*.entitlements. See docs/icloud-backup.md.
 ENCORE_ENTITLEMENTS=

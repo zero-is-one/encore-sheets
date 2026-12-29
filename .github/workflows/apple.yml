@@ -31,11 +31,9 @@ jobs:
           - app: ios
             runner: macos-26-intel
             options: --release --no-codesign
-          # Debug builds for the runner's own chip only. A release build is
-          # for Intel too, which mediapipe_vision can't do.
           - app: macos
             runner: macos-26
-            options: --debug
+            options: --release
     env:
       ENCORE_IDS: |-
         ENCORE_ICLOUD=true
