@@ -6,6 +6,7 @@ import 'package:encore_sheets/features/reader/browse/row_menu.dart';
 import 'package:encore_sheets/features/reader/search/recent_searches.dart';
 import 'package:encore_sheets/features/reader/widgets/score_dropdown.dart';
 import 'package:encore_sheets/features/reader/widgets/score_setlists.dart';
+import 'package:encore_sheets/features/reader/widgets/title_menu_parts.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -84,7 +85,7 @@ void main() {
     await show(tester, 1, shown: false);
     await show(tester, 2);
     expect(find.byType(AddToSetlistMenu), findsNothing);
-    expect(find.text(sampleScores.first.title), findsOneWidget);
+    expect(find.textContaining(sampleScores.first.title), findsOneWidget);
   });
 
   testWidgets('many setlists stay on the screen and scroll', (tester) async {
@@ -104,7 +105,13 @@ void main() {
     tester,
   ) async {
     await show(tester, 1);
-    expect(tester.getSize(find.byType(RowMenu)).width, RowMenu.wideWidth);
+    expect(
+      tester.getSize(find.byType(ScoreDropdown)).width,
+      ScoreDropdown.minWidth,
+    );
+    // Read on its own, there is no setlist to switch to.
+    expect(find.byType(TitleMenuTabs), findsNothing);
+    expect(find.text('Remove from setlist'), findsNothing);
     expect(find.byType(MenuPagePreview), findsOneWidget);
     expect(find.text('Edit details'), findsOneWidget);
     expect(find.text('Duplicate'), findsOneWidget);

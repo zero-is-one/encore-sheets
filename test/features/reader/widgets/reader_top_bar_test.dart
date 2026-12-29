@@ -259,7 +259,7 @@ void main() {
       find.descendant(of: block, matching: find.byType(PressTap)),
       findsOneWidget,
     );
-    await tester.tap(find.textContaining('2 OF 5'));
+    await tester.tap(find.textContaining('2 of 5'));
     await tester.tap(find.text(score.title));
     expect(opened, [ReaderPop.info, ReaderPop.info]);
   });
