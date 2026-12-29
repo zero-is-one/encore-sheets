@@ -22,6 +22,10 @@ class KeptPopover extends StatefulWidget {
   /// How long showing takes: short enough that it never feels slower.
   static const enter = Duration(milliseconds: 110);
 
+  /// How far in its first frame is: a frame's worth of [enter], rather
+  /// than a frame that shows nothing.
+  static const _firstFrame = 0.15;
+
   final bool shown;
   final int opens;
 
@@ -62,7 +66,7 @@ class _KeptPopoverState extends State<KeptPopover>
     if (motion(context, KeptPopover.enter) == Duration.zero) {
       _enter.value = 1;
     } else {
-      _enter.forward(from: 0);
+      _enter.forward(from: KeptPopover._firstFrame);
     }
   }
 

@@ -251,20 +251,19 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
 
   void _libraryChanged() {
     if (!mounted) return;
-    setState(() {
-      if (!_inLibrary) {
-        _selected = null;
-        _editing = false;
-        _menu = null;
-      }
-      // Changed elsewhere (Undo, the editor): follow the open piece.
-      if (!_saving) {
-        _openSlot = _setlist.slotNear(_openId, _openSlot);
-        _followOrder();
-        _leaveTrashed();
-      }
-      _order = _setlist.scoreIds;
-    });
+    if (!_inLibrary) {
+      _selected = null;
+      _editing = false;
+      _menu = null;
+    }
+    // Changed elsewhere (Undo, the editor): follow the open piece.
+    if (!_saving) {
+      _openSlot = _setlist.slotNear(_openId, _openSlot);
+      _followOrder();
+      _leaveTrashed();
+    }
+    _order = _setlist.scoreIds;
+    rebuildWhenShown();
     // Shut, it only knows the piece it was last shown on.
     if (!_saving && _changed && popoverShown) widget.onEdited(_openSlot);
   }
