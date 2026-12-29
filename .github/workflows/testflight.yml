@@ -72,6 +72,8 @@ jobs:
           P12: ${{ secrets.APPLE_DISTRIBUTION_P12 }}
           P12_PASSWORD: ${{ secrets.APPLE_DISTRIBUTION_P12_PASSWORD }}
           PROFILE: ${{ secrets.APPLE_PROVISIONING_PROFILE }}
+          PROFILE_SHARE: ${{ secrets.APPLE_PROFILE_SHARE }}
+          PROFILE_WIDGET: ${{ secrets.APPLE_PROFILE_WIDGET }}
           API_KEY: ${{ secrets.APPLE_API_KEY_P8 }}
           API_KEY_ID: ${{ vars.APPLE_API_KEY_ID }}
           TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
@@ -89,22 +91,43 @@ jobs:
           security list-keychains -d user -s "$keychain" login.keychain-db
           rm "$RUNNER_TEMP/dist.p12"
 
-          echo "$PROFILE" | base64 --decode > "$RUNNER_TEMP/app.mobileprovision"
-          security cms -D -i "$RUNNER_TEMP/app.mobileprovision" > "$RUNNER_TEMP/profile.plist"
-          uuid=$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$RUNNER_TEMP/profile.plist")
-          name=$(/usr/libexec/PlistBuddy -c 'Print :Name' "$RUNNER_TEMP/profile.plist")
-          for dir in "$HOME/Library/MobileDevice/Provisioning Profiles" \
-              "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
-            mkdir -p "$dir"
-            cp "$RUNNER_TEMP/app.mobileprovision" "$dir/$uuid.mobileprovision"
-          done
-
-          printf '%s\n' \
-            'CODE_SIGN_STYLE=Manual' \
-            "DEVELOPMENT_TEAM=$TEAM_ID" \
-            'CODE_SIGN_IDENTITY=Apple Distribution' \
-            'CODE_SIGN_IDENTITY[sdk=iphoneos*]=Apple Distribution' \
-            "PROVISIONING_PROFILE_SPECIFIER=$name" > ios/Flutter/Signing.xcconfig
+          # Installs a profile, checks it is the one for bundle id $2 with the
+          # app group, and writes the settings that sign with it to $3.
+          app=com.encoresheets.encoreSheets
+          read_plist() { /usr/libexec/PlistBuddy -c "Print :$1" "$RUNNER_TEMP/profile.plist"; }
+          use_profile() {
+            file="$RUNNER_TEMP/$2.mobileprovision"
+            printf '%s' "$1" | base64 --decode > "$file"
+            security cms -D -i "$file" > "$RUNNER_TEMP/profile.plist"
+            id=$(read_plist Entitlements:application-identifier)
+            if [ "$id" != "$TEAM_ID.$2" ]; then
+              echo "::error::The profile for $2 is for ${id#*.}"
+              exit 1
+            fi
+            if ! read_plist Entitlements:com.apple.security.application-groups |
+                grep -q "group\.$app"; then
+              echo "::error::The profile for $2 doesn't have the app group"
+              exit 1
+            fi
+            uuid=$(read_plist UUID)
+            name=$(read_plist Name)
+            for dir in "$HOME/Library/MobileDevice/Provisioning Profiles" \
+                "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+              mkdir -p "$dir"
+              cp "$file" "$dir/$uuid.mobileprovision"
+            done
+            printf '%s\n' \
+              'CODE_SIGN_STYLE=Manual' \
+              "DEVELOPMENT_TEAM=$TEAM_ID" \
+              'CODE_SIGN_IDENTITY=Apple Distribution' \
+              'CODE_SIGN_IDENTITY[sdk=iphoneos*]=Apple Distribution' \
+              "PROVISIONING_PROFILE_SPECIFIER=$name" > "ios/Flutter/$3.xcconfig"
+            profiles="$profiles<key>$2</key><string>$name</string>"
+          }
+          profiles=
+          use_profile "$PROFILE" "$app" Signing
+          use_profile "$PROFILE_SHARE" "$app.ShareExtension" SigningShare
+          use_profile "$PROFILE_WIDGET" "$app.SetlistWidget" SigningWidget
 
           cat > "$RUNNER_TEMP/export.plist" <<EOF
           <?xml version="1.0" encoding="UTF-8"?>
@@ -117,7 +140,7 @@ jobs:
             <key>signingCertificate</key><string>Apple Distribution</string>
             <key>manageAppVersionAndBuildNumber</key><false/>
             <key>provisioningProfiles</key>
-            <dict><key>com.encoresheets.encoreSheets</key><string>$name</string></dict>
+            <dict>$profiles</dict>
           </dict>
           </plist>
           EOF
@@ -164,4 +187,4 @@ jobs:
         if: always()
         run: |
           security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
-          rm -rf "$HOME/.appstoreconnect" ios/Flutter/Signing.xcconfig
+          rm -rf "$HOME/.appstoreconnect" ios/Flutter/Signing*.xcconfig

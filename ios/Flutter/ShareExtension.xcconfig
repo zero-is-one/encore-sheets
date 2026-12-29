@@ -5,3 +5,7 @@
 ENCORE_SHARE=NO
 #include? "Share.xcconfig"
 CODE_SIGNING_ALLOWED=$(ENCORE_SHARE)
+
+// TestFlight builds: the profile, written by the workflow as for the app
+// (Release.xcconfig). Without it, Xcode signs automatically.
+#include? "SigningShare.xcconfig"

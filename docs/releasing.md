@@ -28,7 +28,10 @@ The app id is `com.encoresheets.encoreSheets`. GitHub Actions secrets:
 
 - `APPLE_DISTRIBUTION_P12`, `APPLE_DISTRIBUTION_P12_PASSWORD`: the Apple
   Distribution certificate with its key (base64), and its password.
-- `APPLE_PROVISIONING_PROFILE`: the App Store profile (base64).
+- `APPLE_PROVISIONING_PROFILE`, `APPLE_PROFILE_SHARE`, `APPLE_PROFILE_WIDGET`:
+  the App Store profiles of the app, the share extension and the widget
+  (base64). Changing what an app id may do makes its profile invalid: open it
+  in the developer account, Edit › Generate, and set the secret again.
 - `APPLE_API_KEY_P8`: the App Store Connect API key, role App Manager.
 - `ENCORE_IDS`: a copy of the `ENCORE_*` variables, which the workflow can't
   read without showing them in its public log. After changing a variable,
@@ -40,16 +43,17 @@ Variables: `APPLE_API_KEY_ID`, `APPLE_API_ISSUER_ID`, `APPLE_TEAM_ID`.
 
 ## Every year
 
-The certificate and the profile end on 2027-12-21. Before then, in
+The certificate and the profiles end on 2027-12-21. Before then, in
 developer.apple.com › Certificates, Identifiers & Profiles, make a new Apple
-Distribution certificate and a new App Store profile with it, and set the
-three secrets again. Builds already in TestFlight keep working.
+Distribution certificate and three new App Store profiles with it (app, share
+extension, widget), and set the five secrets again. Builds already in TestFlight keep working.
 
-## Turning on the share extension, widget or iCloud
+## The share extension, widget and iCloud
 
-These are off (share-extension.md, setlist-widget.md, icloud-backup.md). Each
-extension also needs its own app id and App Store profile, added to the
-signing step of the workflow; iCloud needs a new profile for the app.
+The variables `ENCORE_SHARE`, `ENCORE_WIDGET` and `ENCORE_ICLOUD` turn them
+on with `true` (share-extension.md, setlist-widget.md, icloud-backup.md); copy
+the variables to `ENCORE_IDS` afterwards. The app ids, the app group, the
+iCloud container and the profiles are set up for all three.
 
 # Android release builds
 

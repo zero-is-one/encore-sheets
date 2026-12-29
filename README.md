@@ -9,7 +9,7 @@
 
 <p align="center">
   A digital sheet music reader and library manager for musicians.<br>
-  Built for tablets first: Android and iPad, plus macOS and Windows desktops.
+  Built for tablets first: Android and iPad, plus macOS (Apple silicon) and Windows desktops.
 </p>
 
 ---

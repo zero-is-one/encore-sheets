@@ -1,6 +1,6 @@
 ## Getting started
 
-Encore Sheets runs on Android tablets, iPad, Mac and Windows. It works without an account, and your scores stay on your device.
+Encore Sheets runs on Android tablets, iPad, Mac (with Apple silicon: M1 or newer) and Windows. It works without an account, and your scores stay on your device.
 
 ### First launch
 
