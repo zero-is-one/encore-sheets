@@ -8,6 +8,7 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../logbook_math.dart';
 import '../logbook_models.dart';
+import '../widgets/logbook_page.dart';
 import '../widgets/logbook_parts.dart';
 import 'goal_editor.dart';
 import 'goal_ring.dart';
@@ -40,6 +41,20 @@ class _GoalDetailState extends State<GoalDetail> {
   /// The result being shared, if any.
   GoalResult? _sharing;
 
+  void _share(GoalResult r) {
+    if (!LogbookScroll.isShared(context)) return setState(() => _sharing = r);
+    // The page is taller than the screen there: over all of it instead.
+    showDialog<void>(
+      context: context,
+      barrierColor: Colors.transparent,
+      builder: (context) => ShareProgressCard(
+        goal: widget.goal,
+        result: r,
+        onClose: () => Navigator.of(context).pop(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -47,7 +62,7 @@ class _GoalDetailState extends State<GoalDetail> {
     final history = goalHistory(goal, widget.logs);
     return Stack(
       children: [
-        ListView(
+        LogbookPage(
           padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
           children: [
             LogbookSubHeader(
@@ -137,7 +152,7 @@ class _GoalDetailState extends State<GoalDetail> {
       return SizedBox(
         width: small ? 34 : 60,
         child: Tap(
-          onTap: () => setState(() => _sharing = r),
+          onTap: () => _share(r),
           radius: 10,
           color: i == 0 ? EncoreColors.fill : Colors.transparent,
           child: Column(

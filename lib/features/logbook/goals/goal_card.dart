@@ -11,8 +11,9 @@ import '../logbook_models.dart';
 import 'goal_ring.dart';
 
 /// A goal in the Goals list: the current term's progress as a large ring
-/// and, for goals with a term, last term's result as a small ring in the
-/// lower left.
+/// and, for goals with a term, last term's result as a small ring: in the
+/// lower left, or beside its text under the large one where the card is
+/// too narrow for both.
 class GoalCard extends StatelessWidget {
   const GoalCard({
     required this.goal,
@@ -24,6 +25,9 @@ class GoalCard extends StatelessWidget {
   final Goal goal;
   final List<GoalResult> history;
   final VoidCallback onTap;
+
+  /// Narrower than this, the ring in the corner would touch the large one.
+  static const _cornerFrom = 164.0;
 
   @override
   Widget build(BuildContext context) {
@@ -72,6 +76,8 @@ class GoalCard extends StatelessWidget {
               padding: const EdgeInsetsDirectional.only(start: 21, top: 2),
               child: Text(
                 goal.summary(l10n),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: EncoreText.sans(
                   size: TextSize.footnote,
                   color: EncoreColors.textMuted,
@@ -80,27 +86,28 @@ class GoalCard extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             Expanded(
-              child: Stack(
-                children: [
-                  Center(
-                    child: LayoutBuilder(
-                      builder: (context, c) {
-                        final size = c.biggest.shortestSide.clamp(60.0, 120.0);
-                        return GoalRing(
-                          fraction: fraction,
-                          size: size,
-                          child: _centre(l10n, now, fraction, size),
-                        );
-                      },
-                    ),
-                  ),
-                  if (previous != null)
-                    PositionedDirectional(
-                      start: 0,
-                      bottom: 0,
-                      child: _previous(l10n, previous),
-                    ),
-                ],
+              child: LayoutBuilder(
+                builder: (context, c) => c.maxWidth < _cornerFrom
+                    ? Column(
+                        children: [
+                          Expanded(child: _ring(l10n, now, fraction)),
+                          if (previous != null) ...[
+                            const SizedBox(height: 10),
+                            _previousRow(l10n, previous),
+                          ],
+                        ],
+                      )
+                    : Stack(
+                        children: [
+                          _ring(l10n, now, fraction),
+                          if (previous != null)
+                            PositionedDirectional(
+                              start: 0,
+                              bottom: 0,
+                              child: _previous(l10n, previous),
+                            ),
+                        ],
+                      ),
               ),
             ),
           ],
@@ -108,6 +115,19 @@ class GoalCard extends StatelessWidget {
       ),
     );
   }
+
+  Widget _ring(AppLocalizations l10n, int now, double fraction) => Center(
+    child: LayoutBuilder(
+      builder: (context, c) {
+        final size = c.biggest.shortestSide.clamp(60.0, 120.0);
+        return GoalRing(
+          fraction: fraction,
+          size: size,
+          child: _centre(l10n, now, fraction, size),
+        );
+      },
+    ),
+  );
 
   Widget _centre(
     AppLocalizations l10n,
@@ -134,13 +154,25 @@ class GoalCard extends StatelessWidget {
     children: [
       GoalRing(fraction: goalFraction(goal, amount), size: 30, stroke: 3),
       const SizedBox(height: 4),
-      Text(
-        goal.term.previous(l10n),
-        style: EncoreText.sans(
-          size: TextSize.caption,
-          color: EncoreColors.textMuted,
-        ),
-      ),
+      _previousName(l10n),
     ],
+  );
+
+  Widget _previousRow(AppLocalizations l10n, int amount) => Row(
+    spacing: 8,
+    children: [
+      GoalRing(fraction: goalFraction(goal, amount), size: 24, stroke: 3),
+      Expanded(child: _previousName(l10n)),
+    ],
+  );
+
+  Widget _previousName(AppLocalizations l10n) => Text(
+    goal.term.previous(l10n),
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: EncoreText.sans(
+      size: TextSize.caption,
+      color: EncoreColors.textMuted,
+    ),
   );
 }

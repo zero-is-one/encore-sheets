@@ -51,20 +51,22 @@ class _InsertPagesMenuState extends State<InsertPagesMenu> {
                   bold: true,
                   directionalIcon: true,
                 ),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 360),
-                  child: ListView(
-                    shrinkWrap: true,
-                    padding: EdgeInsets.zero,
-                    children: [
-                      for (final s in others)
-                        _row(
-                          TablerIcons.music,
-                          s.title,
-                          () => widget.onScore(s),
-                          trailing: l10n.pagesScorePageCount(s.pages),
-                        ),
-                    ],
+                Flexible(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 360),
+                    child: ListView(
+                      shrinkWrap: true,
+                      padding: EdgeInsets.zero,
+                      children: [
+                        for (final s in others)
+                          _row(
+                            TablerIcons.music,
+                            s.title,
+                            () => widget.onScore(s),
+                            trailing: l10n.pagesScorePageCount(s.pages),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ]

@@ -2,6 +2,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/phone.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -45,7 +46,10 @@ class ReaderDialog extends StatelessWidget {
         ),
         Center(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            // Clear of a phone's notch, which a full card would reach.
+            padding: PhoneScreen.either(context)
+                ? MediaQuery.paddingOf(context) + const EdgeInsets.all(16)
+                : const EdgeInsets.all(16),
             child: FrostedPanel(
               width: width,
               radius: 24,

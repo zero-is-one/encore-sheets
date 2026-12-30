@@ -4,6 +4,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/phone.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -84,6 +85,8 @@ class _CloudPanelState extends State<CloudPanel> {
     final f = widget.prefs.folder;
     final a = f == null ? null : _account(f);
     if (f == null || a == null) return _empty(l10n);
+    final phone = PhoneScreen.either(context);
+    final sideways = PhoneScreen.sideways(context);
     final key = '${a.id}|${f.path}|${f.id}';
     if (key != _key || _session == null) {
       _key = key;
@@ -92,37 +95,44 @@ class _CloudPanelState extends State<CloudPanel> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-          child: SyncBox(
-            padding: 14,
-            child: Row(
-              children: [
-                Icon(a.service.icon, color: a.service.tint, size: 26),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    folderLabel(l10n, a, f),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: EncoreText.sans(
-                      size: TextSize.subhead,
-                      weight: FontWeight.w600,
+        // Low, sideways on a phone: while a sync runs, when the folder can't
+        // be changed, its log takes this room.
+        if (sideways && SyncSession.running.value)
+          const SizedBox.shrink()
+        else
+          Padding(
+            padding: phone
+                ? EdgeInsets.fromLTRB(16, sideways ? 8 : 12, 16, 0)
+                : const EdgeInsets.fromLTRB(24, 16, 24, 0),
+            child: SyncBox(
+              padding: sideways ? 4 : 14,
+              child: Row(
+                children: [
+                  Icon(a.service.icon, color: a.service.tint, size: 26),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      folderLabel(l10n, a, f),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: EncoreText.sans(
+                        size: TextSize.subhead,
+                        weight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                ),
-                SoftButton(
-                  label: l10n.syncChangeFolder,
-                  icon: TablerIcons.folder,
-                  height: 44,
-                  onTap: SyncSession.running.value
-                      ? null
-                      : () => unawaited(_choose()),
-                ),
-              ],
+                  SoftButton(
+                    label: l10n.syncChangeFolder,
+                    icon: TablerIcons.folder,
+                    height: 44,
+                    onTap: SyncSession.running.value
+                        ? null
+                        : () => unawaited(_choose()),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
         Expanded(
           child: FutureBuilder<(SyncSession, SyncDrive)>(
             future: _session,
@@ -210,8 +220,8 @@ class _CloudPanelState extends State<CloudPanel> {
   Widget _empty(AppLocalizations l10n) => Center(
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 560),
-      child: Padding(
-        padding: const EdgeInsets.all(24),
+      child: SingleChildScrollView(
+        padding: EdgeInsets.all(PhoneScreen.either(context) ? 16 : 24),
         child: SyncBox(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

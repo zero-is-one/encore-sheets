@@ -34,6 +34,70 @@ class DetailsTile extends StatelessWidget {
   );
 }
 
+/// On a phone, in place of the tiles: one card with a full-width row for
+/// each of [children].
+class DetailsRows extends StatelessWidget {
+  const DetailsRows({required this.children, super.key});
+
+  final List<DetailsRow> children;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      color: EncoreColors.fillFaint,
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, row) in children.indexed) ...[
+          if (i > 0) Divider(height: 1, color: EncoreColors.divider),
+          row,
+        ],
+      ],
+    ),
+  );
+}
+
+/// A row of [DetailsRows]: the label, then its value at the end. [wide]
+/// gives the value (a text) half the row; else it's as wide as it is.
+class DetailsRow extends StatelessWidget {
+  const DetailsRow({
+    required this.label,
+    required this.child,
+    this.wide = false,
+    super.key,
+  });
+
+  final String label;
+  final Widget child;
+  final bool wide;
+
+  /// Around a value that's a text, so all of the row's height takes taps.
+  static const valuePadding = EdgeInsets.symmetric(vertical: 13);
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsetsDirectional.only(start: 14, end: wide ? 14 : 9),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: Row(
+        spacing: 10,
+        children: [
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(label, style: EncoreText.sans(size: TextSize.body)),
+            ),
+          ),
+          if (wide) Expanded(child: child) else child,
+        ],
+      ),
+    ),
+  );
+}
+
 /// Muted label over a field.
 class DetailsFieldLabel extends StatelessWidget {
   const DetailsFieldLabel(this.text, {super.key});
@@ -57,6 +121,7 @@ class DetailsScale extends StatelessWidget {
     required this.max,
     required this.onChanged,
     required this.mark,
+    this.markPadding = const EdgeInsets.all(4),
     super.key,
   });
 
@@ -65,17 +130,18 @@ class DetailsScale extends StatelessWidget {
   final ValueChanged<int> onChanged;
   final Widget Function(bool on) mark;
 
+  /// Around each mark; it takes taps too.
+  final EdgeInsets markPadding;
+
   @override
   Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
     children: [
       for (var i = 1; i <= max; i++)
         Tap(
           onTap: () => onChanged(value == i ? 0 : i),
           radius: 6,
-          child: Padding(
-            padding: const EdgeInsets.all(4),
-            child: mark(i <= value),
-          ),
+          child: Padding(padding: markPadding, child: mark(i <= value)),
         ),
     ],
   );

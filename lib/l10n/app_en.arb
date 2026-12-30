@@ -11823,6 +11823,15 @@
       }
     }
   },
+  "trashAboutShort": "{days, plural, =1{Kept for 1 day, then deleted for good.} other{Kept for {days} days, then deleted for good.}}",
+  "@trashAboutShort": {
+    "description": "Trash card on a phone: one short line in place of trashAbout, which shows after tapping More beside it. Keep short.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "trashEmptyConfirm": "{count, plural, =1{Delete 1 score for good? This can't be undone.} other{Delete {count} scores for good? This can't be undone.}}",
   "@trashEmptyConfirm": {
     "description": "Confirmation in the Trash dialog before emptying the Trash.",
@@ -14330,6 +14339,10 @@
   "syncModeDevice": "Another device",
   "@syncModeDevice": {
     "description": "Sync screen: mode tab for syncing directly with another device on the same network."
+  },
+  "syncModeDeviceShort": "Device",
+  "@syncModeDeviceShort": {
+    "description": "Sync screen on a phone: syncModeDevice in one word, beside Cloud folder and Backup. Keep very short."
   },
   "syncModeCloud": "Cloud folder",
   "@syncModeCloud": {

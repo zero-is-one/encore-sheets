@@ -16,6 +16,7 @@ import '../../core/library/library.dart'
     show ArrivingScores, DocumentVersion, documentVersion;
 import '../../core/models/setlist_rearrange.dart';
 import '../../core/pdf/page_shape.dart';
+import '../../core/phone.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../../core/storage/pending_files.dart';
 import '../../core/system_share.dart';
@@ -146,6 +147,7 @@ import 'widgets/card_scope.dart';
 import 'widgets/display_options_card.dart';
 import 'widgets/gesture_guide.dart';
 import 'widgets/pdf_open_failed_notice.dart';
+import 'widgets/popovers_over_piano.dart';
 import 'widgets/reader_overlays.dart';
 import 'widgets/reader_popover_layer.dart';
 import 'widgets/reader_toast.dart';

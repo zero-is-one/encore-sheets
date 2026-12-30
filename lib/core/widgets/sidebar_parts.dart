@@ -81,8 +81,11 @@ class SidebarNavItem extends StatelessWidget {
     this.countHighlight = false,
     this.trailing,
     this.onLongPress,
+    this.height = usualHeight,
     super.key,
   });
+
+  static const usualHeight = 40.0;
 
   final IconData icon;
   final String label;
@@ -95,12 +98,13 @@ class SidebarNavItem extends StatelessWidget {
   /// Shown after the count (e.g. a lock).
   final Widget? trailing;
   final VoidCallback? onLongPress;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
     final fg = active ? Colors.white : EncoreColors.textSecondary;
     return SizedBox(
-      height: 40,
+      height: height,
       child: Tap(
         onTap: onTap,
         onLongPress: onLongPress,
@@ -157,15 +161,20 @@ class SidebarNavItem extends StatelessWidget {
 /// How backups stand ([backup]), pinned at the bottom of the reader's
 /// Tools menu under a divider.
 class SidebarFooter extends StatelessWidget {
-  const SidebarFooter({required this.backup, super.key});
+  const SidebarFooter({required this.backup, this.slim = false, super.key});
 
   /// The backup lines.
   final Widget backup;
 
+  /// Less room around it, where there's little height.
+  final bool slim;
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: slim
+          ? const EdgeInsets.symmetric(horizontal: 12, vertical: 4)
+          : const EdgeInsets.all(12),
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: EncoreColors.divider)),
       ),

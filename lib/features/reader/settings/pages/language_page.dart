@@ -2,6 +2,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/phone.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
@@ -42,8 +43,11 @@ class _LanguagePageState extends State<LanguagePage> {
   String _query = '';
 
   /// The list scrolls on its own under the search field, so the card keeps
-  /// its size, back row and search field while you scroll or type.
+  /// its size, back row and search field while you scroll or type. On a
+  /// phone the whole page scrolls instead.
   late final ScrollController _scroll;
+
+  final _chosen = GlobalKey();
 
   @override
   void initState() {
@@ -57,6 +61,12 @@ class _LanguagePageState extends State<LanguagePage> {
           .clamp(0, double.infinity)
           .toDouble(),
     );
+    if (chosen < 3) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final row = _chosen.currentContext;
+      if (row == null || !PhoneScreen.either(row)) return;
+      Scrollable.ensureVisible(row, alignment: 0.3).ignore();
+    });
   }
 
   @override
@@ -82,45 +92,52 @@ class _LanguagePageState extends State<LanguagePage> {
     ];
     return ValueListenableBuilder(
       valueListenable: appLanguage,
-      builder: (context, current, _) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SizedBox(height: 16),
-          PopoverSearchField(
-            hint: l10n.languageSearchHint,
-            onSearch: (v) => setState(() => _query = v),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: _listHeight(context),
-            child: Scrollbar(
-              controller: _scroll,
-              child: ListView(
-                controller: _scroll,
-                padding: EdgeInsets.zero,
-                itemExtent: _Option.height,
-                children: [
-                  if (q.isEmpty)
-                    _Option(
-                      title: l10n.languageDevice,
-                      subtitle: deviceAppLanguage().native,
-                      selected: localeForLanguage(current) == null,
-                      onTap: () => appLanguage.value = deviceLanguage,
-                    ),
-                  // Each in its own name, with the English name to search by.
-                  for (final l in matches)
-                    _Option(
-                      title: l.native,
-                      subtitle: l.native == l.english ? null : l.english,
-                      selected: current == l.english,
-                      onTap: () => appLanguage.value = l.english,
-                    ),
-                ],
-              ),
+      builder: (context, current, _) {
+        final options = [
+          if (q.isEmpty)
+            _Option(
+              title: l10n.languageDevice,
+              subtitle: deviceAppLanguage().native,
+              selected: localeForLanguage(current) == null,
+              onTap: () => appLanguage.value = deviceLanguage,
             ),
-          ),
-        ],
-      ),
+          // Each in its own name, with the English name to search by.
+          for (final l in matches)
+            _Option(
+              key: current == l.english ? _chosen : null,
+              title: l.native,
+              subtitle: l.native == l.english ? null : l.english,
+              selected: current == l.english,
+              onTap: () => appLanguage.value = l.english,
+            ),
+        ];
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: 16),
+            PopoverSearchField(
+              hint: l10n.languageSearchHint,
+              onSearch: (v) => setState(() => _query = v),
+            ),
+            const SizedBox(height: 12),
+            if (PhoneScreen.either(context))
+              ...options
+            else
+              SizedBox(
+                height: _listHeight(context),
+                child: Scrollbar(
+                  controller: _scroll,
+                  child: ListView(
+                    controller: _scroll,
+                    padding: EdgeInsets.zero,
+                    itemExtent: _Option.height,
+                    children: options,
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }
@@ -131,6 +148,7 @@ class _Option extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.subtitle,
+    super.key,
   });
 
   final String title;

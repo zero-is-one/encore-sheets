@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/library/earlier_versions.dart';
+import '../../../core/phone.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -71,7 +72,8 @@ class ScoreDetailsCard extends StatefulWidget {
   final int? pageCount;
   final VoidCallback onClose;
 
-  /// New tab, at the end of the tabs row: the score in a new reader tab.
+  /// New tab, at the end of the tabs row (on a phone an icon beside the
+  /// close button): the score in a new reader tab.
   /// Without it there is no New tab button.
   final VoidCallback? onNewTab;
 
@@ -218,8 +220,14 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
 
   Widget _content(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
+    final phone = PhoneScreen.either(context);
+    // On a phone nearly the whole screen, clear of its notch.
+    final insets = phone
+        ? MediaQuery.paddingOf(context) + const EdgeInsets.all(12)
+        : EdgeInsets.zero;
     final width = math.min(size.width - 32, 820.0);
-    final height = math.min(size.height - 64, 680.0);
+    final height = phone ? size.height : math.min(size.height - 64, 680.0);
+    final tabs = !_inTrash && _newPdf == null;
     return Stack(
       children: [
         Positioned.fill(
@@ -229,9 +237,10 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
           ),
         ),
         Center(
-          child: SizedBox(
-            width: width,
+          child: Container(
+            width: phone ? size.width : width,
             height: height,
+            margin: insets,
             child: Semantics(
               label: context.l10n.detailsTitle,
               container: true,
@@ -248,6 +257,8 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
                       pageCount: widget.pageCount,
                       onClose: widget.onClose,
                       onPreview: widget.onPreview,
+                      onNewTab: phone && tabs ? widget.onNewTab : null,
+                      onNewWindow: phone && tabs ? widget.onNewWindow : null,
                     ),
                     if (_inTrash)
                       Expanded(child: _recoverFirst())
@@ -258,8 +269,8 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
                         score: widget.score,
                         section: _section,
                         onSection: (s) => setState(() => _section = s),
-                        onNewTab: widget.onNewTab,
-                        onNewWindow: widget.onNewWindow,
+                        onNewTab: phone ? null : widget.onNewTab,
+                        onNewWindow: phone ? null : widget.onNewWindow,
                       ),
                       Expanded(child: _pane()),
                     ],
@@ -289,7 +300,9 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
   Widget _pane() => ListenableBuilder(
     listenable: Library.shared,
     builder: (context, _) => SingleChildScrollView(
-      padding: const EdgeInsetsDirectional.fromSTEB(28, 22, 28, 24),
+      padding: PhoneScreen.either(context)
+          ? const EdgeInsets.all(16)
+          : const EdgeInsetsDirectional.fromSTEB(28, 22, 28, 24),
       child: _sectionPane(),
     ),
   );

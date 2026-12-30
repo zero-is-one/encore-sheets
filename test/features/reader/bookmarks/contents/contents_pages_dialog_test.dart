@@ -136,7 +136,8 @@ void main() {
           editable: true,
         );
       });
-      await tester.tap(find.text('Mistv').first);
+      // The row, not the same words over a column.
+      await tester.tap(find.text('Mistv').last);
       await tester.pumpAndSettle();
       final title = find.widgetWithText(TextField, 'Title');
       await tester.tap(title);

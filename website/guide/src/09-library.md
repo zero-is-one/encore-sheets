@@ -6,6 +6,7 @@
 
 - Sort it by title, composer, when you last played it, date added or edited, rating, difficulty or key, in either direction. **Recently played** counts playing in a setlist too; flip its direction to find pieces you've neglected, starting with those you've never played. Each library keeps its own sort, also after you close the app; filters start empty each time you open it. Drag along the letters at the edge to jump through a long list.
 - Scrolling down hides the buttons at the top of the list to make room. Scroll up a little, anywhere in the list, and they come back. The **Setlists** list does the same.
+- On a phone held upright, the sort and its direction are one icon at the top, and **Select** is in the **⋯** menu beside it.
 - Type in the search field to narrow the list by title, composer, genre or tag.
 - **Filters** narrows it by genre, composer, tags, categories, difficulty, rating and the date a score was added. Filters of different kinds work together; two choices of the same kind show scores with either.
 - **Missing**, in **Filters**, finds the gaps: **No composer**, **No genre**, **No key** and **No length**, each with how many scores it's true of. Filter by one, then select the scores to fill them in together.

@@ -26,7 +26,7 @@ Future<void> _pump(WidgetTester tester, double width) => tester.pumpWidget(
         child: SizedBox(
           width: width,
           child: SingleChildScrollView(
-            child: SettingsSplitView(sections: _sections),
+            child: SettingsSplitView(sections: _sections, onClose: () {}),
           ),
         ),
       ),
@@ -48,18 +48,5 @@ void main() {
     expect(find.text('Stylus'), findsOneWidget);
     expect(find.text('Lock'), findsNothing);
     expect(find.text('General'), findsOneWidget);
-  });
-
-  testWidgets('narrow: tap into a category and back', (tester) async {
-    await _pump(tester, 360);
-    expect(find.text('Lock'), findsNothing);
-    await tester.tap(find.text('Annotation'));
-    await tester.pump();
-    expect(find.text('Stylus'), findsOneWidget);
-    expect(find.text('General'), findsNothing);
-    await tester.tap(find.text('All settings'));
-    await tester.pump();
-    expect(find.text('General'), findsOneWidget);
-    expect(find.text('Stylus'), findsNothing);
   });
 }

@@ -225,10 +225,15 @@ class _AddToSetlistMenuState extends State<AddToSetlistMenu> {
     );
   }
 
+  /// Laid out as the Setlists popover is on an upright phone: a panel this
+  /// narrow is on one (it's at least 420 wide where the screen has it).
+  bool get _phone => widget.size.width < 420;
+
   Widget _header(AppLocalizations l10n, List<ActiveFilter> active) =>
       BrowseHeader(
         key: ValueKey(_searchGeneration),
         above: const LibraryPicker(),
+        phone: _phone,
         leading: HeaderIconButton(
           icon: TablerIcons.chevron_left,
           tooltip: l10n.commonBack,
@@ -237,12 +242,13 @@ class _AddToSetlistMenuState extends State<AddToSetlistMenu> {
         title: l10n.setlistAddTo,
         count: null,
         detail: _what(l10n),
-        // Its order button would leave the heading too little room.
+        // Its order button would leave the heading too little room; on a
+        // phone the order is in the same menu.
         sort: SortChoice.setlists(
           _view,
           () => setState(() {}),
-          order: false,
-        ).menu(),
+          order: _phone,
+        ).menu(icon: _phone),
         action: PopoverCreateButton(
           label: l10n.scoreMenuNewSetlistWithThis,
           onTap: (_) => _create(),
@@ -299,6 +305,7 @@ class _AddToSetlistMenuState extends State<AddToSetlistMenu> {
               return SetlistFolderRow(
                 folder: node,
                 open: open,
+                stacked: _phone,
                 holding: open ? 0 : all.where(holds).length,
                 onTap: () => setState(() => _view.toggle(path)),
               );
@@ -319,6 +326,7 @@ class _AddToSetlistMenuState extends State<AddToSetlistMenu> {
   Widget get _prototype => SetlistListRow.choice(
     setlist: const Setlist(id: '', name: 'A', meta: '', scoreIds: []),
     selected: false,
+    stacked: _phone,
     onTap: () {},
   );
 
@@ -338,6 +346,7 @@ class _AddToSetlistMenuState extends State<AddToSetlistMenu> {
       setlist: l,
       folder: folder,
       icon: inTree,
+      stacked: _phone,
       selected: all,
       partly: !all && _hasAny(l),
       place: place,

@@ -9,6 +9,7 @@ import '../../../core/app_work.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/library/pick_files.dart';
 import '../../../core/models/relative_time.dart';
+import '../../../core/phone.dart';
 import '../../../core/storage/backup.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -95,7 +96,9 @@ class _BackupPanelState extends State<BackupPanel> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+            padding: PhoneScreen.sideways(context)
+                ? const EdgeInsets.symmetric(horizontal: 12)
+                : const EdgeInsets.fromLTRB(24, 12, 24, 0),
             child: Align(
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
@@ -124,7 +127,7 @@ class _BackupPanelState extends State<BackupPanel> {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
         child: ListView(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(PhoneScreen.either(context) ? 16 : 24),
           shrinkWrap: true,
           children: [
             SyncBox(

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/models/setlist_folders.dart';
+import '../../../core/phone.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/kept_popover.dart';
@@ -119,6 +120,9 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
 
   SetlistBrowse get _view => SetlistBrowse.shared;
 
+  /// Asked here: inside the panel, the screen is said to be its size.
+  bool get _phone => PhoneScreen.upright(context);
+
   /// Selected setlist ids in select mode; null outside it.
   Set<String>? _selected;
 
@@ -217,13 +221,18 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
       header: BrowseHeader(
         key: ValueKey(_searchGeneration),
         above: const LibraryPicker(),
+        phone: _phone,
         tools: selected == null,
         title: selected == null
             ? l10n.setlistsTitle
             : l10n.browseSelectedCount(selected.length),
         count: selected == null ? setlists.length : null,
-        sort: SortChoice.setlists(_view, () => setState(() {})).menu(),
+        sort: SortChoice.setlists(
+          _view,
+          () => setState(() {}),
+        ).menu(icon: _phone),
         action: SelectHeaderActions(
+          inMenu: _phone,
           selecting: selected != null,
           onSelect: _setSelecting,
           onSelectAll: () => setState(() {
@@ -314,6 +323,7 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
   Widget _prototype() => SetlistListRow(
     setlist: const Setlist(id: '', name: 'A', meta: '', scoreIds: []),
     selected: _selected == null ? null : false,
+    stacked: _phone,
     onTap: () {},
     onMenu: (_) {},
   );
@@ -324,6 +334,7 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
       setlist: l,
       folder: folder,
       icon: icon,
+      stacked: _phone,
       selected: selected?.contains(l.id),
       onTap: () => _tap(l),
       onLongPress: selected != null

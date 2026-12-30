@@ -10,6 +10,11 @@ import '../../../helpers/localized_app.dart';
 /// What the window returned; [_open] until it closes.
 const _open = 'open';
 
+/// What scrolls sideways: the table, but not the phone's list.
+final _sideways = find.byWidgetPredicate(
+  (w) => w is SingleChildScrollView && w.scrollDirection == Axis.horizontal,
+);
+
 void main() {
   setUp(() => GoogleFonts.config.allowRuntimeFetching = false);
 
@@ -18,6 +23,8 @@ void main() {
     String csv, {
     Size size = const Size(1194, 834),
     TextDirection direction = TextDirection.ltr,
+    double text = 1,
+    Locale locale = const Locale('en'),
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -25,8 +32,12 @@ void main() {
     Object? result = _open;
     await tester.pumpWidget(
       LocalizedApp(
-        builder: (_, child) =>
-            Directionality(textDirection: direction, child: child!),
+        locale: locale,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(text)),
+          child: Directionality(textDirection: direction, child: child!),
+        ),
         home: Builder(
           builder: (context) => TextButton(
             onPressed: () async => result = await showIndexImport(
@@ -155,6 +166,9 @@ void main() {
 
   for (final (size, direction) in [
     (const Size(360, 740), TextDirection.ltr),
+    (const Size(320, 640), TextDirection.rtl),
+    (const Size(740, 360), TextDirection.ltr),
+    (const Size(640, 320), TextDirection.ltr),
     (const Size(820, 1180), TextDirection.ltr),
     (const Size(820, 1180), TextDirection.rtl),
     (const Size(1194, 834), TextDirection.ltr),
@@ -164,16 +178,11 @@ void main() {
         '${direction.name}', (tester) async {
       await show(tester, big, size: size, direction: direction);
       expect(tester.takeException(), isNull);
+      if (size.width < 600) return expect(_sideways, findsNothing);
       // The reason stays in sight while the columns scroll across.
       final reason = find.text('Page 500 is past the last page, 30').first;
       final before = tester.getTopLeft(reason).dx;
-      final across = tester.widget<SingleChildScrollView>(
-        find.byWidgetPredicate(
-          (w) =>
-              w is SingleChildScrollView &&
-              w.scrollDirection == Axis.horizontal,
-        ),
-      );
+      final across = tester.widget<SingleChildScrollView>(_sideways);
       across.controller!.jumpTo(700);
       await tester.pump();
       expect(tester.getTopLeft(reason).dx, moreOrLessEquals(before));
@@ -193,5 +202,72 @@ void main() {
     await tester.tap(find.text('Back to the table'));
     await tester.pumpAndSettle();
     expect(find.text('Comfort ye'), findsOneWidget);
+  });
+
+  testWidgets('upright phone: title and pages on a line, the rest under it', (
+    tester,
+  ) async {
+    final result = await show(tester, csv, size: const Size(360, 740));
+    final title = tester.getCenter(find.text('Comfort ye'));
+    expect(tester.getCenter(find.text('pp. 17–19')).dy, title.dy);
+    expect(tester.getCenter(find.text('tenor')).dy, greaterThan(title.dy));
+    expect(find.text('Page 340 is past the last page, 30'), findsOneWidget);
+    // Every column's menu is there, over its heading.
+    expect(find.text('Voice'), findsOneWidget);
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Composer').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(TablerIcons.plus));
+    await tester.pump();
+    expect(find.text('pp. 18–20'), findsOneWidget);
+    await tester.tap(find.text('Import 2 pieces'));
+    await tester.pumpAndSettle();
+    final rows = result()! as List<IndexRow>;
+    expect((rows[1].composer, rows[1].start, rows[1].end), ('tenor', 17, 19));
+  });
+
+  testWidgets('upright phone: the end pages it worked out', (tester) async {
+    await show(
+      tester,
+      'Title,Page\nMisty,3\nNardis,30\n',
+      size: const Size(360, 740),
+    );
+    expect(find.text('pp. 3–29'), findsOneWidget);
+    expect(find.text('p. 30'), findsOneWidget);
+  });
+
+  for (final size in const [Size(320, 640), Size(640, 320)]) {
+    testWidgets('fits ${size.width} × ${size.height} in German, large text', (
+      tester,
+    ) async {
+      await show(
+        tester,
+        csv,
+        size: size,
+        text: 1.3,
+        locale: const Locale('de'),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('sideways phone: the window scrolls to Import', (tester) async {
+    final result = await show(tester, csv, size: const Size(640, 320));
+    final button = find.text('Import 2 pieces');
+    // By the window beside the table, wherever that is.
+    await tester.dragFrom(
+      tester.getCenter(find.text('Check the index')),
+      const Offset(0, -80),
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      button,
+      60,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(result(), isA<List<IndexRow>>());
   });
 }

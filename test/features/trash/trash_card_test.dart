@@ -102,7 +102,7 @@ void main() {
   testWidgets('Delete on a row asks, then erases just that one', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(420, 1400);
+    tester.view.physicalSize = const Size(620, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final lib = Library.shared;
@@ -155,7 +155,7 @@ void main() {
   testWidgets('lists deleted setlists among the scores, newest first', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(420, 1400);
+    tester.view.physicalSize = const Size(620, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final lib = Library.shared;

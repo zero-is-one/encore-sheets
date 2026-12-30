@@ -8,7 +8,7 @@ import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../../marks/songbook_index.dart';
-import 'index_import_labels.dart';
+import 'index_row_parts.dart';
 
 /// The rows of a songbook index, under a menu for each column that says
 /// what it holds. Scrolls both ways, with the menus staying on top; only
@@ -145,7 +145,7 @@ class _IndexImportTableState extends State<IndexImportTable> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 4,
                 children: [
-                  _ColumnMenu(
+                  IndexColumnMenu(
                     number: i + 1,
                     field: widget.layout.fields[c],
                     onField: (f) => widget.onField(c, f),
@@ -173,16 +173,8 @@ class _IndexImportTableState extends State<IndexImportTable> {
 
   Widget _row(SheetRow row, Map<int, double> widths, double viewport) {
     final layout = widget.layout;
-    // Without the column, every row would say the same: the line under the
-    // table says it once.
-    final noColumn =
-        row.problem == IndexProblem.noTitle &&
-            layout.columnOf(IndexField.title) < 0 ||
-        row.problem == IndexProblem.noPage && layout.pageColumn < 0;
-    final message = noColumn
-        ? null
-        : row.message(context.l10n, widget.pageCount);
-    final bad = row.problem != null && !noColumn;
+    final bad = row.isBad(layout);
+    final message = row.said(context.l10n, layout, widget.pageCount);
     final selected = row.index == widget.selected;
     return Tap(
       onTap: () => widget.onSelect(row),
@@ -224,7 +216,6 @@ class _IndexImportTableState extends State<IndexImportTable> {
   /// The line under a row's cells. It stays in sight, [viewport] wide,
   /// while the columns scroll across.
   Widget _message(String message, bool bad, double viewport) {
-    final color = bad ? EncoreColors.rose : EncoreColors.textSecondary;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return AnimatedBuilder(
       animation: _across,
@@ -239,22 +230,7 @@ class _IndexImportTableState extends State<IndexImportTable> {
         width: viewport,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6),
-          child: Row(
-            spacing: 6,
-            children: [
-              AppIcon(
-                bad ? TablerIcons.alert_circle : TablerIcons.info_circle,
-                size: 13,
-                color: color,
-              ),
-              Expanded(
-                child: Text(
-                  message,
-                  style: EncoreText.sans(size: TextSize.footnote, color: color),
-                ),
-              ),
-            ],
-          ),
+          child: IndexRowMessage(message, bad: bad),
         ),
       ),
     );
@@ -332,90 +308,6 @@ class _IndexImportTableState extends State<IndexImportTable> {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// A column's heading: what it holds, and a menu to change it.
-class _ColumnMenu extends StatelessWidget {
-  const _ColumnMenu({
-    required this.number,
-    required this.field,
-    required this.onField,
-  });
-
-  final int number;
-  final IndexField field;
-  final ValueChanged<IndexField> onField;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final used = field != IndexField.skip;
-    final color = used ? EncoreColors.amber : EncoreColors.textTertiary;
-    return PopupMenuButton<IndexField>(
-      tooltip: l10n.indexImportColumn(number, field.label(l10n)),
-      color: EncoreColors.ink,
-      position: PopupMenuPosition.under,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: EncoreColors.border),
-      ),
-      onSelected: onField,
-      itemBuilder: (_) => [
-        for (final f in IndexField.values)
-          PopupMenuItem(
-            value: f,
-            height: 44,
-            child: Row(
-              spacing: 10,
-              children: [
-                SizedBox(
-                  width: 14,
-                  child: f == field
-                      ? const AppIcon(
-                          TablerIcons.check,
-                          color: EncoreColors.amber,
-                        )
-                      : null,
-                ),
-                Text(
-                  f.label(l10n),
-                  style: EncoreText.sans(size: TextSize.callout),
-                ),
-              ],
-            ),
-          ),
-      ],
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 40),
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        decoration: BoxDecoration(
-          color: used
-              ? EncoreColors.amber.withValues(alpha: 0.16)
-              : EncoreColors.fillRaised,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 5,
-          children: [
-            Flexible(
-              child: Text(
-                field.label(l10n),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: EncoreText.sans(
-                  size: TextSize.callout,
-                  weight: FontWeight.w500,
-                  color: color,
-                ),
-              ),
-            ),
-            AppIcon(TablerIcons.chevron_down, size: 12, color: color),
-          ],
-        ),
-      ),
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:encore_sheets/core/theme/encore_colors.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/layers/score_layers.dart';
 import 'package:encore_sheets/features/reader/find/find_bar.dart';
@@ -169,5 +170,25 @@ void main() {
     await tester.pumpWidget(build());
     expect(all, isFalse);
     expect(find.textContaining('Study'), findsOneWidget);
+  });
+
+  testWidgets('the chosen scope is amber', (tester) async {
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: Scaffold(
+          body: FindBar(
+            entire: true,
+            search: (_) => const [],
+            onHit: (_) {},
+            onClose: () {},
+          ),
+        ),
+      ),
+    );
+    final chip = tester.widget<ChoiceChip>(
+      find.widgetWithText(ChoiceChip, 'Entire setlist'),
+    );
+    expect(chip.selected, isTrue);
+    expect(chip.selectedColor, EncoreColors.amber);
   });
 }

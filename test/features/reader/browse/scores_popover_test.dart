@@ -74,6 +74,11 @@ Finder _header(String label) => find.ancestor(
   matching: find.byType(ScoreSectionHeader),
 );
 
+/// The first row's ⋯ (on a phone the heading has one too).
+final _rowMore = find
+    .descendant(of: find.byType(ScoreListRow), matching: find.byTooltip('More'))
+    .first;
+
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
   // Each library remembers its list's sort: start each test afresh.
@@ -321,7 +326,7 @@ void main() {
   testWidgets('a row ⋯ opens add to setlist', (tester) async {
     // Narrow: the plain menu, with no pages loading in it.
     await _pump(tester, width: 520);
-    await tester.tap(find.byTooltip('More').first);
+    await tester.tap(_rowMore);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Add to setlist'));
     await tester.pumpAndSettle();
@@ -336,7 +341,7 @@ void main() {
     Score? edited;
     await _pump(tester, width: 520, onEditMetadata: (s) => edited = s);
     final first = tester.widget<ScoreListRow>(find.byType(ScoreListRow).first);
-    await tester.tap(find.byTooltip('More').first);
+    await tester.tap(_rowMore);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Edit details'));
     await tester.pumpAndSettle();
@@ -349,7 +354,7 @@ void main() {
     (Score, int?)? opened;
     await _pump(tester, onNewWindow: (s, page) => opened = (s, page));
     final first = tester.widget<ScoreListRow>(find.byType(ScoreListRow).first);
-    await tester.tap(find.byTooltip('More').first);
+    await tester.tap(_rowMore);
     // The page is still loading: no settling.
     await tester.pump();
     expect(find.byType(MenuPagePreview), findsOneWidget);
@@ -358,7 +363,7 @@ void main() {
     final menu = tester.getRect(find.byType(ScoreRowMenu));
     expect(menu.width, RowMenu.wideWidth);
     // Further right than its button, out past the panel.
-    final more = tester.getRect(find.byTooltip('More').first);
+    final more = tester.getRect(_rowMore);
     expect(menu.right, greaterThan(more.right));
     expect(const Offset(0, 0) & const Size(1200, 700), _contains(menu));
     await tester.tap(find.text('Open in window'));
@@ -370,7 +375,7 @@ void main() {
     tester,
   ) async {
     await _pump(tester, width: 520, height: 360);
-    await tester.tap(find.byTooltip('More').first);
+    await tester.tap(_rowMore);
     await tester.pumpAndSettle();
     final menu = tester.getRect(find.byType(ScoreRowMenu));
     expect(const Offset(0, 0) & const Size(520, 360), _contains(menu));
@@ -381,7 +386,7 @@ void main() {
 
   testWidgets('without room, a row menu is the narrow list', (tester) async {
     await _pump(tester, width: 520);
-    await tester.tap(find.byTooltip('More').first);
+    await tester.tap(_rowMore);
     await tester.pumpAndSettle();
     expect(find.byType(MenuPagePreview), findsNothing);
     expect(find.text('Open'), findsOneWidget);

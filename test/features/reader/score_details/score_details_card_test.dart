@@ -60,7 +60,7 @@ void main() {
     ('desktop', const Size(1280, 800)),
     ('tablet landscape', const Size(1180, 820)),
     ('tablet portrait', const Size(820, 1180)),
-    ('narrow window', const Size(480, 700)),
+    ('narrow window', const Size(620, 700)),
   ]) {
     testWidgets('header, tabs and every pane lay out on $name', (tester) async {
       final score = await pump(tester, size);

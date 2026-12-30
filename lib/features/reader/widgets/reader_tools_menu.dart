@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/motion.dart';
+import '../../../core/phone.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -35,6 +36,10 @@ export 'reader_tools.dart';
 /// stand is pinned at the bottom. Tools locked by Restrictions show a lock;
 /// opening one ([onTool]) asks for the passcode. It slides in from the
 /// right edge.
+///
+/// On a phone held sideways it's wider, with every group at once in three
+/// columns and how backups stand on one line; the pins are only marked on
+/// their rows.
 class ReaderToolsMenu extends StatefulWidget {
   const ReaderToolsMenu({
     required this.onClose,
@@ -44,6 +49,9 @@ class ReaderToolsMenu extends StatefulWidget {
   });
 
   static const width = 280.0;
+
+  /// How wide it gets on a phone held sideways.
+  static const _sidewaysWidth = 660.0;
 
   final VoidCallback onClose;
   final ValueChanged<ReaderTool> onTool;
@@ -84,6 +92,7 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> with ReopenAware {
     // It sits at the end edge: the right, or the left in right-to-left
     // languages.
     final rtl = Directionality.of(context) == TextDirection.rtl;
+    final sideways = PhoneScreen.sideways(context);
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 1, end: 0),
       duration: motion(context, const Duration(milliseconds: 220)),
@@ -93,7 +102,12 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> with ReopenAware {
         child: child,
       ),
       child: Container(
-        width: ReaderToolsMenu.width,
+        width: sideways
+            ? math.min(
+                ReaderToolsMenu._sidewaysWidth,
+                MediaQuery.widthOf(context) - 48,
+              )
+            : ReaderToolsMenu.width,
         decoration: BoxDecoration(
           color: EncoreColors.ink,
           border: BorderDirectional(
@@ -115,8 +129,8 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> with ReopenAware {
             ]),
             builder: (context, _) => Column(
               children: [
-                _header(l10n),
-                if (_pins.isNotEmpty)
+                _header(l10n, height: sideways ? 48 : 72),
+                if (_pins.isNotEmpty && !sideways)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
                     // Many of them in a short window scroll, so the list
@@ -138,33 +152,38 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> with ReopenAware {
                       ),
                     ),
                   ),
-                Expanded(
-                  // While a pin is dragged the whole list below the pins
-                  // is one big trash: drop there to unpin.
-                  child: Stack(
-                    children: [
-                      MoreToolsBelow(
-                        controller: _scroll,
-                        child: ListView(
+                if (sideways)
+                  Expanded(child: _columns(l10n))
+                else
+                  Expanded(
+                    // While a pin is dragged the whole list below the pins
+                    // is one big trash: drop there to unpin.
+                    child: Stack(
+                      children: [
+                        MoreToolsBelow(
                           controller: _scroll,
-                          padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
-                          children: _browse(l10n),
-                        ),
-                      ),
-                      if (_dragging)
-                        const Positioned.fill(
-                          child: Padding(
-                            padding: EdgeInsets.fromLTRB(12, 12, 12, 16),
-                            child: PinTrash(),
+                          child: ListView(
+                            controller: _scroll,
+                            padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
+                            children: _browse(l10n),
                           ),
                         ),
-                    ],
+                        if (_dragging)
+                          const Positioned.fill(
+                            child: Padding(
+                              padding: EdgeInsets.fromLTRB(12, 12, 12, 16),
+                              child: PinTrash(),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
                 // Backup belongs to the main app, not a score window.
                 if (!WindowMode.scoreWindow)
                   SidebarFooter(
+                    slim: sideways,
                     backup: BackupSidebarStatus(
+                      oneLine: sideways,
                       locked: ReaderTool.backup.locked,
                       onTap: () => widget.onTool(ReaderTool.backup),
                     ),
@@ -179,35 +198,72 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> with ReopenAware {
 
   /// This score's tools first, then each other group of tools under its
   /// label.
-  List<Widget> _browse(AppLocalizations l10n) {
-    List<Widget> group(ReaderToolGroup g) => [
-      SidebarSectionLabel(g.label(l10n)),
+  List<Widget> _browse(AppLocalizations l10n) => _spaced([
+    for (final g in ReaderToolGroup.values) _group(l10n, g),
+    _app(l10n),
+  ], 20);
+
+  /// Every group at once, side by side.
+  Widget _columns(AppLocalizations l10n) {
+    Widget column(List<List<Widget>> groups) => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: _spaced(groups, 4),
+      ),
+    );
+    return SingleChildScrollView(
+      controller: _scroll,
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 4,
+        children: [
+          column([_group(l10n, ReaderToolGroup.thisScore)]),
+          column([
+            _group(l10n, ReaderToolGroup.perform),
+            _group(l10n, ReaderToolGroup.practice),
+          ]),
+          column([_group(l10n, ReaderToolGroup.library), _app(l10n)]),
+        ],
+      ),
+    );
+  }
+
+  /// The [groups] that offer anything, [space] apart.
+  static List<Widget> _spaced(List<List<Widget>> groups, double space) => [
+    for (final (i, g) in groups.where((g) => g.isNotEmpty).indexed) ...[
+      if (i > 0) SizedBox(height: space),
+      ...g,
+    ],
+  ];
+
+  List<Widget> _group(AppLocalizations l10n, ReaderToolGroup g) {
+    final rows = [
       for (final t in ReaderTool.values)
         if (t.group == g && t.available) _row(l10n, t),
     ];
-    bool offered(ReaderToolGroup g) =>
-        ReaderTool.values.any((t) => t.group == g && t.available);
     return [
-      ...group(ReaderToolGroup.thisScore),
-      for (final g in ReaderToolGroup.values)
-        if (g != ReaderToolGroup.thisScore && offered(g)) ...[
-          const SizedBox(height: 20),
-          ...group(g),
-        ],
-      // Settings belongs to the main app, not a score window; it can't be
-      // pinned.
-      if (!WindowMode.scoreWindow) ...[
-        const SizedBox(height: 20),
-        SidebarSectionLabel(l10n.toolsGroupApp),
-        SidebarNavItem(
-          icon: TablerIcons.settings,
-          label: l10n.coreSidebarSettings,
-          count: '',
-          onTap: _editing ? () {} : widget.onSettings,
-        ),
-      ],
+      if (rows.isNotEmpty) ...[SidebarSectionLabel(g.label(l10n)), ...rows],
     ];
   }
+
+  /// Settings belongs to the main app, not a score window; it can't be
+  /// pinned.
+  List<Widget> _app(AppLocalizations l10n) => [
+    if (!WindowMode.scoreWindow) ...[
+      SidebarSectionLabel(l10n.toolsGroupApp),
+      SidebarNavItem(
+        icon: TablerIcons.settings,
+        label: l10n.coreSidebarSettings,
+        count: '',
+        height: _rowHeight,
+        onTap: _editing ? () {} : widget.onSettings,
+      ),
+    ],
+  ];
+
+  double get _rowHeight =>
+      PhoneScreen.sideways(context) ? 34 : SidebarNavItem.usualHeight;
 
   static Widget get _lock =>
       AppIcon(TablerIcons.lock, size: 12, color: EncoreColors.textMuted);
@@ -216,6 +272,7 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> with ReopenAware {
     icon: t.icon,
     label: t.label(l10n),
     count: '',
+    height: _rowHeight,
     // Editing pins: the whole row pins or unpins it.
     onTap: _editing ? () => togglePin(t) : () => widget.onTool(t),
     onLongPress: () => togglePin(t),
@@ -273,8 +330,8 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> with ReopenAware {
 
   /// "Tools" title, a lock while Restrictions are on, Edit pins (Done while
   /// editing), and the close button.
-  Widget _header(AppLocalizations l10n) => Container(
-    height: 72,
+  Widget _header(AppLocalizations l10n, {required double height}) => Container(
+    height: height,
     padding: const EdgeInsetsDirectional.only(start: 24, end: 12),
     decoration: BoxDecoration(
       border: Border(bottom: BorderSide(color: EncoreColors.divider)),

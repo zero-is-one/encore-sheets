@@ -104,35 +104,45 @@ extension _Chrome on _ReaderScreenState {
         PositionedDirectional(
           end: 12,
           bottom: 16 + safe.bottom + 56,
-          child: AutoscrollTransport(
-            paged: _autoTurns,
-            running: _session.scrolling,
-            seconds: _autoTurns ? _opts.pageSeconds : _screenSeconds,
-            countdown: _turnCountdown,
-            next: _opts.scrollNext,
-            onPlay: _toggleScroll,
-            onSlower: () => _scrollSpeed(1),
-            onFaster: () => _scrollSpeed(-1),
-            onAddTime: _addTime,
-            move: _autoTurns ? null : _opts.scrollMove,
-            onMove: (m) {
-              _opts.scrollMove = m;
-              _changedDisplay();
-            },
-            onNext: _setlist == null
-                ? null
-                : () {
-                    // The pages stay as they are.
-                    _update(() => _opts.scrollNext = !_opts.scrollNext);
-                    _saveDisplay();
-                  },
-            onLock: () {
-              _update(() {
-                _session.performing = true;
-                _transport = false;
-              });
-              _showToast(l10n.readerPageLocked);
-            },
+          // It scrolls rather than go over the top bar; with the piano
+          // open on a phone held sideways, nothing is left below that.
+          top:
+              safe.top +
+              (PianoController.shared.open && PhoneScreen.sideways(context)
+                  ? 8
+                  : _underBar),
+          child: Align(
+            alignment: AlignmentDirectional.bottomEnd,
+            child: AutoscrollTransport(
+              paged: _autoTurns,
+              running: _session.scrolling,
+              seconds: _autoTurns ? _opts.pageSeconds : _screenSeconds,
+              countdown: _turnCountdown,
+              next: _opts.scrollNext,
+              onPlay: _toggleScroll,
+              onSlower: () => _scrollSpeed(1),
+              onFaster: () => _scrollSpeed(-1),
+              onAddTime: _addTime,
+              move: _autoTurns ? null : _opts.scrollMove,
+              onMove: (m) {
+                _opts.scrollMove = m;
+                _changedDisplay();
+              },
+              onNext: _setlist == null
+                  ? null
+                  : () {
+                      // The pages stay as they are.
+                      _update(() => _opts.scrollNext = !_opts.scrollNext);
+                      _saveDisplay();
+                    },
+              onLock: () {
+                _update(() {
+                  _session.performing = true;
+                  _transport = false;
+                });
+                _showToast(l10n.readerPageLocked);
+              },
+            ),
           ),
         ),
       PositionedDirectional(
@@ -220,7 +230,12 @@ extension _Chrome on _ReaderScreenState {
       // Always there, so popovers opened once stay built between opens.
       Positioned.fill(
         key: const ValueKey('reader-popovers'),
-        child: _popovers(document, safe.top, under: under),
+        child: PopoversOverPiano(
+          open: _pop != null,
+          list: listOpen,
+          under: under,
+          builder: (under) => _popovers(document, safe.top, under: under),
+        ),
       ),
       // The Buttons editor: its bar, and the menu or card beside a tap.
       // While a tap places a jump's landing they fold into the placing bar

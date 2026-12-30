@@ -284,6 +284,7 @@ class _PageTurnersPageState extends State<PageTurnersPage> {
                     icon: TablerIcons.bluetooth,
                     label: l10n.settingsKeyboardPedals,
                     value: l10n.settingsPairInBluetooth,
+                    valueBelow: true,
                   ),
                   SettingsRow(
                     icon: TablerIcons.plug_connected,

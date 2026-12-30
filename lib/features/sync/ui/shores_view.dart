@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/device_name.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/phone.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -31,6 +32,8 @@ export 'shores_bars.dart' show confirmCancelSync;
 ///
 /// Below 1000 px wide the shores become a thin strip above the lanes;
 /// everything but the bottom bar scrolls, so short windows still work.
+/// Sideways on a phone the bars are lower, and while syncing the strip
+/// goes, for the log.
 class ShoresView extends StatefulWidget {
   const ShoresView({
     required this.session,
@@ -122,6 +125,11 @@ class _ShoresViewState extends State<ShoresView> {
     _ => false,
   };
 
+  bool get _sideways => PhoneScreen.sideways(context);
+
+  /// The height of the bottom bar's main button.
+  double get _barHeight => _sideways ? 44 : 52;
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _s,
@@ -129,8 +137,9 @@ class _ShoresViewState extends State<ShoresView> {
       builder: (context, c) {
         final stacked = c.maxWidth < ShoresView.stackBelow;
         final pad = c.maxWidth < 520 ? 12.0 : 24.0;
+        final edge = _sideways ? 8.0 : 16.0;
         final middle = Padding(
-          padding: EdgeInsets.fromLTRB(pad, 16, pad, 16),
+          padding: EdgeInsets.fromLTRB(pad, edge, pad, edge),
           child: _running ? _runningBody(stacked) : _previewBody(stacked),
         );
         if (stacked) return middle;
@@ -265,7 +274,7 @@ class _ShoresViewState extends State<ShoresView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(child: CustomScrollView(slivers: slivers)),
-        const SizedBox(height: 12),
+        SizedBox(height: _sideways ? 6 : 12),
         _bottomBar(),
       ],
     );
@@ -339,14 +348,32 @@ class _ShoresViewState extends State<ShoresView> {
 
   Widget _runningBody(bool stacked) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      if (stacked) ...[_strip(), const SizedBox(height: 14)],
-      _header(running: true, small: MediaQuery.sizeOf(context).width < 520),
-      const SizedBox(height: 12),
-      Expanded(child: _log()),
-      const SizedBox(height: 12),
-      _endBar(),
-    ],
+    children: _sideways
+        ? [
+            Row(
+              spacing: 12,
+              children: [
+                Text(
+                  context.l10n.syncSyncingTitle,
+                  style: EncoreText.serif(size: TextSize.headline),
+                ),
+                Expanded(child: _endBar()),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Expanded(child: _log()),
+          ]
+        : [
+            if (stacked) ...[_strip(), const SizedBox(height: 14)],
+            _header(
+              running: true,
+              small: MediaQuery.sizeOf(context).width < 520,
+            ),
+            const SizedBox(height: 12),
+            Expanded(child: _log()),
+            const SizedBox(height: 12),
+            _endBar(),
+          ],
   );
 
   Widget _log() => StatusLog(
@@ -371,7 +398,7 @@ class _ShoresViewState extends State<ShoresView> {
         SoftButton(
           label: l10n.syncOptionsButton,
           icon: TablerIcons.adjustments,
-          height: 48,
+          height: _sideways ? 44 : 48,
           onTap: () => showSyncOptions(
             context,
             mode: widget.mode,
@@ -391,7 +418,7 @@ class _ShoresViewState extends State<ShoresView> {
           AmberButton(
             label: l10n.commonDone,
             icon: TablerIcons.check,
-            height: 52,
+            height: _barHeight,
             onTap: widget.onNothing,
           ),
         ] else
@@ -402,7 +429,7 @@ class _ShoresViewState extends State<ShoresView> {
                 ? (_s.mayFindMore ? l10n.syncTitle : l10n.syncNothingToSync)
                 : l10n.syncChangesButton(changes),
             icon: TablerIcons.refresh,
-            height: 52,
+            height: _barHeight,
             onTap: ready && (!none || _s.mayFindMore) ? _sync : null,
           ),
       ],
@@ -416,7 +443,7 @@ class _ShoresViewState extends State<ShoresView> {
         alignment: Alignment.centerRight,
         child: SoftButton(
           label: l10n.commonCancel,
-          height: 48,
+          height: _sideways ? 44 : 48,
           onTap: () async {
             final ok = await confirmCancelSync(context);
             if (ok) _s.cancel();
@@ -451,20 +478,20 @@ class _ShoresViewState extends State<ShoresView> {
             SoftButton(
               label: l10n.syncAgain,
               icon: TablerIcons.refresh,
-              height: 52,
+              height: _barHeight,
               onTap: _again,
             ),
             AmberButton(
               label: l10n.syncSignInAgain,
               icon: TablerIcons.login,
-              height: 52,
+              height: _barHeight,
               onTap: widget.onSignIn,
             ),
           ] else
             AmberButton(
               label: l10n.syncAgain,
               icon: TablerIcons.refresh,
-              height: 52,
+              height: _barHeight,
               onTap: _again,
             ),
         ],

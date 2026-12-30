@@ -4,16 +4,19 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/library/earlier_versions.dart';
 import '../../core/models/score.dart';
+import '../../core/phone.dart';
 import '../../core/storage/app_storage.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/theme/encore_theme.dart';
+import '../../core/widgets/encore_widgets.dart';
 import '../backup/widgets/inline_confirm.dart';
 import '../reader/widgets/reader_dialogs.dart';
 import 'trash.dart';
 import 'widgets/earlier_version_row.dart';
 import 'widgets/trash_entry_row.dart';
 
-/// Tools › Trash: what the Trash is, then the deleted scores and setlists
+/// Tools › Trash: what the Trash is (on a phone one line, until More
+/// unfolds it), then the deleted scores and setlists
 /// with Recover and Delete ([TrashEntryRow]) and the scores as they were before a page change
 /// ([EarlierVersionRow]), and Empty Trash (which asks first and erases
 /// their files).
@@ -38,6 +41,9 @@ class TrashCard extends StatefulWidget {
 class _TrashCardState extends State<TrashCard> {
   final _trash = Trash.shared;
   bool _confirmEmpty = false;
+
+  /// A phone's short explanation was unfolded.
+  bool _aboutOpen = false;
 
   @override
   Widget build(BuildContext context) {
@@ -107,15 +113,19 @@ class _TrashCardState extends State<TrashCard> {
       ],
       children: [
         const SizedBox(height: 12),
-        Text(
-          l10n.trashAbout(Trash.keepDays),
-          style: muted.copyWith(height: 1.45),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          l10n.trashVersionsIntro(EarlierVersions.maxPerScore),
-          style: muted.copyWith(height: 1.45),
-        ),
+        if (PhoneScreen.either(context) && !_aboutOpen)
+          _shortAbout(l10n)
+        else ...[
+          Text(
+            l10n.trashAbout(Trash.keepDays),
+            style: muted.copyWith(height: 1.45),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            l10n.trashVersionsIntro(EarlierVersions.maxPerScore),
+            style: muted.copyWith(height: 1.45),
+          ),
+        ],
         const SizedBox(height: 16),
         if (_confirmEmpty)
           InlineConfirm(
@@ -133,6 +143,39 @@ class _TrashCardState extends State<TrashCard> {
       ],
     );
   }
+
+  Widget _shortAbout(AppLocalizations l10n) => Wrap(
+    spacing: 6,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      Text(
+        l10n.trashAboutShort(Trash.keepDays),
+        style: EncoreText.sans(
+          size: TextSize.footnote,
+          color: EncoreColors.textTertiary,
+        ),
+      ),
+      Semantics(
+        button: true,
+        expanded: false,
+        child: Tap(
+          onTap: () => setState(() => _aboutOpen = true),
+          radius: 6,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Text(
+              l10n.commonMore,
+              style: EncoreText.sans(
+                size: TextSize.footnote,
+                weight: FontWeight.w600,
+                color: EncoreColors.amber,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
 
   static Key _keyOf(Object entry) => ValueKey(switch (entry) {
     final EarlierVersion v => v.id,
@@ -187,6 +230,8 @@ class _TrashCardState extends State<TrashCard> {
       _when(l10n, t.daysAgo),
       t.daysLeft,
     ),
+    about: t.score.composer,
+    left: l10n.fileDaysLeft(t.daysLeft),
     bytes: () => _fileSize(t.score),
     onRecover: () {
       _trash.recover(t.score);
@@ -202,6 +247,8 @@ class _TrashCardState extends State<TrashCard> {
     icon: TablerIcons.playlist,
     title: t.setlist.name,
     subtitle: l10n.trashSetlistSubtitle(_when(l10n, t.daysAgo), t.daysLeft),
+    about: l10n.shareTargetSetlist,
+    left: l10n.fileDaysLeft(t.daysLeft),
     onRecover: () {
       _trash.recoverSetlist(t.setlist);
       widget.onToast?.call(l10n.trashRecovered(t.setlist.name));

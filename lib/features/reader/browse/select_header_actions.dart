@@ -10,7 +10,8 @@ import 'filters/filter_header_controls.dart';
 
 /// Right end of the Scores and Setlists popovers' heading: the Select icon
 /// after [trailing] (the create button); in select mode, "Select all" (or
-/// "Select none" once [allSelected]) and "Cancel" in their place. Nothing
+/// "Select none" once [allSelected]) and "Cancel" in their place. With
+/// [inMenu], Select is in a ⋯ menu instead of an icon of its own. Nothing
 /// in a score window, which only reads the library.
 class SelectHeaderActions extends StatelessWidget {
   const SelectHeaderActions({
@@ -20,6 +21,7 @@ class SelectHeaderActions extends StatelessWidget {
     this.allSelected = false,
     this.onSelectNone,
     this.trailing = const [],
+    this.inMenu = false,
     super.key,
   });
 
@@ -37,6 +39,7 @@ class SelectHeaderActions extends StatelessWidget {
 
   /// Shown after the Select icon outside select mode.
   final List<Widget> trailing;
+  final bool inMenu;
 
   @override
   Widget build(BuildContext context) {
@@ -58,15 +61,61 @@ class SelectHeaderActions extends StatelessWidget {
               ),
             ]
           : [
-              HeaderIconButton(
-                icon: TablerIcons.checkbox,
-                tooltip: l10n.browseSelect,
-                onTap: () => onSelect(true),
-              ),
+              if (inMenu)
+                _menu(l10n)
+              else
+                HeaderIconButton(
+                  icon: TablerIcons.checkbox,
+                  tooltip: l10n.browseSelect,
+                  onTap: () => onSelect(true),
+                ),
               ...trailing,
             ],
     );
   }
+
+  Widget _menu(AppLocalizations l10n) => PopupMenuButton<bool>(
+    tooltip: l10n.commonMore,
+    color: EncoreColors.ink,
+    position: PopupMenuPosition.under,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(12),
+      side: BorderSide(color: EncoreColors.border),
+    ),
+    onSelected: onSelect,
+    itemBuilder: (_) => [
+      PopupMenuItem(
+        value: true,
+        height: 44,
+        child: Row(
+          spacing: 10,
+          children: [
+            AppIcon(
+              TablerIcons.checkbox,
+              size: 15,
+              color: EncoreColors.textTertiary,
+            ),
+            Flexible(
+              child: Text(
+                l10n.browseSelect,
+                style: EncoreText.sans(size: TextSize.callout),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ],
+    child: SizedBox.square(
+      dimension: HeaderIconButton.size,
+      child: Center(
+        child: AppIcon(
+          TablerIcons.dots,
+          size: 15,
+          color: EncoreColors.textPrimary,
+        ),
+      ),
+    ),
+  );
 }
 
 class _TextButton extends StatelessWidget {

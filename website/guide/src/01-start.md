@@ -20,7 +20,7 @@ The controls sit over the music and hide while you read. Tap the middle of the p
 4. **Seek bar.** Drag along it to look ahead and let go to jump there. The grid button at its left end shows every page as a thumbnail.
 5. **Round button:** opens [auto-turn and the page lock](#perform).
 
-**More** opens the **Tools** menu. Where this guide says **Tools** ›, start there. **Settings** is the last row of the list, under **App**, and how your backups stand is at the bottom. When the list is longer than the screen, scroll it or tap **More tools** to see the rest.
+**More** opens the **Tools** menu. Where this guide says **Tools** ›, start there. **Settings** is the last row of the list, under **App**, and how your backups stand is at the bottom. When the list is longer than the screen, scroll it or tap **More tools** to see the rest. On a phone held sideways the menu shows every tool at once, in three columns.
 
 The colors mean the same everywhere. **Amber** is something you can press, or that is on or chosen. **White** with a bar at the edge is what you have open. **Violet** is a setlist. **Orange** is something to look at, **red** is a failure or a delete, and **green** means all is well.
 

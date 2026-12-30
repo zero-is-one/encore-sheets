@@ -129,6 +129,15 @@ class _FindBarState extends State<FindBar> {
                     label: Text(
                       value ? l10n.findEntireSetlist : l10n.findCurrentPiece,
                     ),
+                    labelStyle: EncoreText.sans(
+                      size: TextSize.callout,
+                      weight: FontWeight.w500,
+                      color: value == all
+                          ? EncoreColors.ink
+                          : EncoreColors.textPrimary,
+                    ),
+                    selectedColor: EncoreColors.amber,
+                    checkmarkColor: EncoreColors.ink,
                     selected: value == all,
                     onSelected: (_) => widget.onScope?.call(value),
                   ),

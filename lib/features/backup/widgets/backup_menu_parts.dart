@@ -56,7 +56,8 @@ class BackupMenuLine extends StatelessWidget {
 
 /// A backup problem only the user can solve: what's wrong, and the button
 /// that helps. Red when nothing outside this device is as it should be
-/// ([alert]), else orange.
+/// ([alert]), else orange. On [oneLine] the button is beside the title and
+/// there's no detail.
 class BackupMenuCard extends StatelessWidget {
   const BackupMenuCard({
     required this.title,
@@ -66,6 +67,7 @@ class BackupMenuCard extends StatelessWidget {
     this.icon = TablerIcons.alert_circle,
     this.alert = false,
     this.onTap,
+    this.oneLine = false,
     super.key,
   });
 
@@ -81,11 +83,14 @@ class BackupMenuCard extends StatelessWidget {
   /// Tapping the words.
   final VoidCallback? onTap;
 
+  final bool oneLine;
+
   static const _alertText = EncoreColors.alertText;
 
   @override
   Widget build(BuildContext context) {
     final tint = alert ? EncoreColors.rose : EncoreColors.attention;
+    if (oneLine) return _line(tint);
     return Material(
       color: tint.withValues(alpha: 0.1),
       borderRadius: BorderRadius.circular(12),
@@ -177,4 +182,64 @@ class BackupMenuCard extends StatelessWidget {
       ),
     );
   }
+
+  Widget _line(Color tint) => Material(
+    color: tint.withValues(alpha: 0.1),
+    borderRadius: BorderRadius.circular(12),
+    child: SizedBox(
+      height: 44,
+      child: Row(
+        children: [
+          Expanded(
+            child: Tap(
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(start: 12, end: 8),
+                child: Row(
+                  children: [
+                    AppIcon(icon, size: 14, color: tint),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: EncoreText.sans(
+                          size: TextSize.footnote,
+                          weight: FontWeight.w500,
+                          color: alert ? _alertText : EncoreColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 240),
+            child: Tap(
+              onTap: onAction,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Center(
+                  widthFactor: 1,
+                  child: Text(
+                    action,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: EncoreText.sans(
+                      size: TextSize.footnote,
+                      weight: FontWeight.w600,
+                      color: EncoreColors.amber,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }

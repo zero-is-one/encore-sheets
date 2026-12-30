@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/phone.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/widgets/kept_popover.dart';
 import '../../../core/window_mode.dart';
@@ -232,6 +233,8 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // Asked here: inside the panel, the screen is said to be its size.
+    final phone = PhoneScreen.upright(context);
     final size = ListPopoverPanel.sizeOf(context, widget.top);
     final (:scores, :sections) = _filtered();
     final indexed = sections != null && sections.isNotEmpty;
@@ -266,13 +269,15 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
               ? null
               : () => _shareList(scores),
         ),
+        phone: phone,
         tools: selected == null,
         title: selected == null
             ? l10n.browseScoresTitle
             : l10n.browseSelectedCount(selected.length),
         count: selected == null ? scores.length : null,
-        sort: SortChoice.scores(_view, () => setState(() {})).menu(),
+        sort: SortChoice.scores(_view, () => setState(() {})).menu(icon: phone),
         action: SelectHeaderActions(
+          inMenu: phone,
           selecting: selected != null,
           onSelect: _setSelecting,
           onSelectAll: () =>
@@ -303,6 +308,7 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
             )
           : ScoreList(
               scores: scores,
+              stacked: phone,
               padding: ListPopoverPanel.pad,
               sections: sections,
               sectionKeys: _sectionKeys,
