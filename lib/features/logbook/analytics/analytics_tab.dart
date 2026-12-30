@@ -9,6 +9,7 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../logbook_math.dart';
 import '../logbook_models.dart';
 import '../practice_log.dart';
+import '../widgets/logbook_page.dart';
 import '../widgets/logbook_parts.dart';
 import 'analytics_stats.dart';
 import 'day_bars.dart';
@@ -113,7 +114,7 @@ class _AnalyticsTabState extends State<AnalyticsTab> {
     ];
     final day = logs[_day];
     final ranked = day.ranked(_subject, _measure);
-    return ListView(
+    return LogbookPage(
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
       children: [
         Wrap(

@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../../../core/phone.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/widgets/kept_popover.dart';
 import '../../../core/window_mode.dart';
@@ -263,9 +264,10 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
         top: top,
         child: Center(child: child),
       ),
+      // On an upright phone it's as wide as Scores.
       ReaderPop.bookmarks => PositionedDirectional(
         key: key,
-        end: 96,
+        end: PhoneScreen.upright(context) ? 12 : 96,
         top: top,
         child: child,
       ),

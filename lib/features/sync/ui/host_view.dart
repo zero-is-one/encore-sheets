@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/device_name.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/phone.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -121,7 +122,7 @@ class _HostViewState extends State<HostView> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.all(PhoneScreen.either(context) ? 16 : 24),
             child: switch (_host.phase) {
               HostPhase.idle => _idle(l10n),
               HostPhase.waiting => _waiting(l10n),

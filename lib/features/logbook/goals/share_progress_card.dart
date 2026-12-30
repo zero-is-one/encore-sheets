@@ -41,110 +41,117 @@ class ShareProgressCard extends StatelessWidget {
           ),
         ),
         Center(
-          child: FrostedPanel(
-            width: 320,
-            radius: 24,
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                RepaintBoundary(
-                  key: _shot,
-                  child: ColoredBox(
-                    color: EncoreColors.ink,
-                    child: Padding(
-                      padding: const EdgeInsets.all(8),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            termLabel(
-                              l10n,
-                              goal.term,
-                              result.start,
-                            ).toUpperCase(),
-                            style: EncoreText.label(),
-                          ),
-                          const SizedBox(height: 16),
-                          GoalRing(
-                            fraction: f,
-                            size: 140,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  NumberFormat.percentPattern(l10n.localeName)
-                                      .format(f),
-                                  style: EncoreText.serif(
-                                    size: TextSize.display,
-                                  ),
-                                ),
-                                Text(
-                                  formatAmount(
-                                    l10n,
-                                    result.amount,
-                                    goal.measure,
-                                  ),
-                                  style: EncoreText.sans(
-                                    size: TextSize.footnote,
-                                    color: EncoreColors.textTertiary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            goal.title(l10n),
-                            textAlign: TextAlign.center,
-                            style: EncoreText.serif(size: TextSize.title),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            f >= 1
-                                ? l10n.logbookGoalMet(goal.summary(l10n))
-                                : goal.summary(l10n),
-                            style: EncoreText.sans(
-                              size: TextSize.footnote,
-                              color: f >= 1
-                                  ? EncoreColors.emerald
-                                  : EncoreColors.textMuted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Row(
-                  spacing: 8,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: FrostedPanel(
+              width: 320,
+              radius: 24,
+              padding: const EdgeInsets.all(20),
+              // Higher than a phone held sideways.
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Expanded(
-                      child: SoftButton(
-                        label: l10n.commonCancel,
-                        height: 44,
-                        radius: 12,
-                        onTap: onClose,
+                    RepaintBoundary(
+                      key: _shot,
+                      child: ColoredBox(
+                        color: EncoreColors.ink,
+                        child: Padding(
+                          padding: const EdgeInsets.all(8),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                termLabel(
+                                  l10n,
+                                  goal.term,
+                                  result.start,
+                                ).toUpperCase(),
+                                style: EncoreText.label(),
+                              ),
+                              const SizedBox(height: 16),
+                              GoalRing(
+                                fraction: f,
+                                size: 140,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      NumberFormat.percentPattern(
+                                        l10n.localeName,
+                                      ).format(f),
+                                      style: EncoreText.serif(
+                                        size: TextSize.display,
+                                      ),
+                                    ),
+                                    Text(
+                                      formatAmount(
+                                        l10n,
+                                        result.amount,
+                                        goal.measure,
+                                      ),
+                                      style: EncoreText.sans(
+                                        size: TextSize.footnote,
+                                        color: EncoreColors.textTertiary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              Text(
+                                goal.title(l10n),
+                                textAlign: TextAlign.center,
+                                style: EncoreText.serif(size: TextSize.title),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                f >= 1
+                                    ? l10n.logbookGoalMet(goal.summary(l10n))
+                                    : goal.summary(l10n),
+                                style: EncoreText.sans(
+                                  size: TextSize.footnote,
+                                  color: f >= 1
+                                      ? EncoreColors.emerald
+                                      : EncoreColors.textMuted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
-                    Expanded(
-                      child: AmberButton(
-                        label: l10n.commonShare,
-                        icon: TablerIcons.share,
-                        height: 44,
-                        radius: 12,
-                        expand: true,
-                        onTap: () async {
-                          await shareWidgetImage(_shot, goal.title(l10n));
-                          // The logbook may be closed by now.
-                          if (context.mounted) onClose();
-                        },
-                      ),
+                    const SizedBox(height: 20),
+                    Row(
+                      spacing: 8,
+                      children: [
+                        Expanded(
+                          child: SoftButton(
+                            label: l10n.commonCancel,
+                            height: 44,
+                            radius: 12,
+                            onTap: onClose,
+                          ),
+                        ),
+                        Expanded(
+                          child: AmberButton(
+                            label: l10n.commonShare,
+                            icon: TablerIcons.share,
+                            height: 44,
+                            radius: 12,
+                            expand: true,
+                            onTap: () async {
+                              await shareWidgetImage(_shot, goal.title(l10n));
+                              // The logbook may be closed by now.
+                              if (context.mounted) onClose();
+                            },
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
+              ),
             ),
           ),
         ),

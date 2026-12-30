@@ -11,6 +11,7 @@ import '../../../core/widgets/encore_switch.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import 'audio/pitch.dart';
 import 'instrument_key.dart';
+import 'practice_tool_strip.dart';
 import 'practice_tools.dart';
 
 /// The Tone tool: pick a note and octave and play it as a steady reference
@@ -127,7 +128,8 @@ class TonePanel extends StatelessWidget {
     final room =
         MediaQuery.sizeOf(context).height -
         MediaQuery.paddingOf(context).vertical -
-        150;
+        150 -
+        PracticeToolStrip.extraIn(context);
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: math.max(160, room)),
       child: SingleChildScrollView(primary: false, child: panel),

@@ -11,7 +11,8 @@ import '../../../core/widgets/open_pill.dart';
 import 'score_tags.dart';
 import 'select_check.dart';
 
-/// Score row in the Scores popover, on one line (two with [info]): title
+/// Score row in the Scores popover, on one line (two with [info] or
+/// [stacked]): title
 /// with its OPEN pill, then composer, tags, pages
 /// and one ⋯ button for the row's actions. The row ends in a single quiet
 /// button rather than a toggle and a button on every row.
@@ -26,6 +27,7 @@ class ScoreListRow extends StatelessWidget {
     this.tinted = false,
     this.played = false,
     this.info,
+    this.stacked = false,
     this.grip,
     this.leading,
     this.selected,
@@ -47,6 +49,9 @@ class ScoreListRow extends StatelessWidget {
   /// A second line under the title ([ScoreInfoLine]), in place of the
   /// composer, tags and pages columns.
   final Widget? info;
+
+  /// The composer goes under the title, so both have the row's width.
+  final bool stacked;
 
   /// Starts the row, before the checkbox (36 wide): the handle that drags
   /// a setlist's piece.
@@ -107,7 +112,9 @@ class ScoreListRow extends StatelessWidget {
               ?leading,
               Expanded(
                 child: info == null
-                    ? _text()
+                    ? stacked
+                          ? _stackedText()
+                          : _text()
                     : Padding(
                         padding: const EdgeInsets.symmetric(vertical: 5),
                         child: Column(
@@ -199,18 +206,26 @@ class ScoreListRow extends StatelessWidget {
     children: [
       Flexible(flex: 3, child: _titleLine()),
       const SizedBox(width: 10),
-      Flexible(
-        flex: 2,
-        child: Text(
-          score.composer,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: EncoreText.sans(
-            size: TextSize.footnote,
-            color: EncoreColors.textMuted,
-          ),
-        ),
-      ),
+      Flexible(flex: 2, child: _composer()),
     ],
+  );
+
+  Widget _stackedText() => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 2,
+      children: [_titleLine(), _composer()],
+    ),
+  );
+
+  Widget _composer() => Text(
+    score.composer,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: EncoreText.sans(
+      size: TextSize.footnote,
+      color: EncoreColors.textMuted,
+    ),
   );
 }

@@ -27,6 +27,7 @@ void main() {
                 ],
                 page: (title: 'Stylus', body: const Text('Pressure')),
                 onClosePage: () => closed = true,
+                onClose: () {},
               ),
             ),
           ),

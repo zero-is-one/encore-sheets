@@ -2,6 +2,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/phone.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -14,7 +15,9 @@ import 'score_details_card.dart';
 /// Top of the score details: a small cover (with a preview button over
 /// it, given [onPreview]), the title (tap to rename), one line of facts
 /// (composers, pages, the open page, when it was last opened), then
-/// close. Follows library edits to the score.
+/// close, with New tab and New window as icons before it when given
+/// ([onNewTab], [onNewWindow]: on a phone, where the tabs need their row).
+/// Follows library edits to the score.
 class DetailsHeader extends StatelessWidget {
   const DetailsHeader({
     required this.score,
@@ -22,6 +25,8 @@ class DetailsHeader extends StatelessWidget {
     this.page,
     this.pageCount,
     this.onPreview,
+    this.onNewTab,
+    this.onNewWindow,
     super.key,
   });
 
@@ -32,6 +37,8 @@ class DetailsHeader extends StatelessWidget {
 
   /// Preview, from the button over the cover (no button without it).
   final VoidCallback? onPreview;
+  final VoidCallback? onNewTab;
+  final VoidCallback? onNewWindow;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -49,18 +56,25 @@ class DetailsHeader extends StatelessWidget {
         l10n.detailsPageOf(p + 1, c),
       l10n.detailsOpened(s.lastOpened(l10n).toLowerCase()),
     ];
+    final phone = PhoneScreen.either(context);
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(28, 20, 16, 0),
+      padding: phone
+          ? const EdgeInsetsDirectional.fromSTEB(16, 12, 12, 0)
+          : const EdgeInsetsDirectional.fromSTEB(28, 20, 16, 0),
       child: Row(
+        crossAxisAlignment: phone
+            ? CrossAxisAlignment.start
+            : CrossAxisAlignment.center,
         children: [
           SizedBox(
-            width: 46,
+            // Low, sideways: the header and tabs stay while the rest scrolls.
+            width: PhoneScreen.sideways(context) ? 34 : 46,
             child: switch (onPreview) {
               final preview? => _PreviewCover(score: s, onTap: preview),
               null => MarkedScoreCover(score: s, shadow: false),
             },
           ),
-          const SizedBox(width: 16),
+          SizedBox(width: phone ? 12 : 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -79,25 +93,39 @@ class DetailsHeader extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          RoundIconButton(
-            icon: TablerIcons.x,
-            tooltip: context.l10n.commonClose,
-            size: 36,
-            iconSize: 14,
-            background: EncoreColors.fillRaised,
-            onTap: onClose,
-          ),
+          if (onNewTab case final open?)
+            _button(TablerIcons.browser_plus, l10n.tabsNew, open),
+          if (onNewWindow case final open?)
+            _button(TablerIcons.app_window, l10n.scoreWindowOpen, open),
+          _button(TablerIcons.x, l10n.commonClose, onClose, iconSize: 14),
         ],
       ),
     );
   }
+
+  Widget _button(
+    IconData icon,
+    String label,
+    VoidCallback onTap, {
+    double iconSize = 16,
+  }) => Padding(
+    padding: const EdgeInsetsDirectional.only(start: 8),
+    child: RoundIconButton(
+      icon: icon,
+      tooltip: label,
+      size: 36,
+      iconSize: iconSize,
+      background: EncoreColors.fillRaised,
+      onTap: onTap,
+    ),
+  );
 }
 
 /// The sections as tabs under the header, the chosen one amber and
 /// underlined. Setlists shows how many hold the score; MIDI a dot when
 /// the score has MIDI set up. The tabs scroll sideways when the card is
-/// narrow; [onNewTab] and [onNewWindow], when given, are New tab and New
+/// narrow; on a phone they're closer, and upright they share out its width.
+/// [onNewTab] and [onNewWindow], when given, are New tab and New
 /// window buttons at the far end.
 class DetailsTabs extends StatelessWidget {
   const DetailsTabs({
@@ -130,6 +158,7 @@ class DetailsTabs extends StatelessWidget {
             .where((uid) => Library.shared.libraries.any((l) => l.uid == uid))
             .length;
     final midi = MidiHub.shared.scores[score.id]?.isEmpty == false;
+    final phone = PhoneScreen.either(context);
     return Container(
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: EncoreColors.divider)),
@@ -137,28 +166,43 @@ class DetailsTabs extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 8, 0),
-              child: Row(
-                children: [
-                  for (final s in DetailsSection.values.where(detailsHasTab))
-                    _Tab(
-                      label: s.label(context.l10n),
-                      on: s == detailsShown(section),
-                      onTap: () => onSection(s),
-                      badge: switch (s) {
-                        DetailsSection.setlists when setlists > 0 => _count(
-                          setlists,
+            child: LayoutBuilder(
+              builder: (context, c) => SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: phone
+                    ? const EdgeInsets.fromLTRB(8, 6, 8, 0)
+                    : const EdgeInsetsDirectional.fromSTEB(20, 14, 8, 0),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minWidth: PhoneScreen.upright(context)
+                        ? c.maxWidth - 16
+                        : 0,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      for (final s in DetailsSection.values.where(
+                        detailsHasTab,
+                      ))
+                        _Tab(
+                          label: s.label(context.l10n),
+                          padding: phone ? 6 : 14,
+                          on: s == detailsShown(section),
+                          onTap: () => onSection(s),
+                          badge: switch (s) {
+                            DetailsSection.setlists when setlists > 0 => _count(
+                              setlists,
+                            ),
+                            DetailsSection.libraries when libraries > 0 =>
+                              _count(libraries),
+                            DetailsSection.midi when midi => const _Dot(),
+                            _ => null,
+                          },
                         ),
-                        DetailsSection.libraries when libraries > 0 => _count(
-                          libraries,
-                        ),
-                        DetailsSection.midi when midi => const _Dot(),
-                        _ => null,
-                      },
-                    ),
-                ],
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
@@ -210,12 +254,16 @@ class _Tab extends StatelessWidget {
     required this.label,
     required this.on,
     required this.onTap,
+    required this.padding,
     this.badge,
   });
 
   final String label;
   final bool on;
   final VoidCallback onTap;
+
+  /// On either side of the label.
+  final double padding;
   final Widget? badge;
 
   @override
@@ -228,7 +276,8 @@ class _Tab extends StatelessWidget {
         borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
         child: Container(
           height: 44,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          constraints: const BoxConstraints(minWidth: 40),
+          padding: EdgeInsets.symmetric(horizontal: padding),
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
@@ -239,6 +288,7 @@ class _Tab extends StatelessWidget {
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             spacing: 6,
             children: [
               Text(

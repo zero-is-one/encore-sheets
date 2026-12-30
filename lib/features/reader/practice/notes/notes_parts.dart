@@ -8,6 +8,7 @@ import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../../marks/practice_notes.dart';
+import '../practice_tool_strip.dart';
 import 'sticky_note.dart';
 
 /// A panel of notes: the field for a new one ([composer]) on top, clear of
@@ -42,7 +43,8 @@ class NotesLayout extends StatelessWidget {
           MediaQuery.paddingOf(context).bottom,
           MediaQuery.viewInsetsOf(context).bottom,
         ) -
-        70;
+        70 -
+        PracticeToolStrip.extraIn(context);
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: room.clamp(200, 560)),
       child: Column(

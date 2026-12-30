@@ -376,4 +376,13 @@ void main() {
     );
     expect(find.text('Typed in ${score.title} · Page 3'), findsOneWidget);
   });
+
+  testWidgets('the hint is short on an upright phone only', (tester) async {
+    const long = 'Search scores, setlists, tools, settings';
+    await _pump(tester, const Size(360, 740));
+    expect(find.text('Search'), findsOneWidget);
+    expect(find.text(long), findsNothing);
+    await _pump(tester, const Size(744, 1133));
+    expect(find.text(long), findsOneWidget);
+  });
 }

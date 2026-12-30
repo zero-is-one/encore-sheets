@@ -11,6 +11,7 @@ import '../../../core/widgets/encore_widgets.dart';
 import 'beat_lights.dart';
 import 'metronome.dart';
 import 'metronome_strips.dart';
+import 'practice_tool_strip.dart';
 import 'tempo_mark.dart';
 
 /// Metronome: a big tempo with − / +, Tap tempo and a slider, a strip of time
@@ -39,7 +40,11 @@ class MetronomePanel extends StatelessWidget {
       onTap: () => m.setBpm(m.bpm + delta),
     );
     final screen = MediaQuery.of(context);
-    final room = screen.size.height - screen.padding.vertical - _around;
+    final room =
+        screen.size.height -
+        screen.padding.vertical -
+        _around -
+        PracticeToolStrip.extraIn(context);
     final panel = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,

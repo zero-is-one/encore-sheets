@@ -6,9 +6,9 @@
 
 Open **Tools** › **Sync** and choose what to sync with:
 
-- **Another device:** both devices need Encore Sheets open on the same Wi-Fi; two Android devices can use **Bluetooth** instead. On one, choose **Host** and **Start hosting**. On the other, choose **Join** and pick the first. Check that both show the same code, then tap **Accept**. If the device isn't listed, use **Connect by IP address**.
+- **Another device** (**Device** on a phone held upright): both devices need Encore Sheets open on the same Wi-Fi; two Android devices can use **Bluetooth** instead. On one, choose **Host** and **Start hosting**. On the other, choose **Join** and pick the first. Check that both show the same code, then tap **Accept**. If the device isn't listed, use **Connect by IP address**.
 - **Cloud folder:** every device that syncs with the same folder gets the same library. Choose an account, such as Google Drive, Dropbox, OneDrive, Nextcloud or a WebDAV server, and a new, empty folder. Don't change the files in it by hand.
-- **Merge from a backup:** brings scores, setlists and changes from a backup file or a snapshot into this library instead of replacing it. Whatever is newer stays, and nothing is deleted.
+- **Merge from a backup** (**Backup** on a phone held upright): brings scores, setlists and changes from a backup file or a snapshot into this library instead of replacing it. Whatever is newer stays, and nothing is deleted.
 
 Sync runs when you start it. Before anything changes you see what would move each way, sorted into kinds such as **New scores**, **Details** and **Annotations**. Tap what crosses to see the list and leave out single scores. **Annotations**, **Audio** and **To the Trash** can be left out as a whole: tap the name. Then tap the **Sync** button. While Encore writes the changes, the page takes no edits for a moment; you can still turn pages.
 

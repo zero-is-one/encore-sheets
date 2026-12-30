@@ -19,6 +19,7 @@ class SetlistFolderRow extends StatelessWidget {
     this.holding = 0,
     this.onMenu,
     this.onLongPress,
+    this.stacked = false,
     super.key,
   });
 
@@ -38,6 +39,9 @@ class SetlistFolderRow extends StatelessWidget {
 
   /// Holding the row, anchored to the row.
   final ValueChanged<Rect>? onLongPress;
+
+  /// The count goes under the name, as in the setlists' rows.
+  final bool stacked;
 
   @override
   Widget build(BuildContext context) {
@@ -103,35 +107,40 @@ class SetlistFolderRow extends StatelessWidget {
     );
   }
 
-  /// Name, then how many setlists are in it.
-  Widget _text(AppLocalizations l10n) => Row(
-    children: [
-      Flexible(
-        flex: 3,
-        child: Text(
-          folder.name,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: EncoreText.sans(
-            size: TextSize.body,
-            weight: FontWeight.w600,
-            color: Colors.white,
-          ),
-        ),
+  /// Name, then (or under it) how many setlists are in it.
+  Widget _text(AppLocalizations l10n) {
+    final name = Text(
+      folder.name,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: EncoreText.sans(
+        size: TextSize.body,
+        weight: FontWeight.w600,
+        color: Colors.white,
       ),
-      const SizedBox(width: 10),
-      Flexible(
-        flex: 2,
-        child: Text(
-          l10n.setlistFolderCount(folder.count),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: EncoreText.sans(
-            size: TextSize.footnote,
-            color: EncoreColors.textMuted,
-          ),
-        ),
+    );
+    final count = Text(
+      l10n.setlistFolderCount(folder.count),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: EncoreText.sans(
+        size: TextSize.footnote,
+        color: EncoreColors.textMuted,
       ),
-    ],
-  );
+    );
+    if (stacked) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 2,
+        children: [name, count],
+      );
+    }
+    return Row(
+      children: [
+        Flexible(flex: 3, child: name),
+        const SizedBox(width: 10),
+        Flexible(flex: 2, child: count),
+      ],
+    );
+  }
 }

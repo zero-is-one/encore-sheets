@@ -5,12 +5,14 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/phone.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../logbook_math.dart';
 import '../logbook_models.dart';
 import '../logbook_share.dart';
+import '../widgets/logbook_page.dart';
 import '../widgets/logbook_parts.dart';
 
 /// A report's results: totals, then a row per period with its time and
@@ -36,8 +38,10 @@ class ReportView extends StatelessWidget {
     final rows = reportRows(l10n, report, logs);
     final minutes = reportMinutes(rows);
     final views = rows.fold(0, (s, r) => s + r.views);
+    // The bars give way to the periods where there's little width.
+    final barFlex = PhoneScreen.upright(context) ? 1 : 3;
     final top = rows.fold(0, (m, r) => max(m, r.minutes));
-    return ListView(
+    return LogbookPage(
       padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
       children: [
         LogbookSubHeader(
@@ -74,9 +78,8 @@ class ReportView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        Row(
-          spacing: 12,
-          children: [
+        LogbookTiles(
+          tiles: [
             _total(l10n.logbookTimePlayed, formatMinutes(l10n, minutes)),
             _total(l10n.logbookViews, number.format(views)),
             _total(
@@ -97,6 +100,7 @@ class ReportView extends StatelessWidget {
                 l10n.logbookPeriod,
                 l10n.logbookTime,
                 l10n.logbookViews,
+                barFlex: barFlex,
                 header: true,
               ),
               for (final r in rows)
@@ -104,6 +108,7 @@ class ReportView extends StatelessWidget {
                   r.label,
                   formatMinutes(l10n, r.minutes),
                   number.format(r.views),
+                  barFlex: barFlex,
                   fraction: top == 0 ? 0 : r.minutes / top,
                 ),
             ],
@@ -143,6 +148,7 @@ class ReportView extends StatelessWidget {
     String period,
     String time,
     String views, {
+    required int barFlex,
     bool header = false,
     double fraction = 0,
   }) {
@@ -163,7 +169,7 @@ class ReportView extends StatelessWidget {
             child: Text(header ? period.toUpperCase() : period, style: style),
           ),
           Expanded(
-            flex: 3,
+            flex: barFlex,
             child: header
                 ? const SizedBox()
                 : Align(

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/library/library.dart';
+import '../../../core/phone.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../reader/settings/app_prefs.dart';
@@ -63,10 +64,94 @@ class _SyncCardState extends State<SyncCard> {
     widget.onClose();
   }
 
+  /// Back, the title, the library and the modes: on an upright phone the
+  /// modes fill a row of their own, and phones have short names for them.
+  Widget _header(AppLocalizations l10n) {
+    final libraryName = Library.shared.currentLibrary?.name;
+    final upright = PhoneScreen.upright(context);
+    final phone = PhoneScreen.either(context);
+    final title = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          tooltip: l10n.commonClose,
+          onPressed: _close,
+          icon: const Icon(TablerIcons.chevron_left),
+        ),
+        Text(l10n.syncTitle, style: EncoreText.serif(size: TextSize.display)),
+        if (libraryName != null && libraryName.isNotEmpty) ...[
+          const SizedBox(width: 12),
+          Flexible(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: EncoreColors.fillRaised,
+                borderRadius: BorderRadius.circular(99),
+              ),
+              child: Text(
+                libraryName,
+                maxLines: phone ? 1 : null,
+                overflow: phone ? TextOverflow.ellipsis : null,
+                style: EncoreText.sans(
+                  size: TextSize.callout,
+                  color: EncoreColors.textSecondary,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+    final modes = Segments<SyncMode>(
+      values: SyncMode.values,
+      value: _prefs.mode,
+      enabled: !_busy && !SyncSession.running.value,
+      fill: phone,
+      label: (m) => switch (m) {
+        SyncMode.device =>
+          phone ? l10n.syncModeDeviceShort : l10n.syncModeDevice,
+        SyncMode.cloud => l10n.syncModeCloud,
+        SyncMode.backup => phone ? l10n.backupTitle : l10n.syncModeMerge,
+      },
+      onChanged: (m) => _prefs.update(() => _prefs.mode = m),
+    );
+    if (upright) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [title, modes],
+        ),
+      );
+    }
+    if (phone) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+        child: Row(
+          spacing: 14,
+          children: [
+            Expanded(child: title),
+            Expanded(child: modes),
+          ],
+        ),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      child: Wrap(
+        spacing: 14,
+        runSpacing: 10,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        alignment: WrapAlignment.spaceBetween,
+        children: [title, modes],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final libraryName = Library.shared.currentLibrary?.name;
     return ListenableBuilder(
       listenable: Listenable.merge([_prefs, SyncSession.running]),
       builder: (context, _) => Material(
@@ -75,62 +160,7 @@ class _SyncCardState extends State<SyncCard> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                child: Wrap(
-                  spacing: 14,
-                  runSpacing: 10,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  alignment: WrapAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          tooltip: l10n.commonClose,
-                          onPressed: _close,
-                          icon: const Icon(TablerIcons.chevron_left),
-                        ),
-                        Text(
-                          l10n.syncTitle,
-                          style: EncoreText.serif(size: TextSize.display),
-                        ),
-                        if (libraryName != null && libraryName.isNotEmpty) ...[
-                          const SizedBox(width: 12),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: EncoreColors.fillRaised,
-                              borderRadius: BorderRadius.circular(99),
-                            ),
-                            child: Text(
-                              libraryName,
-                              style: EncoreText.sans(
-                                size: TextSize.callout,
-                                color: EncoreColors.textSecondary,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    Segments<SyncMode>(
-                      values: SyncMode.values,
-                      value: _prefs.mode,
-                      enabled: !_busy && !SyncSession.running.value,
-                      label: (m) => switch (m) {
-                        SyncMode.device => l10n.syncModeDevice,
-                        SyncMode.cloud => l10n.syncModeCloud,
-                        SyncMode.backup => l10n.syncModeMerge,
-                      },
-                      onChanged: (m) => _prefs.update(() => _prefs.mode = m),
-                    ),
-                  ],
-                ),
-              ),
+              _header(l10n),
               Divider(height: 1, color: EncoreColors.divider),
               Expanded(
                 child: _locked

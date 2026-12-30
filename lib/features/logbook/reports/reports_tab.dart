@@ -8,6 +8,7 @@ import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../logbook_models.dart';
 import '../practice_log.dart';
+import '../widgets/logbook_page.dart';
 import 'report_editor.dart';
 import 'report_view.dart';
 
@@ -77,7 +78,7 @@ class _ReportsTabState extends State<ReportsTab> {
               onBack: back,
             );
     }
-    return ListView(
+    return LogbookPage(
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
       children: [
         Text(

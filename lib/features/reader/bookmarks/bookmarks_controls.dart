@@ -79,6 +79,8 @@ class BookmarkSortIcons extends StatelessWidget {
 /// The Bookmarks popover's last row: how many there are ([count], when
 /// given), Import (a menu: the PDF's outline, and when given a CSV songbook
 /// index, [onImportCsv], and a printed one, [onImportContents]) and Bookmark this page.
+/// With [wrap], the count goes above the two buttons, and they go under
+/// each other when they don't fit side by side.
 class BookmarksFooter extends StatelessWidget {
   const BookmarksFooter({
     required this.onAdd,
@@ -86,10 +88,12 @@ class BookmarksFooter extends StatelessWidget {
     this.onImportCsv,
     this.onImportContents,
     this.count,
+    this.wrap = false,
     super.key,
   });
 
   final String? count;
+  final bool wrap;
   final VoidCallback onAdd;
   final VoidCallback onImportOutline;
   final VoidCallback? onImportCsv;
@@ -109,7 +113,9 @@ class BookmarksFooter extends StatelessWidget {
         children: [
           AppIcon(icon, size: 14, color: EncoreColors.textTertiary),
           const SizedBox(width: 10),
-          Text(label, style: EncoreText.sans(size: TextSize.callout)),
+          Flexible(
+            child: Text(label, style: EncoreText.sans(size: TextSize.callout)),
+          ),
         ],
       ),
     );
@@ -169,36 +175,52 @@ class BookmarksFooter extends StatelessWidget {
         ),
       ),
     );
+    final add = AmberButton(
+      label: l10n.toolbarBookmarksAdd,
+      icon: TablerIcons.bookmark_plus,
+      height: 38,
+      radius: 10,
+      fontSize: 13,
+      horizontal: 12,
+      onTap: onAdd,
+    );
+    final total = switch (count) {
+      final c? => Padding(
+        padding: const EdgeInsetsDirectional.only(start: 6),
+        child: Text(
+          c,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textMuted,
+          ),
+        ),
+      ),
+      null => null,
+    };
+    if (wrap) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          ?total,
+          OverflowBar(
+            alignment: MainAxisAlignment.spaceBetween,
+            overflowAlignment: OverflowBarAlignment.end,
+            spacing: 8,
+            overflowSpacing: 8,
+            children: [import, add],
+          ),
+        ],
+      );
+    }
     return Row(
       children: [
-        if (count case final c?)
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(start: 6),
-              child: Text(
-                c,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: EncoreText.sans(
-                  size: TextSize.footnote,
-                  color: EncoreColors.textMuted,
-                ),
-              ),
-            ),
-          )
-        else
-          const Spacer(),
+        total == null ? const Spacer() : Expanded(child: total),
         import,
         const SizedBox(width: 8),
-        AmberButton(
-          label: l10n.toolbarBookmarksAdd,
-          icon: TablerIcons.bookmark_plus,
-          height: 38,
-          radius: 10,
-          fontSize: 13,
-          horizontal: 12,
-          onTap: onAdd,
-        ),
+        add,
       ],
     );
   }

@@ -1,6 +1,8 @@
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/phone.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -9,12 +11,15 @@ import '../../backup/widgets/inline_confirm.dart';
 
 /// A deleted score or setlist in the Trash: Recover brings it back, and
 /// Delete erases just this one for good, asking first and saying how much
-/// space that frees.
+/// space that frees. On an upright phone Delete is in a ⋯ menu, and
+/// [about] and [left] stand in for the longer [subtitle].
 class TrashEntryRow extends StatefulWidget {
   const TrashEntryRow({
     required this.icon,
     required this.title,
     required this.subtitle,
+    required this.about,
+    required this.left,
     required this.onRecover,
     required this.onErase,
     this.bytes,
@@ -24,6 +29,11 @@ class TrashEntryRow extends StatefulWidget {
   final IconData icon;
   final String title;
   final String subtitle;
+
+  /// What it is (the composer, or that it's a setlist; may be empty) and
+  /// how long it stays.
+  final String about;
+  final String left;
   final VoidCallback onRecover;
   final VoidCallback onErase;
 
@@ -52,8 +62,11 @@ class _TrashEntryRowState extends State<TrashEntryRow> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final asking = _asking;
+    final upright = PhoneScreen.upright(context);
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 6, 8),
+      padding: upright
+          ? const EdgeInsetsDirectional.fromSTEB(12, 8, 0, 8)
+          : const EdgeInsetsDirectional.fromSTEB(14, 8, 6, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -67,26 +80,29 @@ class _TrashEntryRowState extends State<TrashEntryRow> {
                   color: EncoreColors.textPrimary,
                 ),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: upright ? 6 : 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       widget.title,
-                      maxLines: 1,
+                      maxLines: upright ? 2 : 1,
                       overflow: TextOverflow.ellipsis,
                       style: EncoreText.sans(size: TextSize.body),
                     ),
-                    Text(
-                      widget.subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: EncoreText.sans(
-                        size: TextSize.footnote,
-                        color: EncoreColors.textMuted,
-                      ),
-                    ),
+                    if (upright)
+                      // The days left whole, on a second line if need be.
+                      Wrap(
+                        spacing: 4,
+                        children: [
+                          if (widget.about.isNotEmpty)
+                            _small('${widget.about} ·'),
+                          _small(widget.left),
+                        ],
+                      )
+                    else
+                      _small(widget.subtitle),
                   ],
                 ),
               ),
@@ -96,7 +112,10 @@ class _TrashEntryRowState extends State<TrashEntryRow> {
                   EncoreColors.amber,
                   widget.onRecover,
                 ),
-                _action(l10n.commonDelete, EncoreColors.rose, _ask),
+                if (upright)
+                  _more(l10n)
+                else
+                  _action(l10n.commonDelete, EncoreColors.rose, _ask),
               ],
             ],
           ),
@@ -117,6 +136,60 @@ class _TrashEntryRowState extends State<TrashEntryRow> {
       ),
     );
   }
+
+  Widget _small(String text) => Text(
+    text,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: EncoreText.sans(
+      size: TextSize.footnote,
+      color: EncoreColors.textMuted,
+    ),
+  );
+
+  Widget _more(AppLocalizations l10n) => PopupMenuButton<VoidCallback>(
+    tooltip: l10n.detailsFieldOptions(widget.title),
+    color: EncoreColors.ink,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(12),
+      side: BorderSide(color: EncoreColors.border),
+    ),
+    onSelected: (run) => run(),
+    itemBuilder: (context) => [
+      PopupMenuItem(
+        height: 44,
+        value: _ask,
+        child: Row(
+          spacing: 12,
+          children: [
+            const AppIcon(
+              TablerIcons.trash,
+              size: 16,
+              color: EncoreColors.rose,
+            ),
+            Text(
+              l10n.commonDelete,
+              style: EncoreText.sans(
+                size: TextSize.callout,
+                color: EncoreColors.rose,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ],
+    child: SizedBox(
+      width: 40,
+      height: 40,
+      child: Center(
+        child: AppIcon(
+          TablerIcons.dots,
+          size: 16,
+          color: EncoreColors.textTertiary,
+        ),
+      ),
+    ),
+  );
 
   Widget _action(String label, Color color, VoidCallback onTap) => Tap(
     onTap: onTap,

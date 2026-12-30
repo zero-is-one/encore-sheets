@@ -6,6 +6,7 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/library/library.dart';
+import '../../../core/phone.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/app_toast.dart';
@@ -31,7 +32,8 @@ import 'contents/contents_import.dart';
 /// and a letter rail. The bookmark holding the open page is lit and
 /// scrolled to. A row's ⋯ edits it (title, pages, color, separate piece);
 /// the last row imports (PDF outline, CSV songbook index, contents page) and adds a
-/// bookmark for this page.
+/// bookmark for this page. On an upright phone it fills the screen's width,
+/// with the composers under the titles however many bookmarks there are.
 class BookmarksPopover extends StatefulWidget {
   const BookmarksPopover({
     required this.marks,
@@ -210,16 +212,17 @@ class _BookmarksPopoverState extends State<BookmarksPopover> with ReopenAware {
 
   @override
   Widget build(BuildContext context) {
+    final phone = PhoneScreen.upright(context);
+    final screen = MediaQuery.sizeOf(context);
     final editing = _editing;
     if (editing != null) {
       return FrostedPanel(
-        width: 300,
+        width: phone ? screen.width - 24 : 300,
         padding: const EdgeInsets.all(10),
         child: _editor(editing),
       );
     }
     final l10n = context.l10n;
-    final screen = MediaQuery.sizeOf(context);
     final room =
         screen.height -
         widget.top -
@@ -230,8 +233,11 @@ class _BookmarksPopoverState extends State<BookmarksPopover> with ReopenAware {
         16;
     final all = _shown.length;
     final wide = all > BookmarksPopover.wideFrom;
-    // It hangs from 96 px in from the end edge (under its button).
-    final width = math.min(wide ? 540.0 : 340.0, screen.width - 108);
+    // It hangs from 96 px in from the end edge (under its button), or 12 on
+    // an upright phone.
+    final width = phone
+        ? screen.width - 24
+        : math.min(wide ? 540.0 : 340.0, screen.width - 108);
     final entries = _entries();
     final shown = entries.whereType<BookmarkRowEntry>().length;
     final indexed =
@@ -244,7 +250,7 @@ class _BookmarksPopoverState extends State<BookmarksPopover> with ReopenAware {
             shrinkWrap: !wide,
             padding: EdgeInsets.zero,
             itemCount: entries.length,
-            itemBuilder: (context, i) => _line(entries[i], wide),
+            itemBuilder: (context, i) => _line(entries[i], wide && !phone),
           );
     final body = wide
         ? Expanded(
@@ -269,7 +275,9 @@ class _BookmarksPopoverState extends State<BookmarksPopover> with ReopenAware {
           children: [
             Expanded(
               child: PopoverSearchField(
-                hint: l10n.toolbarBookmarksSearchHint,
+                hint: phone
+                    ? l10n.commonSearch
+                    : l10n.toolbarBookmarksSearchHint,
                 onSearch: (q) => setState(() => _query = q),
                 onSubmitted: _submit,
               ),
@@ -287,6 +295,7 @@ class _BookmarksPopoverState extends State<BookmarksPopover> with ReopenAware {
               : _query.isEmpty
               ? l10n.toolbarBookmarksCount(all)
               : l10n.toolbarBookmarksMatchCount(shown, all),
+          wrap: phone || PhoneScreen.sideways(context) && !wide,
           onAdd: _add,
           onImportOutline: _importOutline,
           onImportCsv: _canMakeItems ? _importCsv : null,

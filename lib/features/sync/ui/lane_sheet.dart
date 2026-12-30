@@ -4,6 +4,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/phone.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_switch.dart';
@@ -68,6 +69,34 @@ class _LaneSheetState extends State<LaneSheet> {
         for (final i in _items(_side))
           if (q.isEmpty || i.title.toLowerCase().contains(q)) i,
       ];
+      // Low, sideways on a phone: these scroll with the list.
+      final sideways = PhoneScreen.sideways(context);
+      final controls = <Widget>[
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 12,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Segments<SyncSide>(
+              values: [SyncSide.here, if (!_s.peer.readOnly) SyncSide.there],
+              value: _side,
+              label: (s) =>
+                  l10n.syncLaneTo(l10n.sideName(s, _other), _items(s).length),
+              onChanged: (s) => setState(() => _side = s),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        TextField(
+          decoration: InputDecoration(
+            prefixIcon: const Icon(TablerIcons.search, size: 18),
+            hintText: l10n.syncLaneSearch,
+            isDense: true,
+          ),
+          onChanged: (v) => setState(() => _query = v),
+        ),
+      ];
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -81,34 +110,18 @@ class _LaneSheetState extends State<LaneSheet> {
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 12,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Segments<SyncSide>(
-                values: [SyncSide.here, if (!_s.peer.readOnly) SyncSide.there],
-                value: _side,
-                label: (s) =>
-                    l10n.syncLaneTo(l10n.sideName(s, _other), _items(s).length),
-                onChanged: (s) => setState(() => _side = s),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          TextField(
-            decoration: InputDecoration(
-              prefixIcon: const Icon(TablerIcons.search, size: 18),
-              hintText: l10n.syncLaneSearch,
-              isDense: true,
-            ),
-            onChanged: (v) => setState(() => _query = v),
-          ),
+          if (!sideways) ...controls,
           const SizedBox(height: 10),
           Expanded(
             child: CustomScrollView(
               slivers: [
+                if (sideways)
+                  SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: controls,
+                    ),
+                  ),
                 SliverToBoxAdapter(
                   child: Row(
                     children: [

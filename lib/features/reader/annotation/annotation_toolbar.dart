@@ -21,6 +21,9 @@ export 'annotation_session.dart';
 /// Room a flat rail takes along the top of the screen.
 const _flatRail = 64.0;
 
+/// What a flat rail with two rows takes on top of one with one row.
+const _secondRow = AnnotationRail.stackedHeight - AnnotationRail.thickness;
+
 /// Room the rail at an edge takes there, with its options handle.
 const _railRoom = 76.0;
 
@@ -97,10 +100,13 @@ class _AnnotationToolbarLayerState extends State<AnnotationToolbarLayer>
       switch (RailPrefs.shared.edge) {
         RailEdge.left => const EdgeInsets.only(left: _railRoom),
         RailEdge.right => const EdgeInsets.only(right: _railRoom),
-        RailEdge.top => const EdgeInsets.only(top: _railRoom),
-        RailEdge.bottom => const EdgeInsets.only(bottom: _railRoom),
+        RailEdge.top => EdgeInsets.only(top: _railRoom + _moreRoom),
+        RailEdge.bottom => EdgeInsets.only(bottom: _railRoom + _moreRoom),
         null => EdgeInsets.zero,
       };
+
+  /// What a flat rail's second row takes, if it has one here.
+  double get _moreRoom => AnnotationRail.stacks(context) ? _secondRow : 0;
 
   Size? get _railSize =>
       (_rail.currentContext?.findRenderObject() as RenderBox?)?.size;
@@ -151,9 +157,25 @@ class _AnnotationToolbarLayerState extends State<AnnotationToolbarLayer>
       at: prefs.at,
       length: (flat ? rail.width : rail.height) + hidden,
       thickness: flat ? rail.height : rail.width,
+      turned: !AnnotationRail.stacks(context)
+          ? null
+          : flat
+          ? Size(
+              AnnotationRail.thickness,
+              rail.width + hidden + _secondRowLength,
+            )
+          : const Size(
+              AnnotationRail.stackedWidth,
+              AnnotationRail.stackedHeight,
+            ),
     );
     if (drop != _drop) setState(() => _drop = drop);
   }
+
+  /// About how long the second row's buttons are on an upright rail.
+  static double get _secondRowLength =>
+      40.0 *
+      (RailPrefs.shared.tools.length + RailPrefs.shared.extras.length + 2);
 
   void _release(DragEndDetails _) {
     final drop = _drop;
@@ -192,8 +214,14 @@ class _AnnotationToolbarLayerState extends State<AnnotationToolbarLayer>
   }
 
   /// The rail's ends that don't scroll: the grip, and the check with its
-  /// rule. A flat rail runs the reading way.
-  static ({double start, double end}) _ends(BuildContext context, Axis axis) {
+  /// rule. A flat rail runs the reading way. The second of two rows, the
+  /// one without the pens, has neither.
+  ({double start, double end}) _ends(BuildContext context, Axis axis) {
+    if (axis == Axis.horizontal &&
+        AnnotationRail.stacks(context) &&
+        _session.tool != AnnotationTool.pencil) {
+      return (start: 0, end: 0);
+    }
     const grip = 37.0, check = 58.0;
     final turned =
         axis == Axis.horizontal &&
@@ -230,7 +258,8 @@ class _AnnotationToolbarLayerState extends State<AnnotationToolbarLayer>
           final opener = AnnotationRail.openerOf(_session);
           // The stamp magnifier stays below a rail along the top.
           _session.topInset =
-              widget.topInset + (prefs.edge == RailEdge.top ? _flatRail : 0);
+              widget.topInset +
+              (prefs.edge == RailEdge.top ? _flatRail + _moreRoom : 0);
           return Stack(
             children: [
               // Under the rail and its panels.

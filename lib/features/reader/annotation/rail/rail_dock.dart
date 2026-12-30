@@ -52,7 +52,8 @@ class RailDrop {
   ///
   /// The rail runs along [axis] at [at], is [length] long with nothing
   /// scrolled away and [thickness] across, and moves in [area] less
-  /// [insets].
+  /// [insets]. [turned] is its size once it lies the other way, when that
+  /// isn't as long and as thick.
   static RailDrop? find({
     required Offset finger,
     required Offset from,
@@ -62,6 +63,7 @@ class RailDrop {
     required Offset at,
     required double length,
     required double thickness,
+    Size? turned,
   }) {
     final moved = finger - from;
     // Each edge, how far the finger is from it, and how far it has gone
@@ -82,7 +84,13 @@ class RailDrop {
     final edge = near.first.$1;
     final inner = insets.deflateSize(area);
     final flat = edge.axis == Axis.horizontal;
-    final size = flat
+    final other = edge.axis == axis ? null : turned;
+    final size = other != null
+        ? Size(
+            math.min(other.width, inner.width),
+            math.min(other.height, inner.height),
+          )
+        : flat
         ? Size(math.min(length, inner.width), thickness)
         : Size(thickness, math.min(length, inner.height));
     final room = Size(
@@ -97,7 +105,7 @@ class RailDrop {
       final space = flat ? room.width : room.height;
       final start = flat
           ? finger.dx - insets.left - size.width / 2
-          : finger.dy - insets.top - thickness / 2;
+          : finger.dy - insets.top - size.width / 2;
       final f = space > 0 ? (start / space).clamp(0.0, 1.0) : 0.5;
       along = (f - 0.5).abs() < _middle ? 0.5 : f;
     }

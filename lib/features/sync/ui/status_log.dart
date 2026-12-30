@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/phone.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../model/sync_event.dart';
@@ -9,7 +10,8 @@ import 'sync_texts.dart';
 
 /// Progress ("Overall", held below 100% until done) and the time-stamped
 /// status log, newest at the bottom, following as lines arrive. Touch and
-/// hold copies it. "Show only differences" hides the comparing lines.
+/// hold copies it. Sideways on a phone it's closer together, for more
+/// lines. "Show only differences" hides the comparing lines.
 class StatusLog extends StatefulWidget {
   const StatusLog({
     required this.events,
@@ -72,6 +74,7 @@ class _StatusLogState extends State<StatusLog> {
         if (!_onlyDifferences || e.isDifference) e,
     ];
     final pct = (widget.progress * 100).floor();
+    final sideways = PhoneScreen.sideways(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -106,10 +109,13 @@ class _StatusLogState extends State<StatusLog> {
                 : EncoreColors.amber,
           ),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: sideways ? 6 : 12),
         Expanded(
           child: Container(
-            padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+            padding: EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: sideways ? 2 : 10,
+            ),
             decoration: BoxDecoration(
               color: EncoreColors.ink,
               borderRadius: BorderRadius.circular(16),
@@ -131,6 +137,9 @@ class _StatusLogState extends State<StatusLog> {
                     Checkbox(
                       value: _onlyDifferences,
                       activeColor: EncoreColors.amber,
+                      visualDensity: sideways
+                          ? const VisualDensity(vertical: -2)
+                          : null,
                       onChanged: (v) =>
                           setState(() => _onlyDifferences = v ?? false),
                     ),

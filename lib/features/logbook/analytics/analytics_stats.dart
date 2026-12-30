@@ -1,16 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/phone.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../logbook_math.dart';
 import '../logbook_models.dart';
+import '../widgets/logbook_page.dart';
 
 /// Three figures over the charted days: the total, how many days had any
 /// playing, and the average on those days. Time in [values] is in seconds,
 /// rounded only to be shown, so short sessions count too. With a [streak], a
 /// fourth: the days practiced in a row. Four that don't fit side by side
-/// make two rows.
+/// make two rows; an upright phone lays them out as [LogbookTiles].
 class AnalyticsStats extends StatelessWidget {
   const AnalyticsStats({
     required this.values,
@@ -55,6 +57,7 @@ class AnalyticsStats extends StatelessWidget {
           note: s.days > 0 && !s.today ? l10n.logbookStreakSoFar : null,
         ),
     ];
+    if (PhoneScreen.upright(context)) return LogbookTiles(tiles: stats);
     Widget row(List<Widget> children) => Row(spacing: 12, children: children);
     return LayoutBuilder(
       builder: (context, c) => stats.length < 4 || c.maxWidth >= _fourWide
@@ -108,7 +111,7 @@ class _Stat extends StatelessWidget {
                 textBaseline: TextBaseline.alphabetic,
                 spacing: 5,
                 children: [
-                  _value(),
+                  _value,
                   Text(
                     note,
                     style: EncoreText.sans(
@@ -120,14 +123,17 @@ class _Stat extends StatelessWidget {
                 ],
               ),
             )
+          else if (PhoneScreen.either(context))
+            // Whole, if smaller, rather than cut.
+            FittedBox(fit: BoxFit.scaleDown, child: _value)
           else
-            _value(),
+            _value,
         ],
       ),
     ),
   );
 
-  Widget _value() => Text(
+  Widget get _value => Text(
     value,
     maxLines: 1,
     overflow: TextOverflow.ellipsis,

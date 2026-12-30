@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,6 +7,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import 'details_property_parts.dart';
 import 'saved_field.dart';
 
 /// Tonics of the major keys, C to B, as usually spelt.
@@ -41,16 +44,19 @@ const _minors = [
 
 /// The Key tile's value: tap it to pick a major or minor key from a grid,
 /// clear it, or choose Other… to type any key ("D Dorian"). Changes come
-/// back through [onChanged] (empty for no key).
+/// back through [onChanged] (empty for no key). [inRow]: at the end of a
+/// [DetailsRow] instead of in a tile.
 class DetailsKeyField extends StatefulWidget {
   const DetailsKeyField({
     required this.value,
     required this.onChanged,
+    this.inRow = false,
     super.key,
   });
 
   final String value;
   final ValueChanged<String> onChanged;
+  final bool inRow;
 
   @override
   State<DetailsKeyField> createState() => _DetailsKeyFieldState();
@@ -100,7 +106,9 @@ class _DetailsKeyFieldState extends State<DetailsKeyField> {
 
   Widget _field() => SavedField(
     initial: widget.value,
-    size: 17,
+    size: widget.inRow ? TextSize.body : 17,
+    textAlign: widget.inRow ? TextAlign.end : TextAlign.start,
+    padding: widget.inRow ? DetailsRow.valuePadding : EdgeInsets.zero,
     autofocus: true,
     onSave: (v) => widget.onChanged(v.trim()),
     onEnd: () {
@@ -110,33 +118,43 @@ class _DetailsKeyFieldState extends State<DetailsKeyField> {
 
   Widget _shown(AppLocalizations l10n) {
     final empty = widget.value.trim().isEmpty;
+    final text = Text(
+      empty ? l10n.detailsFieldEmpty : widget.value,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: EncoreText.sans(
+        size: widget.inRow ? TextSize.body : TextSize.title,
+        color: empty ? EncoreColors.iconFaint : EncoreColors.textPrimary,
+      ),
+    );
+    final chevron = AppIcon(
+      TablerIcons.chevron_down,
+      size: 14,
+      color: EncoreColors.textMuted,
+    );
     return Semantics(
       button: true,
       child: Tap(
         onTap: () => _menu.isOpen ? _menu.close() : _menu.open(),
         radius: 6,
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                empty ? l10n.detailsFieldEmpty : widget.value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: EncoreText.sans(
-                  size: TextSize.title,
-                  color: empty
-                      ? EncoreColors.iconFaint
-                      : EncoreColors.textPrimary,
+        child: widget.inRow
+            ? Padding(
+                padding: DetailsRow.valuePadding,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  spacing: 6,
+                  children: [
+                    Flexible(child: text),
+                    chevron,
+                  ],
                 ),
+              )
+            : Row(
+                children: [
+                  Expanded(child: text),
+                  chevron,
+                ],
               ),
-            ),
-            AppIcon(
-              TablerIcons.chevron_down,
-              size: 14,
-              color: EncoreColors.textMuted,
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -159,7 +177,8 @@ class _KeyGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    width: 6 * 46 + 5 * 6,
+    // Narrower on the smallest phones, with the menu's edges.
+    width: math.min(6 * 46 + 5 * 6, MediaQuery.widthOf(context) - 48),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -212,8 +231,7 @@ class _KeyGrid extends StatelessWidget {
           spacing: 6,
           children: [
             for (final n in notes.sublist(row, row + 6))
-              SizedBox(
-                width: 46,
+              Expanded(
                 child: _Cell(
                   label: n,
                   on: key(n) == value,

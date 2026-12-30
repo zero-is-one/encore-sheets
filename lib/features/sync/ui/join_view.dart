@@ -5,6 +5,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/phone.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -139,16 +140,18 @@ class _JoinViewState extends State<JoinView> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.all(PhoneScreen.either(context) ? 16 : 24),
             child: switch (_j.phase) {
               JoinPhase.connecting => SyncBox(
                 child: Row(
                   children: [
                     const CircularProgressIndicator(color: EncoreColors.amber),
                     const SizedBox(width: 16),
-                    Text(
-                      l10n.syncConnecting,
-                      style: EncoreText.sans(size: TextSize.subhead),
+                    Expanded(
+                      child: Text(
+                        l10n.syncConnecting,
+                        style: EncoreText.sans(size: TextSize.subhead),
+                      ),
                     ),
                   ],
                 ),
@@ -201,11 +204,13 @@ class _JoinViewState extends State<JoinView> {
                   ),
                 ),
                 const SizedBox(width: 10),
-                Text(
-                  l10n.syncSearching,
-                  style: EncoreText.sans(
-                    size: TextSize.callout,
-                    color: EncoreColors.textTertiary,
+                Expanded(
+                  child: Text(
+                    l10n.syncSearching,
+                    style: EncoreText.sans(
+                      size: TextSize.callout,
+                      color: EncoreColors.textTertiary,
+                    ),
                   ),
                 ),
               ],
@@ -303,58 +308,78 @@ class _JoinViewState extends State<JoinView> {
     ),
   );
 
-  Widget _following(AppLocalizations l10n) => Padding(
-    padding: const EdgeInsets.all(20),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          _j.phase == JoinPhase.done
-              ? l10n.syncDoneWith(_j.hostName)
-              : l10n.syncFollowing(_j.hostName),
-          style: EncoreText.serif(size: TextSize.display),
-        ),
-        if (_j.asking case final title? when _j.phase == JoinPhase.syncing) ...[
-          const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFF1E1A10),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF4A3B16)),
+  Widget _following(AppLocalizations l10n) {
+    final done = _j.phase == JoinPhase.done;
+    // Sideways on a phone the button goes beside the title, so the log has
+    // the height.
+    final sideways = PhoneScreen.sideways(context);
+    final title = Text(
+      done ? l10n.syncDoneWith(_j.hostName) : l10n.syncFollowing(_j.hostName),
+      maxLines: sideways ? 1 : null,
+      overflow: sideways ? TextOverflow.ellipsis : null,
+      style: EncoreText.serif(
+        size: sideways ? TextSize.headline : TextSize.display,
+      ),
+    );
+    final button = done
+        ? AmberButton(label: l10n.syncBack, height: 48, onTap: _j.reset)
+        : SoftButton(
+            label: l10n.commonCancel,
+            height: 48,
+            onTap: () async {
+              if (await confirmCancelSync(context)) {
+                unawaited(_j.cancel());
+              }
+            },
+          );
+    return Padding(
+      padding: sideways
+          ? const EdgeInsets.fromLTRB(16, 8, 16, 8)
+          : const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (sideways)
+            Row(
+              spacing: 12,
+              children: [
+                Expanded(child: title),
+                button,
+              ],
+            )
+          else
+            title,
+          if (_j.asking case final title? when !done) ...[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFF1E1A10),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFF4A3B16)),
+              ),
+              child: Text(
+                l10n.syncHostAsking(_j.hostName, title),
+                style: EncoreText.sans(size: TextSize.body),
+              ),
             ),
-            child: Text(
-              l10n.syncHostAsking(_j.hostName, title),
-              style: EncoreText.sans(size: TextSize.body),
+          ],
+          SizedBox(height: sideways ? 8 : 14),
+          Expanded(
+            child: StatusLog(
+              events: _j.log,
+              progress: _j.progress,
+              other: _j.hostName,
             ),
           ),
+          if (!sideways) ...[
+            const SizedBox(height: 12),
+            Align(alignment: Alignment.centerRight, child: button),
+          ],
         ],
-        const SizedBox(height: 14),
-        Expanded(
-          child: StatusLog(
-            events: _j.log,
-            progress: _j.progress,
-            other: _j.hostName,
-          ),
-        ),
-        const SizedBox(height: 12),
-        Align(
-          alignment: Alignment.centerRight,
-          child: _j.phase == JoinPhase.done
-              ? AmberButton(label: l10n.syncBack, height: 48, onTap: _j.reset)
-              : SoftButton(
-                  label: l10n.commonCancel,
-                  height: 48,
-                  onTap: () async {
-                    if (await confirmCancelSync(context)) {
-                      unawaited(_j.cancel());
-                    }
-                  },
-                ),
-        ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
 
 /// Connect by IP: the host's address (and port, if not the usual one).

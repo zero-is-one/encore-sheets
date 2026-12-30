@@ -149,7 +149,9 @@ class _ScorePickerPaneState extends State<ScorePickerPane> {
       sort: view.sort,
       ascending: view.ascending,
     );
-    final indexed = sections != null && sections.isNotEmpty;
+    // A keyboard may leave little: the list and its search come first.
+    final height = MediaQuery.heightOf(context);
+    final indexed = height >= 260 && sections != null && sections.isNotEmpty;
     while (_sectionKeys.length < (sections?.length ?? 0)) {
       _sectionKeys.add(GlobalKey());
     }
@@ -217,7 +219,9 @@ class _ScorePickerPaneState extends State<ScorePickerPane> {
   Widget _header(AppLocalizations l10n, int count, List<ActiveFilter> active) =>
       BrowseHeader(
         key: ValueKey(_searchGeneration),
-        above: const LibraryPicker(),
+        above: MediaQuery.heightOf(context) < 200
+            ? null
+            : const LibraryPicker(),
         title: l10n.browseScoresTitle,
         count: count,
         sort: SortChoice.scores(_view, () => setState(() {})).menu(),

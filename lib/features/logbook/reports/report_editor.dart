@@ -7,6 +7,7 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../logbook_models.dart';
 import '../logbook_sample_data.dart';
+import '../widgets/logbook_page.dart';
 import '../widgets/logbook_parts.dart';
 import '../widgets/target_picker.dart';
 
@@ -44,7 +45,7 @@ class _ReportEditorState extends State<ReportEditor> {
     final l10n = context.l10n;
     final r = widget.report;
     final include = r.items && r.setlists ? 2 : (r.setlists ? 1 : 0);
-    return ListView(
+    return LogbookPage(
       padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
       children: [
         LogbookSubHeader(

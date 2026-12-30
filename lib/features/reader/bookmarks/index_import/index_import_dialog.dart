@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/own_route.dart';
+import '../../../../core/phone.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/unsaved_work.dart';
@@ -13,6 +15,7 @@ import '../../../../core/widgets/encore_widgets.dart';
 import '../../marks/songbook_index.dart';
 import 'index_import_controls.dart';
 import 'index_import_labels.dart';
+import 'index_import_list.dart';
 import 'index_import_table.dart';
 import 'index_row_fields.dart';
 
@@ -67,7 +70,8 @@ class IndexImportView extends StatefulWidget {
   /// takes the table's place.
   static const wideFrom = 640.0;
 
-  /// Shorter than this, the whole window scrolls.
+  /// Shorter than this, the whole window scrolls. Upright phones need more
+  /// with larger text, as their lines wrap.
   static const tallFrom = 460.0;
 
   @override
@@ -165,7 +169,18 @@ class _IndexImportViewState extends State<IndexImportView> {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       final wide = box.maxWidth >= IndexImportView.wideFrom;
-      final tall = box.maxHeight >= IndexImportView.tallFrom;
+      final phone = PhoneScreen.upright(context);
+      final scale = phone
+          ? MediaQuery.textScalerOf(context).scale(TextSize.callout) /
+                TextSize.callout
+          : 1.0;
+      final tall =
+          box.maxHeight >= IndexImportView.tallFrom * math.max(1, scale);
+      // Rows over the whole window would leave nothing to scroll it by:
+      // on a phone, some of the window always shows beside them.
+      final rowsHeight = PhoneScreen.either(context) && !wide && !_pageShown
+          ? (box.maxHeight - 64).clamp(140.0, phone ? 340.0 : 260.0)
+          : 260.0;
       // The same widgets either way: the keyboard coming up for a field
       // makes it short, and mustn't take the field away.
       return SingleChildScrollView(
@@ -176,9 +191,10 @@ class _IndexImportViewState extends State<IndexImportView> {
           child: _content(
             context,
             wide,
+            phone,
             (child) => Expanded(
               flex: tall ? 1 : 0,
-              child: SizedBox(height: tall ? null : 260, child: child),
+              child: SizedBox(height: tall ? null : rowsHeight, child: child),
             ),
           ),
         ),
@@ -186,10 +202,12 @@ class _IndexImportViewState extends State<IndexImportView> {
     },
   );
 
-  /// [sized] gives the table its height.
+  /// [sized] gives the table its height. On an upright phone ([phone]) the
+  /// table is a list, with the hint in it.
   Widget _content(
     BuildContext context,
     bool wide,
+    bool phone,
     Widget Function(Widget child) sized,
   ) {
     final l10n = context.l10n;
@@ -203,20 +221,21 @@ class _IndexImportViewState extends State<IndexImportView> {
           l10n.indexImportTitle,
           style: EncoreText.serif(size: TextSize.headline),
         ),
-        Text(
-          l10n.indexImportHint,
-          style: EncoreText.sans(
-            size: TextSize.callout,
-            color: EncoreColors.textTertiary,
+        if (!phone)
+          Text(
+            l10n.indexImportHint,
+            style: EncoreText.sans(
+              size: TextSize.callout,
+              color: EncoreColors.textTertiary,
+            ),
           ),
-        ),
         IndexImportControls(
           headings: _layout.headings,
           onHeadings: _setHeadings,
           shift: _shift,
           onShift: _setShift,
         ),
-        sized(_body(wide)),
+        sized(_body(wide, phone)),
         ..._summary(l10n),
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
@@ -244,22 +263,34 @@ class _IndexImportViewState extends State<IndexImportView> {
     );
   }
 
-  Widget _body(bool wide) {
-    final table = IndexImportTable(
-      sheet: _sheet,
-      layout: _layout,
-      rows: _onlyProblems
-          ? [
-              for (final r in _rows)
-                if (r.problem != null) r,
-            ]
-          : _rows,
-      shift: _shift,
-      pageCount: widget.pageCount,
-      selected: _selected,
-      onField: _setField,
-      onSelect: _select,
-    );
+  Widget _body(bool wide, bool phone) {
+    final rows = _onlyProblems
+        ? [
+            for (final r in _rows)
+              if (r.problem != null) r,
+          ]
+        : _rows;
+    final table = phone
+        ? IndexImportList(
+            sheet: _sheet,
+            layout: _layout,
+            rows: rows,
+            shift: _shift,
+            pageCount: widget.pageCount,
+            selected: _selected,
+            onField: _setField,
+            onSelect: _select,
+          )
+        : IndexImportTable(
+            sheet: _sheet,
+            layout: _layout,
+            rows: rows,
+            shift: _shift,
+            pageCount: widget.pageCount,
+            selected: _selected,
+            onField: _setField,
+            onSelect: _select,
+          );
     final row = _rows.where((r) => r.index == _selected).firstOrNull;
     if (row == null) return table;
     final start = row.start;

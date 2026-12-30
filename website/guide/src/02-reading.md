@@ -36,7 +36,7 @@
 
 If you have a spreadsheet that lists the pieces in a songbook, save it as a CSV file and Encore makes a bookmark for each piece. Each one is also a piece of its own in your library.
 
-1. Open the songbook, then tap **Bookmarks** › **Import** › **Import from CSV…** and pick the file. **Check the index** opens with the file's rows in a table. Nothing is added yet.
+1. Open the songbook, then tap **Bookmarks** › **Import** › **Import from CSV…** and pick the file. **Check the index** opens with the file's rows in a table, or in a list on a phone held upright. Nothing is added yet.
 2. Check the menu at the top of each column. Encore fills in its best guess; tap one to change it to **Title**, **Start**, **End**, **Pages (12–15)** for a page or a range in one column, **Composer**, **Genre**, **Key**, **Tags** (separated by | in the file) or **Skip**.
 3. Turn **First row is headings** on or off to match your file.
 4. Tap a row to see its page of the PDF. If the book's printed page 1 is really page 13 of the PDF, use **Shift all pages** to add 12; the table and the page follow as you go.

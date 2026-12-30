@@ -1,6 +1,6 @@
 ## Practice tools
 
-**Practice** in the top bar holds the metronome, tuner, tone generator, and audio: music to play along with and recordings of your own. It also keeps your practice notes. A tool keeps running when you switch to another, with a dot beside it. The piano keyboard is in **Tools** › **Piano**, and the [Logbook](#logbook) keeps track of your practice time.
+**Practice** in the top bar holds the metronome, tuner, tone generator, and audio: music to play along with and recordings of your own. It also keeps your practice notes. The icons down the side switch tools; on a phone held upright they run along the top. A tool keeps running when you switch to another, with a dot beside it. The piano keyboard is in **Tools** › **Piano**, and the [Logbook](#logbook) keeps track of your practice time.
 
 ### Keep tools on the page
 
@@ -39,7 +39,7 @@ Turn on **Play the fifth too**, at the bottom, to hear the note a fifth above al
 
 ### Piano
 
-**Tools** › **Piano** opens a keyboard under the score. Slide across the keys to play a run. Drag the small keyboard in its toolbar to move up or down, and drag the toolbar itself to make the keys taller. The toolbar also has a **Sustain pedal**, and its settings have note names, zoom and the tuning.
+**Tools** › **Piano** opens a keyboard under the score. Slide across the keys to play a run. Drag the small keyboard in its toolbar to move up or down, and drag the toolbar itself to make the keys taller. A list you open, such as **Scores**, goes over the keys until you close it. The toolbar also has a **Sustain pedal**, and its settings have note names, zoom and the tuning.
 
 ### Audio
 

@@ -4,6 +4,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/phone.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -92,7 +93,10 @@ class ButtonsEditorLayer extends StatelessWidget {
               anchor: e.anchor,
               margin: EdgeInsets.fromLTRB(
                 12 + safe.left,
-                84 + safe.top,
+                // Turned sideways, a phone's keyboard leaves room for the
+                // card only over the bar.
+                (keyboard > 0 && PhoneScreen.sideways(context) ? 12 : 84) +
+                    safe.top,
                 12 + safe.right,
                 12 + math.max(safe.bottom, keyboard),
               ),
@@ -108,7 +112,10 @@ class ButtonsEditorLayer extends StatelessWidget {
               constraints: BoxConstraints(
                 maxHeight: math.max(
                   160,
-                  math.min(size.height * 0.6, size.height - keyboard - 100),
+                  math.min(
+                    size.height * 0.6,
+                    size.height - keyboard - safe.top - 140,
+                  ),
                 ),
               ),
               child: panel,

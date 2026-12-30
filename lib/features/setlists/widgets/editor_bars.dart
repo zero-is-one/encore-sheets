@@ -2,6 +2,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/phone.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -11,7 +12,8 @@ import 'editor_field.dart';
 /// Top bar: back, the setlist's name (tap to edit) over its folder and
 /// label (tap for the details card), Add scores, Share, Play and Done.
 /// Every way out saves the setlist; Done just closes, Play then opens it
-/// in the reader.
+/// in the reader. On a phone held upright the name has a line of its own
+/// and the buttons are under it.
 class EditorTopBar extends StatefulWidget {
   const EditorTopBar({
     required this.model,
@@ -25,7 +27,11 @@ class EditorTopBar extends StatefulWidget {
     super.key,
   });
 
+  /// Its height; on a phone held upright, that of the name's line.
   static const height = 72.0;
+
+  /// The buttons' line and the space under it, on a phone held upright.
+  static const _buttonsLine = 52.0;
 
   /// Where the name and what's under it start.
   static const nameStart = 64.0;
@@ -77,96 +83,132 @@ class _EditorTopBarState extends State<EditorTopBar> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final upright = PhoneScreen.upright(context);
     // Too narrow for its label: the button keeps its icon.
-    final width = MediaQuery.sizeOf(context).width;
-    final roomy = width >= 680;
-    // On a phone the buttons are only icons, to leave room for the name.
-    final tight = width < 480;
-    final gap = SizedBox(width: tight ? 4 : 8);
+    final roomy = upright || MediaQuery.sizeOf(context).width >= 680;
+    final gap = SizedBox(width: upright ? 4 : 8);
+    final back = _back(l10n);
+    final name = _editing ? _nameField() : _heading(l10n, centered: upright);
+    final buttons = [
+      RoundIconButton(
+        tooltip: l10n.commonShare,
+        icon: TablerIcons.share,
+        size: 44,
+        iconSize: 15,
+        background: EncoreColors.fillRaised,
+        onTap: widget.onShare,
+      ),
+      gap,
+      RoundIconButton(
+        tooltip: l10n.setlistPlay,
+        icon: TablerIcons.player_play_filled,
+        size: 44,
+        iconSize: 15,
+        background: EncoreColors.fillRaised,
+        onTap: widget.onPlay,
+      ),
+      gap,
+      if (upright)
+        RoundIconButton(
+          tooltip: l10n.commonDone,
+          icon: TablerIcons.check,
+          size: 44,
+          iconSize: 18,
+          background: EncoreColors.amber,
+          foreground: EncoreColors.ink,
+          onTap: widget.onDone,
+        )
+      else
+        AmberButton(
+          label: l10n.commonDone,
+          icon: TablerIcons.check,
+          height: 44,
+          radius: 14,
+          onTap: widget.onDone,
+        ),
+    ];
     return Container(
-      height: EditorTopBar.height,
+      height: upright
+          ? EditorTopBar.height + EditorTopBar._buttonsLine
+          : EditorTopBar.height,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
         color: EncoreColors.ink,
         border: Border(bottom: BorderSide(color: EncoreColors.divider)),
       ),
-      child: Row(
-        children: [
-          // The back arrow points against the reading direction.
-          Transform.flip(
-            flipX: Directionality.of(context) == TextDirection.rtl,
-            child: RoundIconButton(
-              icon: TablerIcons.arrow_left,
-              tooltip: l10n.commonBack,
-              size: 44,
-              iconSize: 16,
-              background: Colors.transparent,
-              foreground: EncoreColors.textPrimary,
-              onTap: widget.onBack,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: _editing
-                ? EditorField(
-                    controller: _name,
-                    focusNode: _focus,
-                    autofocus: true,
-                    style: EncoreText.serif(size: TextSize.title),
-                    // At once: a tap on Done, on a touchscreen, leaves the
-                    // field without ending the edit first.
-                    onChanged: (v) =>
-                        widget.model.update(() => widget.model.name = v),
-                    onSubmitted: (_) => _finish(),
-                  )
-                : _heading(l10n),
-          ),
-          const SizedBox(width: 8),
-          _addScores(l10n, roomy: roomy, arrow: !tight),
-          gap,
-          RoundIconButton(
-            tooltip: l10n.commonShare,
-            icon: TablerIcons.share,
-            size: 44,
-            iconSize: 15,
-            background: EncoreColors.fillRaised,
-            onTap: widget.onShare,
-          ),
-          gap,
-          RoundIconButton(
-            tooltip: l10n.setlistPlay,
-            icon: TablerIcons.player_play_filled,
-            size: 44,
-            iconSize: 15,
-            background: EncoreColors.fillRaised,
-            onTap: widget.onPlay,
-          ),
-          gap,
-          if (tight)
-            RoundIconButton(
-              tooltip: l10n.commonDone,
-              icon: TablerIcons.check,
-              size: 44,
-              iconSize: 18,
-              background: EncoreColors.amber,
-              foreground: EncoreColors.ink,
-              onTap: widget.onDone,
+      child: upright
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  height: EditorTopBar.height,
+                  child: Row(
+                    children: [
+                      back,
+                      Expanded(child: name),
+                      // As wide as the arrow: the name is centered.
+                      SizedBox(width: _editing ? 0 : 44),
+                    ],
+                  ),
+                ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: _addScores(l10n, roomy: true, arrow: false),
+                      ),
+                    ),
+                    gap,
+                    ...buttons,
+                  ],
+                ),
+              ],
             )
-          else
-            AmberButton(
-              label: l10n.commonDone,
-              icon: TablerIcons.check,
-              height: 44,
-              radius: 14,
-              onTap: widget.onDone,
+          : Row(
+              children: [
+                back,
+                const SizedBox(width: 8),
+                Expanded(child: name),
+                const SizedBox(width: 8),
+                _addScores(l10n, roomy: roomy, arrow: true),
+                gap,
+                ...buttons,
+              ],
             ),
-        ],
-      ),
     );
   }
 
+  // The back arrow points against the reading direction.
+  Widget _back(AppLocalizations l10n) => Transform.flip(
+    flipX: Directionality.of(context) == TextDirection.rtl,
+    child: RoundIconButton(
+      icon: TablerIcons.arrow_left,
+      tooltip: l10n.commonBack,
+      size: 44,
+      iconSize: 16,
+      background: Colors.transparent,
+      foreground: EncoreColors.textPrimary,
+      onTap: widget.onBack,
+    ),
+  );
+
+  Widget _nameField() => EditorField(
+    controller: _name,
+    focusNode: _focus,
+    autofocus: true,
+    style: EncoreText.serif(size: TextSize.title),
+    // At once: a tap on Done, on a touchscreen, leaves the field without
+    // ending the edit first.
+    onChanged: (v) => widget.model.update(() => widget.model.name = v),
+    onSubmitted: (_) => _finish(),
+  );
+
   /// The name, and under it the folder and label.
-  Widget _heading(AppLocalizations l10n) => ListenableBuilder(
+  Widget _heading(
+    AppLocalizations l10n, {
+    required bool centered,
+  }) => ListenableBuilder(
     listenable: widget.model,
     builder: (context, _) {
       final m = widget.model;
@@ -174,7 +216,9 @@ class _EditorTopBarState extends State<EditorTopBar> {
       final label = m.label.trim();
       return Column(
         mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: centered
+            ? CrossAxisAlignment.center
+            : CrossAxisAlignment.start,
         children: [
           Tap(
             onTap: () => setState(() => _editing = true),
@@ -265,11 +309,15 @@ class _EditorTopBarState extends State<EditorTopBar> {
               else if (!roomy)
                 const AppIcon(TablerIcons.x, color: EncoreColors.amber),
               if (roomy)
-                Text(
-                  label,
-                  style: EncoreText.sans(
-                    weight: FontWeight.w600,
-                    color: EncoreColors.amber,
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: EncoreText.sans(
+                      weight: FontWeight.w600,
+                      color: EncoreColors.amber,
+                    ),
                   ),
                 ),
               if (arrow && !widget.adding)

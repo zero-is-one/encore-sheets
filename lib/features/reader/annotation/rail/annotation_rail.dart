@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/phone.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../annotation_session.dart';
@@ -26,7 +29,9 @@ import 'tool_settings.dart';
 /// does the [OptionsHandle] [RailLayout] puts beside it.
 ///
 /// Where the rail doesn't fit, what's between the grip and the check
-/// scrolls.
+/// scrolls. Lying flat on an upright phone it has two rows instead
+/// ([stacks]): the grip, the pens and the check, then the other tools with
+/// undo, redo and More.
 ///
 /// The control whose panel is open carries [anchor], so [RailLayout] can
 /// set the panel level with it; with none open, the tool in hand does, for
@@ -58,6 +63,24 @@ class AnnotationRail extends StatelessWidget {
   final GestureDragUpdateCallback? onDragUpdate;
   final GestureDragEndCallback? onDragEnd;
 
+  /// Whether a flat rail has two rows here. Without the pens there's
+  /// nothing for the first.
+  static bool stacks(BuildContext context) =>
+      PhoneScreen.upright(context) &&
+      RailPrefs.shared.shows(AnnotationTool.pencil);
+
+  /// Across a rail with one row, its border included.
+  static const thickness = 40 + 2 * RailHighlight.reach + 2;
+
+  /// How high a rail with two rows is, and how wide it gets at most.
+  static const stackedHeight =
+      thickness + 40 + 2 * RailHighlight.reach + _rowGap;
+  static const stackedWidth = 400.0;
+
+  /// Between the two rows, with the rows' padding: room for the
+  /// [OptionsHandle] of the row farther from the page.
+  static const _rowGap = 8.0;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -75,99 +98,119 @@ class AnnotationRail extends StatelessWidget {
         });
     final axis = RailPrefs.shared.axis;
     final flat = axis == Axis.horizontal;
+    final grip = anchored(
+      _grip,
+      RailGrip(
+        tooltip: l10n.annotationRailGrip,
+        selected: s.placing,
+        onTap: () => toggle(open: s.placing, show: () => s.placing = true),
+        onDragStart: onDragStart,
+        onDragUpdate: onDragUpdate,
+        onDragEnd: onDragEnd,
+      ),
+    );
+    final extras = [
+      for (final e in RailPrefs.shared.extras)
+        anchored(e, RailExtraButton(session: s, extra: e)),
+    ];
+    final more = anchored(
+      _more,
+      ToolbarButton(
+        icon: TablerIcons.dots,
+        tooltip: l10n.annotationMore,
+        selected: s.moreOpen || s.customizing,
+        onTap: () => toggle(
+          open: s.moreOpen || s.customizing,
+          show: () => s.moreOpen = true,
+        ),
+      ),
+    );
+    final penAnchor = opener == AnnotationTool.pencil ? anchor : null;
     // Across the rail the scroll view has the padding, so it doesn't cut
     // the highlight that runs over it.
-    final across = EdgeInsets.symmetric(
-      horizontal: flat ? 0 : RailHighlight.reach,
-      vertical: flat ? RailHighlight.reach : 0,
+    Widget scrolls(Widget child, {ScrollController? controller}) =>
+        SingleChildScrollView(
+          controller: controller,
+          scrollDirection: axis,
+          padding: EdgeInsets.symmetric(
+            horizontal: flat ? 0 : RailHighlight.reach,
+            vertical: flat ? RailHighlight.reach : 0,
+          ),
+          child: child,
+        );
+    final padding = EdgeInsets.symmetric(
+      horizontal: flat ? 4 : 0,
+      vertical: flat ? 0 : 4,
     );
+
+    if (flat && stacks(context)) {
+      return FrostedPanel(
+        radius: 24,
+        padding: padding,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: stackedWidth),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  grip,
+                  Expanded(
+                    child: scrolls(
+                      PenRack(session: s, anchor: penAnchor),
+                      controller: scroll,
+                    ),
+                  ),
+                  const RailDivider(),
+                  _DoneButton(onTap: onDone),
+                ],
+              ),
+              const SizedBox(height: _rowGap),
+              _SpreadRow(
+                scrolls: scrolls,
+                groups: [
+                  [
+                    for (final t in RailPrefs.shared.tools)
+                      if (t != AnnotationTool.pencil)
+                        anchored(t, RailToolButton(session: s, tool: t)),
+                    ...extras,
+                  ],
+                  [
+                    _UndoButton(session: s),
+                    _UndoButton(session: s, redo: true),
+                    more,
+                  ],
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return FrostedPanel(
       radius: 24,
-      padding: EdgeInsets.symmetric(
-        horizontal: flat ? 4 : 0,
-        vertical: flat ? 0 : 4,
-      ),
+      padding: padding,
       child: Flex(
         direction: axis,
         mainAxisSize: MainAxisSize.min,
         children: [
-          anchored(
-            _grip,
-            RailGrip(
-              tooltip: l10n.annotationRailGrip,
-              selected: s.placing,
-              onTap: () =>
-                  toggle(open: s.placing, show: () => s.placing = true),
-              onDragStart: onDragStart,
-              onDragUpdate: onDragUpdate,
-              onDragEnd: onDragEnd,
-            ),
-          ),
+          grip,
           Flexible(
-            child: SingleChildScrollView(
-              controller: scroll,
-              scrollDirection: axis,
-              padding: across,
-              child: Flex(
+            child: scrolls(
+              Flex(
                 direction: axis,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  ..._tools(
-                    s,
-                    opener == AnnotationTool.pencil ? anchor : null,
-                    anchored,
-                  ),
-                  if (RailPrefs.shared.extras.isNotEmpty) ...[
-                    const RailDivider(),
-                    for (final e in RailPrefs.shared.extras)
-                      anchored(e, RailExtraButton(session: s, extra: e)),
-                  ],
+                  ..._tools(s, penAnchor, anchored),
+                  if (extras.isNotEmpty) ...[const RailDivider(), ...extras],
                   const RailDivider(),
-                  // Gray while there's nothing to undo or redo.
-                  ListenableBuilder(
-                    listenable: Listenable.merge([s, ?s.ink]),
-                    builder: (context, _) {
-                      final ink = s.ink;
-                      // Undo also ends the note being typed.
-                      final undo =
-                          (ink?.canUndo ?? false) ||
-                          s.textEdit != null ||
-                          s.cutWaiting;
-                      final redo = ink?.canRedo ?? false;
-                      return Flex(
-                        direction: axis,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          ToolbarButton(
-                            icon: TablerIcons.arrow_back_up,
-                            directional: true,
-                            tooltip: l10n.commonUndo,
-                            onTap: undo ? s.undo : null,
-                          ),
-                          ToolbarButton(
-                            icon: TablerIcons.arrow_forward_up,
-                            directional: true,
-                            tooltip: l10n.commonRedo,
-                            onTap: redo ? s.redo : null,
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-                  anchored(
-                    _more,
-                    ToolbarButton(
-                      icon: TablerIcons.dots,
-                      tooltip: l10n.annotationMore,
-                      selected: s.moreOpen || s.customizing,
-                      onTap: () => toggle(
-                        open: s.moreOpen || s.customizing,
-                        show: () => s.moreOpen = true,
-                      ),
-                    ),
-                  ),
+                  _UndoButton(session: s),
+                  _UndoButton(session: s, redo: true),
+                  more,
                 ],
               ),
+              controller: scroll,
             ),
           ),
           const RailDivider(),
@@ -216,6 +259,80 @@ class AnnotationRail extends StatelessWidget {
         ] else
           anchored(t, RailToolButton(session: s, tool: t)),
     ];
+  }
+}
+
+/// The second row of a rail with two: the [groups] of buttons, a
+/// [RailDivider] between them, share the width. Too many to fit scroll.
+class _SpreadRow extends StatelessWidget {
+  const _SpreadRow({required this.groups, required this.scrolls});
+
+  final List<List<Widget>> groups;
+
+  /// Puts the row in a scroll view.
+  final Widget Function(Widget) scrolls;
+
+  /// The narrowest a button gets.
+  static const _narrowest = 34.0;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final shown = [
+        for (final g in groups)
+          if (g.isNotEmpty) g,
+      ];
+      final count = shown.fold(0, (n, g) => n + g.length);
+      final free = box.maxWidth - (shown.length - 1) * RailDivider.extent;
+      final width = math.max(_narrowest, free / count);
+      return scrolls(
+        Row(
+          children: [
+            for (final (i, g) in shown.indexed) ...[
+              if (i > 0) const RailDivider(),
+              for (final b in g) SizedBox(width: width, height: 40, child: b),
+            ],
+          ],
+        ),
+      );
+    },
+  );
+}
+
+/// Undo, or [redo]: gray while there's nothing to.
+class _UndoButton extends StatelessWidget {
+  const _UndoButton({required this.session, this.redo = false});
+
+  final AnnotationSession session;
+  final bool redo;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = session;
+    final l10n = context.l10n;
+    return ListenableBuilder(
+      listenable: Listenable.merge([s, ?s.ink]),
+      builder: (context, _) {
+        final ink = s.ink;
+        if (redo) {
+          return ToolbarButton(
+            icon: TablerIcons.arrow_forward_up,
+            directional: true,
+            tooltip: l10n.commonRedo,
+            onTap: ink?.canRedo ?? false ? s.redo : null,
+          );
+        }
+        // Undo also ends the note being typed.
+        final can =
+            (ink?.canUndo ?? false) || s.textEdit != null || s.cutWaiting;
+        return ToolbarButton(
+          icon: TablerIcons.arrow_back_up,
+          directional: true,
+          tooltip: l10n.commonUndo,
+          onTap: can ? s.undo : null,
+        );
+      },
+    );
   }
 }
 
@@ -372,6 +489,9 @@ class RailGrip extends StatelessWidget {
 /// Thin rule across the rail, between its groups.
 class RailDivider extends StatelessWidget {
   const RailDivider({super.key});
+
+  /// The room it takes along the rail.
+  static const extent = 13.0;
 
   @override
   Widget build(BuildContext context) {

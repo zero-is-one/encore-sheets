@@ -2,6 +2,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/phone.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -13,7 +14,8 @@ import 'pedal_page.dart';
 /// The Buttons editor's bar across the top: what to do (tap the music
 /// where a button goes, tap a button to change it), everything in the
 /// score (All), the pedal and looks (⋯), Undo and Done. Each of All and ⋯
-/// opens its drawer under the bar.
+/// opens its drawer under the bar. On a phone held upright what to do has a
+/// line of its own over the buttons.
 class EditorBar extends StatelessWidget {
   const EditorBar({
     required this.editor,
@@ -46,61 +48,97 @@ class EditorBar extends StatelessWidget {
           background: EncoreColors.fillRaised,
           onTap: onTap,
         );
-    final bar = FrostedPanel(
-      radius: 24,
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 6, 6),
-      child: Row(
-        children: [
-          const AppIcon(
-            TablerIcons.hand_finger,
-            size: 18,
-            color: EncoreColors.amber,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              l10n.marksEditorHint,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: EncoreText.sans(
-                size: TextSize.footnote,
-                color: EncoreColors.textSecondary,
-              ),
+    final upright = PhoneScreen.upright(context);
+    final hint = Row(
+      children: [
+        const AppIcon(
+          TablerIcons.hand_finger,
+          size: 18,
+          color: EncoreColors.amber,
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            l10n.marksEditorHint,
+            maxLines: PhoneScreen.either(context) ? null : 2,
+            overflow: PhoneScreen.either(context)
+                ? null
+                : TextOverflow.ellipsis,
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.textSecondary,
             ),
           ),
-          const SizedBox(width: 8),
-          SoftButton(
-            icon: TablerIcons.list,
-            label: l10n.marksAll(count),
-            height: 40,
-            radius: 12,
-            fontSize: 13,
-            horizontal: 12,
-            active: e.drawer == EditorDrawer.list,
-            onTap: () => e.toggleDrawer(EditorDrawer.list),
-          ),
-          const SizedBox(width: 6),
-          round(
-            TablerIcons.dots,
-            l10n.marksPedalTitle,
-            () => e.toggleDrawer(EditorDrawer.pedal),
-          ),
-          const SizedBox(width: 6),
-          round(
-            TablerIcons.arrow_back_up,
-            l10n.commonUndo,
-            e.canUndo ? e.undo : null,
-          ),
-          const SizedBox(width: 6),
-          AmberButton(
-            label: l10n.commonDone,
-            height: 40,
-            radius: 12,
-            fontSize: 13,
-            onTap: onDone,
-          ),
-        ],
+        ),
+      ],
+    );
+    final all = SoftButton(
+      icon: TablerIcons.list,
+      label: l10n.marksAll(count),
+      height: 40,
+      radius: 12,
+      fontSize: 13,
+      horizontal: 12,
+      active: e.drawer == EditorDrawer.list,
+      onTap: () => e.toggleDrawer(EditorDrawer.list),
+    );
+    final buttons = [
+      round(
+        TablerIcons.dots,
+        l10n.marksPedalTitle,
+        () => e.toggleDrawer(EditorDrawer.pedal),
       ),
+      const SizedBox(width: 6),
+      round(
+        TablerIcons.arrow_back_up,
+        l10n.commonUndo,
+        e.canUndo ? e.undo : null,
+      ),
+      const SizedBox(width: 6),
+      AmberButton(
+        label: l10n.commonDone,
+        height: 40,
+        radius: 12,
+        fontSize: 13,
+        onTap: onDone,
+      ),
+    ];
+    final bar = FrostedPanel(
+      radius: 24,
+      padding: upright
+          ? const EdgeInsets.all(8)
+          : const EdgeInsetsDirectional.fromSTEB(16, 6, 6, 6),
+      child: upright
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+                  child: hint,
+                ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: all,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    ...buttons,
+                  ],
+                ),
+              ],
+            )
+          : Row(
+              children: [
+                Expanded(child: hint),
+                const SizedBox(width: 8),
+                all,
+                const SizedBox(width: 6),
+                ...buttons,
+              ],
+            ),
     );
     if (e.drawer == EditorDrawer.none) return bar;
     return Column(

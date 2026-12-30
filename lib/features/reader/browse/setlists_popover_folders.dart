@@ -24,6 +24,7 @@ extension _SetlistFolders on _SetlistsPopoverState {
           folder: node,
           open: _view.open.contains(path),
           target: target,
+          stacked: _phone,
           onTap: () => _refresh(() => _view.toggle(path)),
           onMenu: editable ? (r) => _openFolderMenu(r, path) : null,
           onLongPress: editable ? (r) => _openFolderMenu(r, path) : null,

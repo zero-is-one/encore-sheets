@@ -25,6 +25,7 @@ class ScoreList extends StatefulWidget {
     this.sections,
     this.sectionKeys = const [],
     this.endInset = 0,
+    this.stacked = false,
     super.key,
   });
 
@@ -60,6 +61,9 @@ class ScoreList extends StatefulWidget {
 
   /// Extra right padding, clearing the index rail.
   final double endInset;
+
+  /// Composers under the titles ([ScoreListRow.stacked]).
+  final bool stacked;
 
   @override
   State<ScoreList> createState() => _ScoreListState();
@@ -113,6 +117,7 @@ class _ScoreListState extends State<ScoreList> {
           : ScoreListRow(
               score: scores.first,
               open: true,
+              stacked: widget.stacked,
               selected: selected == null ? null : false,
               onTap: () {},
               onMenu: (_) {},
@@ -124,6 +129,7 @@ class _ScoreListState extends State<ScoreList> {
         final row = ScoreListRow(
           score: s,
           open: s.id == widget.openId,
+          stacked: widget.stacked,
           selected: selected?.contains(s.id),
           onTap: () => widget.onOpen(s),
           onLongPress: switch (onLongPress) {

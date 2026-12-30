@@ -6,6 +6,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/phone.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/storage/db/search_db.dart';
 import '../../../core/theme/encore_colors.dart';
@@ -490,7 +491,9 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
                   color: Colors.white,
                 ),
                 decoration: InputDecoration.collapsed(
-                  hintText: l10n.searchHintAll,
+                  hintText: PhoneScreen.upright(context)
+                      ? l10n.commonSearch
+                      : l10n.searchHintAll,
                   hintStyle: EncoreText.sans(
                     size: TextSize.subhead,
                     color: EncoreColors.textMuted,

@@ -10,7 +10,7 @@
 6. Finish marking up.
 
 - **Tap with two fingers** (or touch the page with a stylus) to start marking up; tap with two fingers again, or tap the check at the end of the rail, to finish. Tap with three fingers to undo. **Settings** › **Gestures** changes both taps: finish, undo, redo, or switch between pen and eraser.
-- The **rail** holds your saved pens, the eraser, shapes, stamps, text and select. It starts along the top of the screen. Drag it anywhere by its grip (the dots). Drop it at an edge of the screen and it turns to suit: upright at the sides, flat along the top or bottom. Or tap the grip and choose **Left**, **Right**, **Top** or **Bottom**.
+- The **rail** holds your saved pens, the eraser, shapes, stamps, text and select. It starts along the top of the screen. Drag it anywhere by its grip (the dots). Drop it at an edge of the screen and it turns to suit: upright at the sides, flat along the top or bottom. Or tap the grip and choose **Left**, **Right**, **Top** or **Bottom**. On a phone held upright a flat rail has two rows: the pens, then the other tools with undo and redo.
 - The tool you're using has a small handle with an arrow at the side of the rail. Tap the handle, or the tool again, for its options.
 - A pen's options are color, size, opacity, pressure and stroke ends. Each pen keeps its own settings.
 - Markup always starts with the first pen on the rail. To start with a different one, tap **Edit pens** in a pen's options and drag that pen to the top of the list.

@@ -12,7 +12,8 @@ import 'popover_controls.dart';
 /// dropdown (a [SortChoice.menu]), the search and Filters icons,
 /// then [action] (Select and create icons). The search button opens a
 /// search field under the heading; closing it clears the search. The
-/// filters that are on show as removable chips below.
+/// filters that are on show as removable chips below. With [phone], the
+/// title is never cut short: the buttons go under it when they must.
 class BrowseHeader extends StatefulWidget {
   const BrowseHeader({
     required this.title,
@@ -30,12 +31,14 @@ class BrowseHeader extends StatefulWidget {
     this.heading,
     this.detail,
     this.tools = true,
+    this.phone = false,
     super.key,
   });
 
   /// Shows the dropdown and the search and Filters icons. Select mode hides
   /// them, leaving room for its Select all and Cancel.
   final bool tools;
+  final bool phone;
 
   /// Shown over the heading (the library picker).
   final Widget? above;
@@ -94,33 +97,34 @@ class _BrowseHeaderState extends State<BrowseHeader> {
       children: [
         // The picker's own padding is the gap above the title.
         ?widget.above,
-        Row(
-          children: [
-            ?widget.leading,
-            Expanded(child: widget.heading ?? _title()),
-            const SizedBox(width: 8),
-            if (widget.tools) ...[
-              if (widget.sort case final sort?) ...[
-                sort,
-                const SizedBox(width: 6),
+        if (widget.phone)
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 4,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ?widget.leading,
+                    Flexible(child: widget.heading ?? _title()),
+                  ],
+                ),
+                Row(mainAxisSize: MainAxisSize.min, children: _buttons(l10n)),
               ],
-              HeaderIconButton(
-                icon: TablerIcons.search,
-                tooltip: l10n.commonSearch,
-                active: _searching,
-                onTap: _toggleSearch,
-              ),
-              HeaderIconButton(
-                icon: TablerIcons.adjustments_horizontal,
-                tooltip: l10n.browseFilters,
-                active: widget.filtersOpen || active.isNotEmpty,
-                badge: active.length,
-                onTap: widget.onFilters,
-              ),
+            ),
+          )
+        else
+          Row(
+            children: [
+              ?widget.leading,
+              Expanded(child: widget.heading ?? _title()),
+              const SizedBox(width: 8),
+              ..._buttons(l10n),
             ],
-            widget.action,
-          ],
-        ),
+          ),
         if (widget.detail case final detail?) ...[
           const SizedBox(height: 4),
           detail,
@@ -143,6 +147,29 @@ class _BrowseHeaderState extends State<BrowseHeader> {
       ],
     );
   }
+
+  List<Widget> _buttons(AppLocalizations l10n) => [
+    if (widget.tools) ...[
+      if (widget.sort case final sort?) ...[
+        sort,
+        if (!widget.phone) const SizedBox(width: 6),
+      ],
+      HeaderIconButton(
+        icon: TablerIcons.search,
+        tooltip: l10n.commonSearch,
+        active: _searching,
+        onTap: _toggleSearch,
+      ),
+      HeaderIconButton(
+        icon: TablerIcons.adjustments_horizontal,
+        tooltip: l10n.browseFilters,
+        active: widget.filtersOpen || widget.activeFilters.isNotEmpty,
+        badge: widget.activeFilters.length,
+        onTap: widget.onFilters,
+      ),
+    ],
+    widget.action,
+  ];
 
   Widget _title() => Text.rich(
     TextSpan(

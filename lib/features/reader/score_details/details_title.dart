@@ -2,6 +2,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/phone.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -22,7 +23,8 @@ void saveScoreTitle(int id, String title) {
 }
 
 /// The title in the score details' header, with a pencil after it:
-/// tapping either edits it in place.
+/// tapping either edits it in place. On a phone it's smaller, and may take
+/// two lines.
 class DetailsTitle extends StatefulWidget {
   const DetailsTitle({required this.score, super.key});
 
@@ -38,10 +40,14 @@ class _DetailsTitleState extends State<DetailsTitle> {
   @override
   Widget build(BuildContext context) {
     final score = widget.score;
-    final style = EncoreText.serif(size: TextSize.display, height: 1.1);
+    final phone = PhoneScreen.either(context);
+    final style = EncoreText.serif(
+      size: phone ? TextSize.headline : TextSize.display,
+      height: 1.1,
+    );
     final title = Text(
       score.title,
-      maxLines: 1,
+      maxLines: phone ? 2 : 1,
       overflow: TextOverflow.ellipsis,
       style: style,
     );

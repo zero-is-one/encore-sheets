@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/phone.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/choice_menu.dart';
@@ -9,14 +10,10 @@ import '../../../core/widgets/encore_widgets.dart';
 
 /// A titled group of settings rows in a rounded box, with dividers.
 class SettingsGroup extends StatelessWidget {
-  const SettingsGroup({
-    required this.title,
-    required this.rows,
-    this.note,
-    super.key,
-  });
+  const SettingsGroup({required this.rows, this.title, this.note, super.key});
 
-  final String title;
+  /// Null where a header above already says it.
+  final String? title;
   final List<Widget> rows;
 
   /// A short line under [title] explaining the group.
@@ -29,10 +26,11 @@ class SettingsGroup extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-            child: Text(title, style: EncoreText.label()),
-          ),
+          if (title case final title?)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+              child: Text(title, style: EncoreText.label()),
+            ),
           if (note case final note?)
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
@@ -66,7 +64,8 @@ class SettingsGroup extends StatelessWidget {
 
 /// One settings row: icon and label, then (by what's given) a switch
 /// ([toggle]), a current [value] with ⌃⌄ that opens a menu of [choices] or a
-/// chevron to another page ([opens]), or an action label ([action]).
+/// chevron to another page ([opens]), or an action label ([action]). On a
+/// phone it grows with a label that takes several lines.
 class SettingsRow extends StatelessWidget {
   const SettingsRow({
     required this.icon,
@@ -74,6 +73,7 @@ class SettingsRow extends StatelessWidget {
     this.toggle,
     this.onToggle,
     this.value,
+    this.valueBelow = false,
     this.choices,
     this.opens = false,
     this.action,
@@ -86,6 +86,9 @@ class SettingsRow extends StatelessWidget {
   final bool? toggle;
   final VoidCallback? onToggle;
   final String? value;
+
+  /// On a phone, a long [value] goes under the label, not beside it.
+  final bool valueBelow;
 
   /// What the row's menu offers, in order.
   final List<MenuChoice>? choices;
@@ -111,13 +114,20 @@ class SettingsRow extends StatelessWidget {
       color: EncoreColors.textMuted,
     );
     final tap = onTap ?? (choices == null ? onToggle : () => _choose(context));
-    final row = SizedBox(
-      height: 46,
+    final phone = PhoneScreen.either(context);
+    final below = phone && valueBelow ? value : null;
+    final row = ConstrainedBox(
+      constraints: phone
+          ? const BoxConstraints(minHeight: 46)
+          : const BoxConstraints.tightFor(height: 46),
       child: Tap(
         onTap: tap,
         radius: 14,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          padding: EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: phone ? 6 : 0,
+          ),
           child: Row(
             children: [
               SizedBox(
@@ -126,12 +136,20 @@ class SettingsRow extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(label, style: EncoreText.sans(size: TextSize.body)),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: EncoreText.sans(size: TextSize.body)),
+                    if (below != null) Text(below, style: muted),
+                  ],
+                ),
               ),
               if (toggle case final on?)
                 EncoreSwitch(value: on, onTap: tap, standalone: false)
               else ...[
-                if (value case final v?) Text(v, style: muted),
+                if (value case final v? when below == null)
+                  Text(v, style: muted),
                 if (action case final a?)
                   Text(
                     a,

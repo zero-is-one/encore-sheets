@@ -4,8 +4,10 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/phone.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
+import '../../../core/theme/encore_theme.dart';
 import '../../../core/values/value_vocab.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../browse/filters/edit_fields.dart';
@@ -16,7 +18,7 @@ import 'details_property_parts.dart';
 import 'saved_field.dart';
 
 /// Properties pane of the score details: quick-fact tiles (rating,
-/// difficulty, duration, key), then composers, genres and tags as chips
+/// difficulty, duration, key; rows on a phone), then composers, genres and tags as chips
 /// (the title is edited in the card's header), then a field
 /// per category of the score's library. Each is saved
 /// to the library as it is edited. The file facts sit in the card's
@@ -77,60 +79,47 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
-        DetailsGrid(
-          columns: wide ? 4 : 2,
-          gap: 10,
-          children: [
-            DetailsTile(
-              label: l10n.detailsFieldRating,
-              child: DetailsScale(
-                value: s.rating,
-                max: 5,
-                onChanged: (v) => _save((s) => s.copyWith(rating: v)),
-                mark: (on) => AppIcon(
-                  on ? TablerIcons.star_filled : TablerIcons.star,
-                  size: 15,
-                  color: on ? EncoreColors.amber : EncoreColors.iconFaint,
-                ),
+        if (PhoneScreen.either(context))
+          DetailsRows(
+            children: [
+              DetailsRow(
+                label: l10n.detailsFieldRating,
+                child: _rating(s, inRow: true),
               ),
-            ),
-            DetailsTile(
-              label: l10n.detailsFieldDifficulty,
-              child: DetailsScale(
-                value: s.difficulty,
-                max: 5,
-                onChanged: (v) => _save((s) => s.copyWith(difficulty: v)),
-                mark: (on) => Container(
-                  width: 13,
-                  height: 13,
-                  margin: const EdgeInsets.all(1),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: on ? EncoreColors.amber : EncoreColors.fillStrong,
-                  ),
-                ),
+              DetailsRow(
+                label: l10n.detailsFieldDifficulty,
+                child: _difficulty(s, inRow: true),
               ),
-            ),
-            DetailsTile(
-              label: l10n.detailsFieldDuration,
-              child: SavedField(
-                initial: switch (s.seconds) {
-                  final seconds? => formatLength(seconds),
-                  null => '',
-                },
-                size: 17,
-                onSave: _saveSeconds,
+              DetailsRow(
+                label: l10n.detailsFieldDuration,
+                wide: true,
+                child: _duration(s, inRow: true),
               ),
-            ),
-            DetailsTile(
-              label: l10n.detailsFieldKey,
-              child: DetailsKeyField(
-                value: s.keySignature,
-                onChanged: (v) => _save((s) => s.copyWith(keySignature: v)),
+              DetailsRow(
+                label: l10n.detailsFieldKey,
+                wide: true,
+                child: _key(s, inRow: true),
               ),
-            ),
-          ],
-        ),
+            ],
+          )
+        else
+          DetailsGrid(
+            // Four only where five stars fit in each.
+            columns: width >= 604 ? 4 : 2,
+            gap: 10,
+            children: [
+              DetailsTile(label: l10n.detailsFieldRating, child: _rating(s)),
+              DetailsTile(
+                label: l10n.detailsFieldDifficulty,
+                child: _difficulty(s),
+              ),
+              DetailsTile(
+                label: l10n.detailsFieldDuration,
+                child: _duration(s),
+              ),
+              DetailsTile(label: l10n.detailsFieldKey, child: _key(s)),
+            ],
+          ),
         DetailsGrid(
           columns: wide ? 2 : 1,
           gap: 12,
@@ -165,6 +154,54 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
       ],
     );
   }
+
+  /// Bigger marks, and further apart, in a phone's rows.
+  static const _rowMark = EdgeInsets.symmetric(horizontal: 5, vertical: 12);
+
+  Widget _rating(Score s, {bool inRow = false}) => DetailsScale(
+    value: s.rating,
+    max: 5,
+    onChanged: (v) => _save((s) => s.copyWith(rating: v)),
+    markPadding: inRow ? _rowMark : const EdgeInsets.all(4),
+    mark: (on) => AppIcon(
+      on ? TablerIcons.star_filled : TablerIcons.star,
+      size: inRow ? 17 : 15,
+      color: on ? EncoreColors.amber : EncoreColors.iconFaint,
+    ),
+  );
+
+  Widget _difficulty(Score s, {bool inRow = false}) => DetailsScale(
+    value: s.difficulty,
+    max: 5,
+    onChanged: (v) => _save((s) => s.copyWith(difficulty: v)),
+    markPadding: inRow ? _rowMark : const EdgeInsets.all(4),
+    mark: (on) => Container(
+      width: inRow ? 14 : 13,
+      height: inRow ? 14 : 13,
+      margin: EdgeInsets.all(inRow ? 3 : 1),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: on ? EncoreColors.amber : EncoreColors.fillStrong,
+      ),
+    ),
+  );
+
+  Widget _duration(Score s, {bool inRow = false}) => SavedField(
+    initial: switch (s.seconds) {
+      final seconds? => formatLength(seconds),
+      null => '',
+    },
+    size: inRow ? TextSize.body : 17,
+    textAlign: inRow ? TextAlign.end : TextAlign.start,
+    padding: inRow ? DetailsRow.valuePadding : EdgeInsets.zero,
+    onSave: _saveSeconds,
+  );
+
+  Widget _key(Score s, {bool inRow = false}) => DetailsKeyField(
+    value: s.keySignature,
+    inRow: inRow,
+    onChanged: (v) => _save((s) => s.copyWith(keySignature: v)),
+  );
 
   /// [kind]'s chips, suggesting what the library uses and, on a
   /// touchscreen, what this score probably has.

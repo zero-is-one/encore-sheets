@@ -1,10 +1,11 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/l10n/l10n.dart';
+import '../../../core/phone.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import 'settings_phone_view.dart';
 import 'settings_rows.dart';
 
 /// One settings category: its sidebar icon and name, its rows, and an
@@ -30,12 +31,13 @@ class SettingsSection {
 typedef SettingsPage = ({String title, Widget body});
 
 /// Settings categories in a sidebar, with the chosen one's rows beside it.
-/// Below [_splitWidth] the sidebar becomes a list you tap into, with a
-/// back row to return to it. An open [page] replaces the rows, with a back
-/// row to its category ([onClosePage]); picking a category closes it too.
+/// An open [page] replaces the rows, with a back row to its category
+/// ([onClosePage]); picking a category closes it too. On a phone it fills
+/// the screen instead, with a header of its own ([SettingsPhoneView]).
 class SettingsSplitView extends StatefulWidget {
   const SettingsSplitView({
     required this.sections,
+    required this.onClose,
     this.page,
     this.onClosePage,
     this.onSection,
@@ -45,6 +47,9 @@ class SettingsSplitView extends StatefulWidget {
   });
 
   final List<SettingsSection> sections;
+
+  /// On a phone: the header's close button.
+  final VoidCallback onClose;
   final SettingsPage? page;
   final VoidCallback? onClosePage;
 
@@ -55,7 +60,7 @@ class SettingsSplitView extends StatefulWidget {
   /// category's name otherwise.
   final String? backLabel;
 
-  /// The category shown first (on narrow screens, already open rather
+  /// The category shown first (on a phone held upright, already open rather
   /// than the list); the first one, with the list showing, when null.
   final int? initialSection;
 
@@ -63,13 +68,13 @@ class SettingsSplitView extends StatefulWidget {
   State<SettingsSplitView> createState() => _SettingsSplitViewState();
 }
 
-const _splitWidth = 480.0;
-
 class _SettingsSplitViewState extends State<SettingsSplitView> {
   late var _selected = widget.initialSection ?? 0;
 
-  /// Narrow layout only: whether a category is open instead of the list.
+  /// Phone held upright only: a category is open instead of the list.
   late var _open = widget.initialSection != null;
+
+  final _paneKey = GlobalKey();
 
   void _select(int i) {
     (widget.onSection ?? widget.onClosePage)?.call();
@@ -99,6 +104,20 @@ class _SettingsSplitViewState extends State<SettingsSplitView> {
     final sections = widget.sections;
     final section = sections[_selected];
     final page = widget.page;
+    if (PhoneScreen.either(context)) {
+      return SettingsPhoneView(
+        sections: sections,
+        selected: _selected,
+        open: _open,
+        paneKey: _paneKey,
+        page: page,
+        backLabel: widget.backLabel,
+        onSelect: _select,
+        onList: () => setState(() => _open = false),
+        onClosePage: widget.onClosePage ?? () {},
+        onClose: widget.onClose,
+      );
+    }
     final body = section.body;
     // A page's back row and title stay put; its content scrolls.
     final detail = page == null && body != null
@@ -145,66 +164,30 @@ class _SettingsSplitViewState extends State<SettingsSplitView> {
           );
     return SizedBox(
       height: _height(context),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          if (constraints.maxWidth < _splitWidth) {
-            if (page != null) return detail;
-            if (_open) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: 12),
-                  SettingsNavItem(
-                    icon: TablerIcons.chevron_left,
-                    directionalIcon: true,
-                    label: context.l10n.settingsAllSettings,
-                    onTap: () => setState(() => _open = false),
-                  ),
-                  Expanded(child: detail),
-                ],
-              );
-            }
-            return SingleChildScrollView(
-              padding: const EdgeInsets.only(top: 16),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: 168,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.only(top: 20),
               child: Column(
+                spacing: 2,
                 children: [
                   for (final (i, s) in sections.indexed)
                     SettingsNavItem(
                       icon: s.icon,
                       label: s.title,
-                      opens: true,
+                      selected: i == _selected,
                       onTap: () => _select(i),
                     ),
                 ],
               ),
-            );
-          }
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(
-                width: 168,
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.only(top: 20),
-                  child: Column(
-                    spacing: 2,
-                    children: [
-                      for (final (i, s) in sections.indexed)
-                        SettingsNavItem(
-                          icon: s.icon,
-                          label: s.title,
-                          selected: i == _selected,
-                          onTap: () => _select(i),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(child: detail),
-            ],
-          );
-        },
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(child: detail),
+        ],
       ),
     );
   }

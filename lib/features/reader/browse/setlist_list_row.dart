@@ -11,7 +11,7 @@ import '../../../core/widgets/open_pill.dart';
 import 'select_check.dart';
 
 /// Setlist row in the style of [ScoreListRow], on one line: name (+ OPEN
-/// pill), then its summary, with its [folder] where the list doesn't show
+/// pill), then (or under it, [stacked]) its summary, with its [folder] where the list doesn't show
 /// folders.
 class SetlistListRow extends StatelessWidget {
   const SetlistListRow({
@@ -22,6 +22,7 @@ class SetlistListRow extends StatelessWidget {
     this.selected,
     this.folder = '',
     this.icon = false,
+    this.stacked = false,
     super.key,
   }) : partly = false,
        place = null,
@@ -37,6 +38,7 @@ class SetlistListRow extends StatelessWidget {
     this.place,
     this.folder = '',
     this.icon = false,
+    this.stacked = false,
     super.key,
   }) : onMenu = null,
        onLongPress = null,
@@ -58,6 +60,9 @@ class SetlistListRow extends StatelessWidget {
 
   /// Leads with a setlist icon, to line up with the folders around it.
   final bool icon;
+
+  /// The summary goes under the name, so both have the row's width.
+  final bool stacked;
 
   /// Long-pressing the row, anchored to the row.
   final ValueChanged<Rect>? onLongPress;
@@ -104,7 +109,7 @@ class SetlistListRow extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
               ],
-              Expanded(child: _text(l10n)),
+              Expanded(child: stacked ? _stackedText(l10n) : _text(l10n)),
               if (_here || place != null) ...[
                 const SizedBox(width: 12),
                 Text(
@@ -177,18 +182,31 @@ class SetlistListRow extends StatelessWidget {
       Flexible(flex: 3, child: _name()),
       if (_here) _openPill(),
       const SizedBox(width: 10),
-      Flexible(
-        flex: folder.isEmpty ? 2 : 3,
-        child: Text(
-          [
-            l10n.setlistRowScoreCount(setlist.count),
-            if (folder.isNotEmpty) folder,
-          ].join(' · '),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: _muted,
-        ),
-      ),
+      Flexible(flex: folder.isEmpty ? 2 : 3, child: _summary(l10n)),
     ],
+  );
+
+  Widget _stackedText(AppLocalizations l10n) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 2,
+    children: [
+      Row(
+        children: [
+          Flexible(child: _name()),
+          if (_here) _openPill(),
+        ],
+      ),
+      _summary(l10n),
+    ],
+  );
+
+  Widget _summary(AppLocalizations l10n) => Text(
+    [
+      l10n.setlistRowScoreCount(setlist.count),
+      if (folder.isNotEmpty) folder,
+    ].join(' · '),
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: _muted,
   );
 }

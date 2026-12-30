@@ -10,6 +10,7 @@ import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../../widgets/reader_segmented.dart';
+import '../practice_tool_strip.dart';
 import '../practice_tools.dart';
 import 'audio_bar.dart';
 import 'audio_deck.dart';
@@ -58,7 +59,12 @@ class _AudioPanelState extends State<AudioPanel> {
     final a = _tools.audio;
     final any = a.sources.isNotEmpty;
     // What the rest of the popover and the bar over it leave.
-    final room = math.max(160.0, MediaQuery.sizeOf(context).height - 250);
+    final room = math.max(
+      160.0,
+      MediaQuery.sizeOf(context).height -
+          250 -
+          PracticeToolStrip.extraIn(context),
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,

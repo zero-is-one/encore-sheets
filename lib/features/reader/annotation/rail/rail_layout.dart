@@ -13,7 +13,8 @@ import 'package:flutter/widgets.dart';
 /// top-left corner and (1, 1) in the bottom-right.
 ///
 /// The [handle] (the tool in hand's `OptionsHandle`) sticks out of the
-/// rail [toPage], level with the [anchor].
+/// rail [toPage], level with the [anchor]. On a flat rail with two rows it
+/// sticks out of the anchor's row.
 ///
 /// The [pill] (the reader's Back pill) sits in the bottom corner the text
 /// starts from; with the rail there, beside an upright one or above a
@@ -49,6 +50,9 @@ class RailLayout extends MultiChildLayoutDelegate {
 
   /// Joined to the [RailAnchor] on the control the panels open from.
   final RailAnchorLink? anchor;
+
+  /// From the middle of a flat rail's row to its edge.
+  static const _halfRow = 27.0;
 
   /// The side of the rail the [handle] is on.
   final AxisDirection toPage;
@@ -155,9 +159,12 @@ class RailLayout extends MultiChildLayoutDelegate {
       AxisDirection.right => Offset(r.right, r.top + along - h.height / 2),
       AxisDirection.up => Offset(
         r.left + along - h.width / 2,
-        r.top - h.height,
+        r.top + middle!.dy - _halfRow - h.height,
       ),
-      AxisDirection.down => Offset(r.left + along - h.width / 2, r.bottom),
+      AxisDirection.down => Offset(
+        r.left + along - h.width / 2,
+        r.top + middle!.dy + _halfRow,
+      ),
     });
   }
 

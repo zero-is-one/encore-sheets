@@ -2,6 +2,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/phone.dart';
 import '../../backup/widgets/inline_confirm.dart';
 import '../../storage/widgets/storage_page.dart';
 import '../display_modes.dart';
@@ -34,7 +35,8 @@ part 'app_settings_sections.dart';
 /// in place of the rows (Gestures, Page turners and shortcuts, Language,
 /// Stylus, a preset). Every setting is saved ([PrefsStore]) and applies at
 /// once; the general ones live in [GeneralSettings]. Search opens it at one
-/// setting ([open]): its category, and its page if it has one.
+/// setting ([open]): its category, and its page if it has one. On a phone it
+/// fills the screen.
 class AppSettingsCard extends StatefulWidget {
   const AppSettingsCard({
     required this.onClose,
@@ -62,6 +64,10 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
 
   /// [AppSettingsCard.open]'s page has been opened.
   bool _started = false;
+
+  /// The categories and pages keep their place as a window is resized to a
+  /// phone's size and back.
+  final _viewKey = GlobalKey();
 
   /// Reset asks first.
   bool _confirmReset = false;
@@ -161,6 +167,11 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
     setState(() => _confirmReset = false);
   }
 
+  void _close() {
+    PrefsStore.save();
+    widget.onClose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -171,31 +182,31 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
         GeneralSettings.shared,
         DisplayModes.changed,
       ]),
-      builder: (context, _) => ReaderDialog(
-        eyebrow: 'ENCORE SHEETS',
-        title: context.l10n.settingsTitle,
-        width: 680,
-        onClose: () {
-          PrefsStore.save();
-          widget.onClose();
-        },
-        children: [
-          SettingsSplitView(
-            sections: _sections(),
-            initialSection: widget.open?.category.index,
-            page: switch (_pages.lastOrNull) {
-              final p? => (title: p.title(context.l10n), body: p.body),
-              null => null,
-            },
-            backLabel: _pages.length > 1
-                ? _pages[_pages.length - 2].title(context.l10n)
-                : null,
-            onClosePage: _closePage,
-            onSection: () => setState(_pages.clear),
-          ),
-          const SizedBox(height: 4),
-        ],
-      ),
+      builder: (context, _) {
+        final view = SettingsSplitView(
+          key: _viewKey,
+          sections: _sections(),
+          initialSection: widget.open?.category.index,
+          page: switch (_pages.lastOrNull) {
+            final p? => (title: p.title(context.l10n), body: p.body),
+            null => null,
+          },
+          backLabel: _pages.length > 1
+              ? _pages[_pages.length - 2].title(context.l10n)
+              : null,
+          onClosePage: _closePage,
+          onSection: () => setState(_pages.clear),
+          onClose: _close,
+        );
+        if (PhoneScreen.either(context)) return view;
+        return ReaderDialog(
+          eyebrow: 'ENCORE SHEETS',
+          title: context.l10n.settingsTitle,
+          width: 680,
+          onClose: _close,
+          children: [view, const SizedBox(height: 4)],
+        );
+      },
     );
   }
 }

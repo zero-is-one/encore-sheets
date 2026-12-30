@@ -10,7 +10,8 @@ import '../setlist_editor_model.dart';
 import 'editor_field.dart';
 
 /// The setlist's label, folder and notes, in a card that opens under its
-/// name. Folder suggests the folders the library's setlists already use.
+/// name. Folder suggests the folders the library's setlists already use. It
+/// scrolls where it doesn't fit.
 class DetailsCard extends StatefulWidget {
   const DetailsCard({required this.model, super.key});
 
@@ -42,29 +43,31 @@ class _DetailsCardState extends State<DetailsCard> {
       padding: const EdgeInsets.all(16),
       child: Material(
         color: Colors.transparent,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 10,
-          children: [
-            EditorField(
-              controller: _label,
-              hint: l10n.setlistLabelHint,
-              icon: TablerIcons.tag,
-              onChanged: (v) => m.update(() => m.label = v),
-            ),
-            _FolderField(
-              folder: m.folder,
-              onChanged: (v) => setState(() => m.update(() => m.folder = v)),
-            ),
-            EditorField(
-              controller: _notes,
-              hint: l10n.setlistNotesHint,
-              icon: TablerIcons.notes,
-              maxLines: 5,
-              onChanged: (v) => m.update(() => m.notes = v),
-            ),
-          ],
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 10,
+            children: [
+              EditorField(
+                controller: _label,
+                hint: l10n.setlistLabelHint,
+                icon: TablerIcons.tag,
+                onChanged: (v) => m.update(() => m.label = v),
+              ),
+              _FolderField(
+                folder: m.folder,
+                onChanged: (v) => setState(() => m.update(() => m.folder = v)),
+              ),
+              EditorField(
+                controller: _notes,
+                hint: l10n.setlistNotesHint,
+                icon: TablerIcons.notes,
+                maxLines: 5,
+                onChanged: (v) => m.update(() => m.notes = v),
+              ),
+            ],
+          ),
         ),
       ),
     );

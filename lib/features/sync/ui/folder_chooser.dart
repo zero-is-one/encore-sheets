@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/friendly_error.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/own_route.dart';
+import '../../../core/phone.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -239,14 +240,18 @@ class _FolderBrowserState extends State<_FolderBrowser> {
             ),
           ),
         const SizedBox(height: 8),
-        Text(
-          l10n.syncFolderAdvice,
-          style: EncoreText.sans(
-            size: TextSize.footnote,
-            color: EncoreColors.textTertiary,
+        // Sideways on a phone the folders need the height; the Sync screen
+        // gives the same advice.
+        if (!PhoneScreen.sideways(context)) ...[
+          Text(
+            l10n.syncFolderAdvice,
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.textTertiary,
+            ),
           ),
-        ),
-        const SizedBox(height: 4),
+          const SizedBox(height: 4),
+        ],
         Flexible(
           child: FutureBuilder<List<CloudEntry>>(
             future: _entries,

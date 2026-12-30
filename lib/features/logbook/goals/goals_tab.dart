@@ -9,6 +9,7 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../logbook_math.dart';
 import '../logbook_models.dart';
 import '../practice_log.dart';
+import '../widgets/logbook_page.dart';
 import 'goal_card.dart';
 import 'goal_detail.dart';
 
@@ -65,8 +66,22 @@ class _GoalsTabState extends State<GoalsTab> {
         onBack: () => setState(() => _open = null),
       );
     }
+    const padding = EdgeInsets.fromLTRB(24, 20, 24, 32);
+    if (LogbookScroll.isShared(context)) {
+      return LogbookPage(
+        padding: padding,
+        children: [_grid(EdgeInsets.zero, scrolls: false)],
+      );
+    }
+    return _grid(padding, scrolls: true);
+  }
+
+  Widget _grid(EdgeInsets padding, {required bool scrolls}) {
     return GridView(
-      padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+      padding: padding,
+      shrinkWrap: !scrolls,
+      primary: scrolls ? null : false,
+      physics: scrolls ? null : const NeverScrollableScrollPhysics(),
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
         maxCrossAxisExtent: 260,
         mainAxisExtent: 240,

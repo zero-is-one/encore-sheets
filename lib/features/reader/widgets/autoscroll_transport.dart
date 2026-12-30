@@ -3,6 +3,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/phone.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_switch.dart';
@@ -27,6 +28,9 @@ typedef TurnCountdown = ({double progress, int left});
 /// it scrolls, seconds a screen.
 ///
 /// Perform: "Lock the page" ([onLock]) turns on performance mode.
+///
+/// On a phone held sideways the two parts are side by side. Without room
+/// for all of it, it scrolls.
 ///
 /// It has no close button of its own: the button that opens it turns into
 /// an X while it's open, and tapping the page closes it too.
@@ -95,166 +99,207 @@ class AutoscrollTransport extends StatelessWidget {
       foreground: EncoreColors.ink,
     );
     final heading = EncoreText.label(color: EncoreColors.textTertiary);
+    final speed = [
+      Padding(
+        padding: const EdgeInsets.only(top: 6, bottom: 10),
+        child: Text(
+          paged ? l10n.autoscrollHeadingTurn : l10n.autoscrollHeadingScroll,
+          style: heading,
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsetsDirectional.only(end: 8),
+        child: Row(
+          children: [
+            if (timed)
+              ValueListenableBuilder(
+                valueListenable: countdown,
+                builder: (context, c, child) => Semantics(
+                  label: l10n.autoscrollCountdown(c.left),
+                  child: CustomPaint(
+                    painter: CountdownRingPainter(c.progress),
+                    child: SizedBox.square(
+                      dimension: 44,
+                      child: Center(child: child),
+                    ),
+                  ),
+                ),
+                child: play,
+              )
+            else
+              play,
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    paged
+                        ? l10n.autoscrollPerPage(seconds)
+                        : l10n.autoscrollPerScreen(seconds),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: EncoreText.sans(
+                      size: TextSize.subhead,
+                      weight: FontWeight.w500,
+                    ),
+                  ),
+                  // The ring around play already says this aloud.
+                  if (timed)
+                    ExcludeSemantics(
+                      child: ValueListenableBuilder(
+                        valueListenable: countdown,
+                        builder: (context, c, _) => Text(
+                          l10n.autoscrollNextPageIn(c.left),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: EncoreText.sans(
+                            size: TextSize.caption,
+                            color: EncoreColors.textTertiary,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            // Beside the countdown, away from the speed: this "+" adds
+            // time.
+            if (timed) ...[
+              const SizedBox(width: 8),
+              _PillButton(
+                icon: TablerIcons.clock_plus,
+                label: l10n.autoscrollAddFive,
+                tooltip: l10n.autoscrollAddTime,
+                onTap: onAddTime,
+              ),
+            ],
+          ],
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(0, 10, 8, 0),
+        child: Row(
+          children: [
+            Expanded(
+              child: _PillButton(
+                icon: TablerIcons.chevron_left,
+                label: l10n.autoscrollSlower,
+                onTap: onSlower,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _PillButton(
+                icon: TablerIcons.chevrons_right,
+                label: l10n.autoscrollFaster,
+                onTap: onFaster,
+                iconAfter: true,
+              ),
+            ),
+          ],
+        ),
+      ),
+      if ((move, onMove) case (final move?, final pick?)) ...[
+        Padding(
+          padding: const EdgeInsets.only(top: 14, bottom: 8),
+          child: Text(l10n.autoscrollEachMove, style: heading),
+        ),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(end: 8),
+          child: DisplaySegments(
+            labels: [for (final m in ScrollMove.values) m.label(l10n)],
+            flex: [
+              for (final m in ScrollMove.values) m.fraction == null ? 2 : 1,
+            ],
+            selected: move.index,
+            onSelect: (i) => pick(ScrollMove.values[i]),
+          ),
+        ),
+      ],
+    ];
+    final goesOn = [
+      if (onNext case final tap?)
+        Tap(
+          onTap: tap,
+          radius: 10,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(0, 10, 8, 0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.autoscrollContinueNext,
+                    style: EncoreText.sans(size: TextSize.body),
+                  ),
+                ),
+                EncoreSwitch(value: next, onTap: tap),
+              ],
+            ),
+          ),
+        ),
+    ];
+    final perform = [
+      Text(l10n.autoscrollHeadingPerform, style: heading),
+      const SizedBox(height: 8),
+      Padding(
+        padding: const EdgeInsetsDirectional.only(end: 8),
+        child: _LockButton(onTap: onLock),
+      ),
+    ];
+    Widget column(List<Widget> children) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    );
+    final sideways = PhoneScreen.sideways(context);
     return Container(
-      width: 320,
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 14),
+      width: sideways ? 580 : 320,
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: EncoreColors.ink.withValues(alpha: 0.96),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: EncoreColors.border),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 6, bottom: 10),
-            child: Text(
-              paged ? l10n.autoscrollHeadingTurn : l10n.autoscrollHeadingScroll,
-              style: heading,
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: 8),
-            child: Row(
-              children: [
-                if (timed)
-                  ValueListenableBuilder(
-                    valueListenable: countdown,
-                    builder: (context, c, child) => Semantics(
-                      label: l10n.autoscrollCountdown(c.left),
-                      child: CustomPaint(
-                        painter: CountdownRingPainter(c.progress),
-                        child: SizedBox.square(
-                          dimension: 44,
-                          child: Center(child: child),
-                        ),
-                      ),
-                    ),
-                    child: play,
-                  )
-                else
-                  play,
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        paged
-                            ? l10n.autoscrollPerPage(seconds)
-                            : l10n.autoscrollPerScreen(seconds),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: EncoreText.sans(
-                          size: TextSize.subhead,
-                          weight: FontWeight.w500,
-                        ),
-                      ),
-                      // The ring around play already says this aloud.
-                      if (timed)
-                        ExcludeSemantics(
-                          child: ValueListenableBuilder(
-                            valueListenable: countdown,
-                            builder: (context, c, _) => Text(
-                              l10n.autoscrollNextPageIn(c.left),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: EncoreText.sans(
-                                size: TextSize.caption,
-                                color: EncoreColors.textTertiary,
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                // Beside the countdown, away from the speed: this "+" adds
-                // time.
-                if (timed) ...[
-                  const SizedBox(width: 8),
-                  _PillButton(
-                    icon: TablerIcons.clock_plus,
-                    label: l10n.autoscrollAddFive,
-                    tooltip: l10n.autoscrollAddTime,
-                    onTap: onAddTime,
-                  ),
-                ],
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(0, 10, 8, 0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _PillButton(
-                    icon: TablerIcons.chevron_left,
-                    label: l10n.autoscrollSlower,
-                    onTap: onSlower,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _PillButton(
-                    icon: TablerIcons.chevrons_right,
-                    label: l10n.autoscrollFaster,
-                    onTap: onFaster,
-                    iconAfter: true,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if ((move, onMove) case (final move?, final pick?)) ...[
-            Padding(
-              padding: const EdgeInsets.only(top: 14, bottom: 8),
-              child: Text(l10n.autoscrollEachMove, style: heading),
-            ),
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: 8),
-              child: DisplaySegments(
-                labels: [for (final m in ScrollMove.values) m.label(l10n)],
-                flex: [
-                  for (final m in ScrollMove.values) m.fraction == null ? 2 : 1,
-                ],
-                selected: move.index,
-                onSelect: (i) => pick(ScrollMove.values[i]),
-              ),
-            ),
-          ],
-          if (onNext case final tap?)
-            Tap(
-              onTap: tap,
-              radius: 10,
-              child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(0, 10, 8, 0),
+      child: SingleChildScrollView(
+        primary: false,
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 14),
+        child: sideways
+            ? IntrinsicHeight(
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(
-                      child: Text(
-                        l10n.autoscrollContinueNext,
-                        style: EncoreText.sans(size: TextSize.body),
+                    Expanded(child: column(speed)),
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        start: 8,
+                        end: 16,
+                      ),
+                      child: VerticalDivider(
+                        width: 1,
+                        color: EncoreColors.divider,
                       ),
                     ),
-                    EncoreSwitch(value: next, onTap: tap),
+                    Expanded(
+                      child: column([
+                        ...goesOn,
+                        SizedBox(height: goesOn.isEmpty ? 6 : 14),
+                        ...perform,
+                      ]),
+                    ),
                   ],
                 ),
-              ),
-            ),
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(0, 14, 8, 10),
-            child: Divider(height: 1, color: EncoreColors.divider),
-          ),
-          Text(l10n.autoscrollHeadingPerform, style: heading),
-          const SizedBox(height: 8),
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: 8),
-            child: _LockButton(onTap: onLock),
-          ),
-        ],
+              )
+            : column([
+                ...speed,
+                ...goesOn,
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(0, 14, 8, 10),
+                  child: Divider(height: 1, color: EncoreColors.divider),
+                ),
+                ...perform,
+              ]),
       ),
     );
   }

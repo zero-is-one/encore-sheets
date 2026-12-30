@@ -63,12 +63,21 @@ class SetlistEditorScreen extends StatefulWidget {
 /// Window width from which the dropdown and the order sit side by side.
 const _twoPaneWidth = 760.0;
 
+/// The least height the order is laid out in.
+const _paneHeight = 160.0;
+
+/// What a phone's keyboard leaves when it's held sideways.
+bool _short(Size size) => size.height < 240;
+
 class _SetlistEditorScreenState extends State<SetlistEditorScreen> {
   late final _model = SetlistEditorModel(setlist: widget.setlist);
   final _keys = FocusNode(debugLabel: 'setlist editor');
 
   /// The Scores dropdown is open.
   late var _adding = widget.adding || _model.entries.isEmpty;
+
+  /// Something in the Scores dropdown (its search) has the keyboard focus.
+  var _searching = false;
 
   /// The label, folder and notes card is open.
   var _details = false;
@@ -78,7 +87,10 @@ class _SetlistEditorScreenState extends State<SetlistEditorScreen> {
     if (on == _adding) return;
     // Opened afresh, scores go in at the end.
     if (on) _model.moveSpot(_model.entries.length);
-    setState(() => _adding = on);
+    setState(() {
+      _adding = on;
+      _searching = false;
+    });
   }
 
   void _closeDetails() {
@@ -256,15 +268,20 @@ class _SetlistEditorScreenState extends State<SetlistEditorScreen> {
               children: [
                 Column(
                   children: [
-                    EditorTopBar(
-                      model: _model,
-                      adding: _adding,
-                      onAddScores: () => _setAdding(!_adding),
-                      onDetails: () => setState(() => _details = true),
-                      onBack: () => Navigator.of(context).maybePop(),
-                      onShare: () => _close(SetlistEditorAction.share),
-                      onPlay: () => _close(SetlistEditorAction.play),
-                      onDone: () => Navigator.of(context).maybePop(),
+                    // A phone's keyboard, sideways, leaves room for the
+                    // search and its list only without the bar.
+                    Offstage(
+                      offstage: _adding && _searching && _short(c.biggest),
+                      child: EditorTopBar(
+                        model: _model,
+                        adding: _adding,
+                        onAddScores: () => _setAdding(!_adding),
+                        onDetails: () => setState(() => _details = true),
+                        onBack: () => Navigator.of(context).maybePop(),
+                        onShare: () => _close(SetlistEditorAction.share),
+                        onPlay: () => _close(SetlistEditorAction.play),
+                        onDone: () => Navigator.of(context).maybePop(),
+                      ),
                     ),
                     Expanded(child: LayoutBuilder(builder: _body)),
                   ],
@@ -298,10 +315,17 @@ class _SetlistEditorScreenState extends State<SetlistEditorScreen> {
               padding: EdgeInsetsDirectional.only(
                 end: _adding && beside ? panel + gap : 0,
               ),
-              child: RunningOrderPane(
-                model: _model,
-                adding: _adding && beside,
-                onSelect: _keys.requestFocus,
+              // Too short a window (a phone's keyboard) cuts it off below.
+              child: ClipRect(
+                child: OverflowBox(
+                  alignment: Alignment.topCenter,
+                  maxHeight: math.max(_paneHeight, c.maxHeight),
+                  child: RunningOrderPane(
+                    model: _model,
+                    adding: _adding && beside,
+                    onSelect: _keys.requestFocus,
+                  ),
+                ),
               ),
             ),
           ),
@@ -325,7 +349,12 @@ class _SetlistEditorScreenState extends State<SetlistEditorScreen> {
                 padding: EdgeInsets.zero,
                 viewInsets: EdgeInsets.zero,
               ),
-              child: ScorePickerPane(model: _model, beside: beside),
+              child: Focus(
+                canRequestFocus: false,
+                skipTraversal: true,
+                onFocusChange: (on) => setState(() => _searching = on),
+                child: ScorePickerPane(model: _model, beside: beside),
+              ),
             ),
           ),
       ],
@@ -340,13 +369,18 @@ class _SetlistEditorScreenState extends State<SetlistEditorScreen> {
       ),
     ),
     PositionedDirectional(
-      top: EditorTopBar.height - 4,
+      // A phone's keyboard, sideways, leaves room only over the bar.
+      top: _short(size) ? 8 : EditorTopBar.height - 4,
+      bottom: 8,
       start: math.min(
         EditorTopBar.nameStart,
         math.max(12, size.width - DetailsCard.width - 12),
       ),
       width: math.min(DetailsCard.width, size.width - 24),
-      child: DetailsCard(model: _model),
+      child: Align(
+        alignment: AlignmentDirectional.topStart,
+        child: DetailsCard(model: _model),
+      ),
     ),
   ];
 }

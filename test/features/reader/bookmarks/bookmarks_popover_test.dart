@@ -35,6 +35,8 @@ Future<List<int>> _pump(
   int page = 0,
   int id = 0,
   Size size = const Size(1194, 834),
+  double text = 1,
+  Locale locale = const Locale('en'),
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -43,11 +45,17 @@ Future<List<int>> _pump(
   final went = <int>[];
   await tester.pumpWidget(
     LocalizedApp(
+      locale: locale,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(text)),
+        child: child!,
+      ),
       home: Scaffold(
         body: Stack(
           children: [
             PositionedDirectional(
-              end: 96,
+              end: size.width < 600 ? 12 : 96,
               top: 66,
               child: BookmarksPopover(
                 marks: marks,
@@ -384,4 +392,56 @@ void main() {
     expect(find.text('Midnight Special'), findsOneWidget);
     expect(find.text('Shenandoah'), findsNothing);
   });
+
+  testWidgets('fills an upright phone, with a short search hint', (
+    tester,
+  ) async {
+    await _pump(tester, _songbook(), id: _nextId--, size: const Size(360, 740));
+    expect(tester.takeException(), isNull);
+    final panel = tester.getRect(find.byType(BookmarksPopover));
+    expect((panel.left, panel.right), (12, 348));
+    expect(find.text('Search'), findsOneWidget);
+    expect(find.text('28 bookmarks'), findsOneWidget);
+    // Its editor too.
+    await tester.tap(find.byIcon(TablerIcons.dots).first);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byType(BookmarksPopover)).width, 336);
+  });
+
+  testWidgets('a tablet keeps the narrow popover', (tester) async {
+    await _pump(
+      tester,
+      [_b('Rondo', 1)],
+      id: _nextId--,
+      size: const Size(744, 1133),
+    );
+    expect(tester.getSize(find.byType(BookmarksPopover)).width, 340);
+    expect(find.text('Title, composer or page'), findsOneWidget);
+  });
+
+  for (final (language, size) in const [
+    ('hu', Size(320, 640)),
+    ('ar', Size(320, 640)),
+    ('fi', Size(640, 320)),
+  ]) {
+    testWidgets('the buttons fit ${size.width} wide in $language', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        [_b('Rondo', 1)],
+        id: _nextId--,
+        size: size,
+        text: 1.3,
+        locale: Locale(language),
+      );
+      expect(tester.takeException(), isNull);
+      final panel = tester.getRect(find.byType(BookmarksPopover));
+      final import = tester.getRect(find.byIcon(TablerIcons.file_import));
+      final add = tester.getRect(find.byIcon(TablerIcons.bookmark_plus));
+      expect(panel.contains(import.center), isTrue);
+      expect(panel.contains(add.center), isTrue);
+    });
+  }
 }

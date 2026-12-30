@@ -19,7 +19,12 @@ import 'backup_menu_parts.dart';
 /// while everything goes by itself, also when changes wait for Wi-Fi or a
 /// drive; a card with the button that helps when the user has to act.
 class BackupSidebarStatus extends StatelessWidget {
-  const BackupSidebarStatus({this.onTap, this.locked = false, super.key});
+  const BackupSidebarStatus({
+    this.onTap,
+    this.locked = false,
+    this.oneLine = false,
+    super.key,
+  });
 
   /// Opens Backup.
   final VoidCallback? onTap;
@@ -27,6 +32,9 @@ class BackupSidebarStatus extends StatelessWidget {
   /// Restrictions lock Backup: the buttons go through [onTap] too, which
   /// says so.
   final bool locked;
+
+  /// The card is one line too, where there's little height.
+  final bool oneLine;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -60,6 +68,7 @@ class BackupSidebarStatus extends StatelessWidget {
     final places = backup.places;
     if (places.isEmpty) {
       return BackupMenuCard(
+        oneLine: oneLine,
         title: l10n.backupSidebarNone,
         detail: l10n.backupMenuHereNote,
         alert: true,
@@ -93,6 +102,7 @@ class BackupSidebarStatus extends StatelessWidget {
     if (fine.isNotEmpty) return _fine(l10n, fine);
     if (where((p, _) => p.away) case final p?) return _waiting(l10n, p);
     return BackupMenuCard(
+      oneLine: oneLine,
       icon: TablerIcons.device_tablet,
       title: l10n.backupMenuHere,
       detail: l10n.backupMenuHereNote,
@@ -204,6 +214,7 @@ class BackupSidebarStatus extends StatelessWidget {
     }
     final days = p.daysWithout;
     return BackupMenuCard(
+      oneLine: oneLine,
       title: fine == null
           ? problem
           : l10n.backupMenuSavedIn(placeName(l10n, fine)),

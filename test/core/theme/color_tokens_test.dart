@@ -68,7 +68,7 @@ const _literalsLeft = <String, int>{
   'features/import/scan/widgets/scan_photo.dart': 3,
   'features/library/widgets/spotlight.dart': 3,
   'features/logbook/goals/share_progress_card.dart': 1,
-  'features/pages/page_editor_screen.dart': 1,
+  'features/pages/page_editor_body.dart': 1,
   'features/pages/widgets/page_thumb.dart': 4,
   'features/pages/widgets/page_tile.dart': 1,
   'features/reader/annotation/ink/ink_lasso.dart': 1,
