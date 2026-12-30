@@ -20,6 +20,8 @@ https://encoresheets.com.
 - `help.html`: common questions and how to get in touch.
 - `privacy.html`: the privacy policy.
 - `terms.html`: the terms of service.
+- `404.html`: for addresses that don't exist. Its links start with `/`, as it
+  shows at any depth.
 
 `images/` has the home page's screenshots, drawn from the app's own screens
 with a made-up library. After the reader's toolbar or the Setlists menu
