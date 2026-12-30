@@ -24,8 +24,8 @@ import 'top_bar_button.dart';
 /// same in portrait and landscape ([TopBarButton]). The button whose popover
 /// is open turns amber, with a line under it. Sliding a finger across the
 /// library buttons opens each one's popover in turn.
-/// Too narrow for four icons a side ([folds]), Search and Import move into
-/// the More menu.
+/// Too narrow for four icons a side beside a title ([stacks]), the title has
+/// a line of its own above the buttons.
 ///
 /// With no [score] (an empty library) the title is left out and every
 /// button but Import is dimmed and does nothing.
@@ -79,22 +79,29 @@ class ReaderTopBar extends StatelessWidget {
   static const _titleGap = 16.0;
   static const _narrowTitleGap = 8.0;
 
-  /// Below this share of width a side can't hold four buttons (plus slack):
-  /// Search and Import fold into the More menu.
+  /// Below this share of width a side can't hold four buttons (plus slack)
+  /// and leave the title room.
   static const _fourButtons = 4 * _narrowWidth + 4;
 
-  /// Whether a bar [width] px wide (inside its padding) folds Search and
-  /// Import into the More menu.
-  static bool _foldsAt(double width) => width * _sideShare < _fourButtons;
+  /// Stacked, the row of eight buttons under the title, and the padding at
+  /// its ends.
+  static const _stackedRow = 52.0;
+  static const _stackedPadding = 4.0;
 
-  /// Whether the top bar on this screen folds Search and Import into the
-  /// More menu (a narrow window, or a phone-sized portrait).
-  static bool folds(BuildContext context) {
+  /// Whether the title has its own line above the buttons on this screen (a
+  /// narrow window, or a phone held upright).
+  static bool stacks(BuildContext context) {
     final padding = MediaQuery.paddingOf(context);
-    return _foldsAt(
-      MediaQuery.sizeOf(context).width - padding.horizontal - 2 * _padding,
-    );
+    final width =
+        MediaQuery.sizeOf(context).width - padding.horizontal - 2 * _padding;
+    return width * _sideShare < _fourButtons;
   }
+
+  /// How high the bar with a score is on this screen, without the tab bar
+  /// and the safe area above it.
+  static double heightIn(BuildContext context) => stacks(context)
+      ? ReaderTitleBlock.lineHeightIn(context) + _stackedRow
+      : TopBarButton.height;
 
   @override
   Widget build(BuildContext context) {
@@ -120,71 +127,7 @@ class ReaderTopBar extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 ?above,
-                SizedBox(
-                  height: 56,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: _padding),
-                    child: LayoutBuilder(
-                      builder: (context, box) {
-                        final narrow =
-                            box.maxWidth * _sideShare < 4 * _buttonWidth;
-                        final width = narrow
-                            // Never folded without a score: all eight fit.
-                            ? math.min(_narrowWidth, box.maxWidth / 8)
-                            : _buttonWidth;
-                        // The empty library keeps Import: it points there.
-                        final fold = score != null && _foldsAt(box.maxWidth);
-                        return Row(
-                          children: [
-                            // Sliding across these opens each one's menu.
-                            DragOpenGroup<ReaderPop>(
-                              open: openPop,
-                              // Sliding past a locked Import isn't asking
-                              // for it: only a tap asks for the passcode.
-                              onToggle: (pop) {
-                                if (pop != ReaderPop.import ||
-                                    !Restrictions.shared.locksTool(
-                                      LockedTool.import,
-                                    )) {
-                                  onPop(pop);
-                                }
-                              },
-                              child: _side(_places(context, width, fold: fold)),
-                            ),
-                            // The title is centered in what's left.
-                            Expanded(
-                              child: Padding(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: narrow
-                                      ? _narrowTitleGap
-                                      : _titleGap,
-                                ),
-                                child: Center(
-                                  child: ConstrainedBox(
-                                    constraints: const BoxConstraints(
-                                      maxWidth: 420,
-                                    ),
-                                    child: switch (score) {
-                                      final score? => ReaderTitleBlock(
-                                        score: score,
-                                        setlist: setlist,
-                                        setlistSlot: setlistSlot,
-                                        openPop: openPop,
-                                        onPop: onPop,
-                                      ),
-                                      null => const SizedBox.shrink(),
-                                    },
-                                  ),
-                                ),
-                              ),
-                            ),
-                            _side(_tools(context, width)),
-                          ],
-                        );
-                      },
-                    ),
-                  ),
-                ),
+                if (stacks(context)) ..._stacked(context) else _oneRow(),
               ],
             ),
           ),
@@ -192,6 +135,108 @@ class ReaderTopBar extends StatelessWidget {
       ),
     );
   }
+
+  /// The title between the library's buttons and the score's.
+  Widget _oneRow() => SizedBox(
+    height: TopBarButton.height,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: _padding),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final narrow = box.maxWidth * _sideShare < 4 * _buttonWidth;
+          final width = narrow ? _narrowWidth : _buttonWidth;
+          return Row(
+            children: [
+              _library(context, width),
+              // The title is centered in what's left.
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: narrow ? _narrowTitleGap : _titleGap,
+                  ),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 420),
+                      child: _title(),
+                    ),
+                  ),
+                ),
+              ),
+              _side(_tools(context, width)),
+            ],
+          );
+        },
+      ),
+    ),
+  );
+
+  /// The title on a line of its own, then all eight buttons, a thin line
+  /// between the library's and the score's. Without a score there's only
+  /// the row of buttons, as high as a bar with one row.
+  List<Widget> _stacked(BuildContext context) => [
+    if (score != null)
+      SizedBox(
+        height: ReaderTitleBlock.lineHeightIn(context),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: _padding),
+          child: Center(child: _title(ownLine: true)),
+        ),
+      ),
+    SizedBox(
+      height: score == null ? TopBarButton.height : _stackedRow,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: _stackedPadding),
+        child: LayoutBuilder(
+          builder: (context, box) {
+            // The divider keeps a pixel between eight that just fit.
+            final width = math.min(_buttonWidth, (box.maxWidth - 1) / 8);
+            return Row(
+              children: [
+                _library(context, width),
+                Expanded(
+                  child: Center(
+                    child: SizedBox(
+                      width: 1,
+                      height: 20,
+                      child: ColoredBox(color: EncoreColors.border),
+                    ),
+                  ),
+                ),
+                _side(_tools(context, width)),
+              ],
+            );
+          },
+        ),
+      ),
+    ),
+  ];
+
+  Widget _title({bool ownLine = false}) => switch (score) {
+    final score? => ReaderTitleBlock(
+      score: score,
+      setlist: setlist,
+      setlistSlot: setlistSlot,
+      openPop: openPop,
+      onPop: onPop,
+      ownLine: ownLine,
+    ),
+    null => const SizedBox.shrink(),
+  };
+
+  /// The library's buttons. Sliding across them opens each one's menu.
+  Widget _library(BuildContext context, double width) =>
+      DragOpenGroup<ReaderPop>(
+        open: openPop,
+        // Sliding past a locked Import isn't asking for it: only a tap asks
+        // for the passcode.
+        onToggle: (pop) {
+          if (pop != ReaderPop.import ||
+              !Restrictions.shared.locksTool(LockedTool.import)) {
+            onPop(pop);
+          }
+        },
+        child: _side(_places(context, width)),
+      );
 
   /// [button] as it shows without a score: dimmed and inert.
   Widget _needsScore(Widget button) => score == null
@@ -211,13 +256,8 @@ class ReaderTopBar extends StatelessWidget {
         onTap: () => onPop(pop),
       );
 
-  /// The library: Scores, Setlists, Search and Import, all alike. When the
-  /// bar is too narrow ([fold]), Search and Import live in the More menu.
-  List<Widget> _places(
-    BuildContext context,
-    double width, {
-    required bool fold,
-  }) {
+  /// The library: Scores, Setlists, Search and Import, all alike.
+  List<Widget> _places(BuildContext context, double width) {
     final l10n = context.l10n;
     Widget button(IconData icon, String name, ReaderPop pop) =>
         DragOpenTarget<ReaderPop>(
@@ -228,12 +268,11 @@ class ReaderTopBar extends StatelessWidget {
       for (final b in [
         button(TopBarIcons.scores, l10n.toolbarScores, ReaderPop.scores),
         button(TopBarIcons.setlists, l10n.toolbarSetlists, ReaderPop.setlists),
-        if (!fold)
-          button(TopBarIcons.search, l10n.commonSearch, ReaderPop.search),
+        button(TopBarIcons.search, l10n.commonSearch, ReaderPop.search),
       ])
         _needsScore(b),
       // A score window doesn't import: that's the main app's.
-      if (!WindowMode.scoreWindow && !fold)
+      if (!WindowMode.scoreWindow)
         KeyedSubtree(
           key: importKey,
           child: button(

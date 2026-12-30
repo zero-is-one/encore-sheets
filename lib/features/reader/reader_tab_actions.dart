@@ -11,6 +11,13 @@ extension _TabActions on _ReaderScreenState {
   /// How much lower the toolbar's popovers hang for the tab bar.
   double get _tabsHeight => _tabsShown ? ReaderTabBar.height : 0;
 
+  /// The bar's height without the tabs: reflow has a bar of its own.
+  double get _barHeight =>
+      _opts.reflow ? ReflowBar.height : ReaderTopBar.heightIn(context);
+
+  /// Where things hang under the bar and its tabs, below the safe area.
+  double get _underBar => _barHeight + 6 + _tabsHeight;
+
   /// The tabs changed: the bar redraws itself, so the reader builds again
   /// only when the bar appears or goes (the popovers hang lower under it).
   void _tabsChanged() {

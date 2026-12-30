@@ -164,7 +164,7 @@ extension _ToolActions on _ReaderScreenState {
         ),
         insets: EdgeInsets.fromLTRB(
           12 + safe.left,
-          safe.top + (_controls && !performing ? 62 + _tabsHeight : 12),
+          safe.top + (_controls && !performing ? _underBar : 12),
           12 + safe.right,
           safe.bottom + (aboveSeek && !performing ? 76 : 12),
         ),

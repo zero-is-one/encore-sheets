@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,7 +18,8 @@ import 'top_bar_button.dart';
 /// and page count sit under it; in a setlist its name sits above it in
 /// violet ("Spring recital · 2 of 5"), and a violet line as wide as that
 /// name runs along the bar's bottom edge, drawn like an open button's amber
-/// line ([TopBarButton]). The whole block is one tap target opening the
+/// line ([TopBarButton]). On a line of its own above the buttons ([ownLine])
+/// there's no violet line, as the bar's edge is below them. The whole block is one tap target opening the
 /// title dropdown ([ReaderPop.info]): the score, plus its setlist when
 /// reading one.
 class ReaderTitleBlock extends StatelessWidget {
@@ -26,6 +29,7 @@ class ReaderTitleBlock extends StatelessWidget {
     this.setlistSlot = -1,
     required this.openPop,
     required this.onPop,
+    this.ownLine = false,
     super.key,
   });
 
@@ -35,6 +39,10 @@ class ReaderTitleBlock extends StatelessWidget {
   final ReaderPop? openPop;
   final ValueChanged<ReaderPop> onPop;
 
+  /// It has the bar's width to itself, on a line above the buttons
+  /// [lineHeightIn] high.
+  final bool ownLine;
+
   /// The violet line along the bar's bottom edge in a setlist.
   static const lineKey = ValueKey('title-setlist-line');
 
@@ -43,6 +51,19 @@ class ReaderTitleBlock extends StatelessWidget {
 
   /// Space on each side of the text, inside the pressed surface.
   static const _sidePadding = 8.0;
+
+  /// Room above and below the pressed surface on a line of its own.
+  static const _lineInset = 2.0;
+
+  /// How high the title's own line is: more with larger text, which phones
+  /// are often set to.
+  static double lineHeightIn(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final text =
+        scaler.scale(TextSize.footnote) * _eyebrowStyle.height! +
+        scaler.scale(TextSize.title) * _titleStyle.height!;
+    return math.max(44, (text + 2 * _lineInset + 2).ceilToDouble());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -66,7 +87,7 @@ class ReaderTitleBlock extends StatelessWidget {
         button: true,
         hint: tip,
         child: SizedBox(
-          height: TopBarButton.height,
+          height: ownLine ? lineHeightIn(context) : TopBarButton.height,
           child: LayoutBuilder(
             builder: (context, box) => Stack(
               alignment: Alignment.center,
@@ -74,10 +95,14 @@ class ReaderTitleBlock extends StatelessWidget {
                 Padding(
                   // Room above and below the pressed surface, as the
                   // buttons beside it leave for their focus ring.
-                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  padding: EdgeInsets.symmetric(
+                    vertical: ownLine ? _lineInset : 4,
+                  ),
                   child: PressTap(
                     onPress: () => onPop(ReaderPop.info),
-                    minHit: TopBarButton.height,
+                    minHit: ownLine
+                        ? lineHeightIn(context)
+                        : TopBarButton.height,
                     color: open ? EncoreColors.fill : Colors.transparent,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
@@ -93,7 +118,7 @@ class ReaderTitleBlock extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (eyebrow != null)
+                if (eyebrow != null && !ownLine)
                   Positioned(
                     bottom: 0,
                     height: 3,
@@ -189,10 +214,12 @@ class ReaderTitleBlock extends StatelessWidget {
     maxLines: 1,
     overflow: TextOverflow.ellipsis,
     textAlign: TextAlign.center,
-    style: EncoreText.serif(
-      size: TextSize.title,
-      weight: FontWeight.w500,
-      height: 22 / 18,
-    ),
+    style: _titleStyle,
+  );
+
+  static final _titleStyle = EncoreText.serif(
+    size: TextSize.title,
+    weight: FontWeight.w500,
+    height: 22 / 18,
   );
 }

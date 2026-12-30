@@ -118,7 +118,7 @@ extension _EnsembleReader on _ReaderScreenState {
         (_session.performing
             ? 10
             : _controls
-            ? 62 + _tabsHeight
+            ? _underBar
             : 12),
     left: 12,
     right: 12,

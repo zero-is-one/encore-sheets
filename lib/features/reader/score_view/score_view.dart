@@ -17,6 +17,7 @@ import '../reader_gestures.dart';
 import '../reader_models.dart';
 import '../settings/app_prefs.dart';
 import '../settings/general_settings.dart';
+import '../widgets/reader_top_bar.dart';
 import 'finger_taps.dart';
 import 'half_spread.dart';
 import 'hold_ring.dart';

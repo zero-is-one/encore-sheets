@@ -25,6 +25,9 @@ class ReflowBar extends StatefulWidget {
     super.key,
   });
 
+  /// Its height, without the safe area above it.
+  static const height = 56.0;
+
   final String title;
 
   /// The search for systems on the score's pages: its progress shows under
@@ -92,7 +95,7 @@ class _ReflowBarState extends State<ReflowBar> {
           child: SafeArea(
             bottom: false,
             child: SizedBox(
-              height: 56,
+              height: ReflowBar.height,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: LayoutBuilder(

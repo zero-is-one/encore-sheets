@@ -297,7 +297,7 @@ extension _Chrome on _ReaderScreenState {
         ),
       if (_finding)
         Positioned(
-          top: (_controls ? 62 + _tabsHeight : 16) + safe.top,
+          top: (_controls ? _underBar : 16) + safe.top,
           left: 12,
           right: 12,
           child: Center(
@@ -324,7 +324,7 @@ extension _Chrome on _ReaderScreenState {
         Positioned.fill(child: ReaderToast(message: _toast!, large: true))
       else if (_toast != null)
         Positioned(
-          top: 70 + safe.top,
+          top: _barHeight + 14 + safe.top,
           left: 0,
           right: 0,
           child: ReaderToast(message: _toast!),
@@ -341,7 +341,10 @@ extension _Chrome on _ReaderScreenState {
     }
     return ReaderPopoverLayer(
       open: _pop,
-      top: 62 + safeTop + _tabsHeight,
+      // Without a PDF there's no reflow bar, whatever the view.
+      top: document == null
+          ? ReaderTopBar.heightIn(context) + 6 + _tabsHeight + safeTop
+          : _underBar + safeTop,
       at: (
         score: _score,
         setlist: _setlist,
@@ -354,9 +357,6 @@ extension _Chrome on _ReaderScreenState {
       ),
       does: (
         onDismiss: close,
-        onOpenPop: (pop) => pop == ReaderPop.import
-            ? _pickPop(pop)
-            : _setChrome(() => _pop = pop),
         onPickPiece: _pickPiece,
         onGoToPiece: (slot) {
           _pickPiece(slot, controls: _controls);
