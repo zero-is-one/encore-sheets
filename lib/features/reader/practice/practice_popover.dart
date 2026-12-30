@@ -20,7 +20,8 @@ import 'tuner_panel.dart';
 /// button shows ([PracticeTools.selected]); an icon rail on the left
 /// switches tools (and the button with them), with an amber dot on any
 /// other tool that's running. A pin keeps the tool on the page as a small
-/// card, beside any others there ([PinnedTools]).
+/// card, beside any others there ([PinnedTools]). In a short window the
+/// open tool scrolls.
 class PracticePopover extends StatefulWidget {
   const PracticePopover({
     required this.tools,
@@ -88,7 +89,7 @@ class _PracticePopoverState extends State<PracticePopover> with ReopenAware {
                   end: BorderSide(color: EncoreColors.divider),
                 ),
               ),
-              child: _rail(),
+              child: SingleChildScrollView(primary: false, child: _rail()),
             ),
             Expanded(child: _panel()),
           ],
@@ -150,13 +151,18 @@ class _PracticePopoverState extends State<PracticePopover> with ReopenAware {
             ],
           ),
         ),
-        switch (tool) {
-          PracticeTool.metronome => MetronomePanel(metronome: t.metronome),
-          PracticeTool.tuner => TunerPanel(tools: t),
-          PracticeTool.tone => TonePanel(tools: t),
-          PracticeTool.audio => AudioPanel(tools: t),
-          PracticeTool.notes => widget.notes,
-        },
+        Flexible(
+          child: switch (tool) {
+            PracticeTool.metronome => MetronomePanel(metronome: t.metronome),
+            PracticeTool.tuner => SingleChildScrollView(
+              primary: false,
+              child: TunerPanel(tools: t),
+            ),
+            PracticeTool.tone => TonePanel(tools: t),
+            PracticeTool.audio => AudioPanel(tools: t),
+            PracticeTool.notes => widget.notes,
+          },
+        ),
       ],
     );
   }

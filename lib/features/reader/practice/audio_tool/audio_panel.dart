@@ -75,40 +75,42 @@ class _AudioPanelState extends State<AudioPanel> {
           ),
           const SizedBox(height: 8),
         ],
-        ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: room),
-          child: SingleChildScrollView(
-            primary: false,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (_tools.carried != null) ...[
-                  StillPlayingRow(tools: _tools),
-                  const SizedBox(height: 10),
-                ],
-                for (final note in {
-                  if (a.micDenied) l10n.practiceRecorderMicDenied,
-                  for (final v in _tools.track.failed) _failedNote(l10n, v),
-                })
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Text(
-                      note,
-                      textAlign: TextAlign.center,
-                      style: EncoreText.sans(
-                        size: TextSize.caption,
-                        color: EncoreColors.amber,
+        Flexible(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: room),
+            child: SingleChildScrollView(
+              primary: false,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_tools.carried != null) ...[
+                    StillPlayingRow(tools: _tools),
+                    const SizedBox(height: 10),
+                  ],
+                  for (final note in {
+                    if (a.micDenied) l10n.practiceRecorderMicDenied,
+                    for (final v in _tools.track.failed) _failedNote(l10n, v),
+                  })
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        note,
+                        textAlign: TextAlign.center,
+                        style: EncoreText.sans(
+                          size: TextSize.caption,
+                          color: EncoreColors.amber,
+                        ),
                       ),
                     ),
-                  ),
-                if (any)
-                  ..._page(l10n)
-                else
-                  _empty(
-                    audioEditable ? l10n.audioEmpty : l10n.practicePinEmpty,
-                  ),
-              ],
+                  if (any)
+                    ..._page(l10n)
+                  else
+                    _empty(
+                      audioEditable ? l10n.audioEmpty : l10n.practicePinEmpty,
+                    ),
+                ],
+              ),
             ),
           ),
         ),

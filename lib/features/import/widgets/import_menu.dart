@@ -83,21 +83,25 @@ class ImportMenu extends StatelessWidget {
     return FrostedPanel(
       width: side ? 470 : 290,
       padding: EdgeInsets.zero,
-      child: side
-          ? IntrinsicHeight(
-              child: Row(
+      // In a short window it scrolls.
+      child: SingleChildScrollView(
+        primary: false,
+        child: side
+            ? IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: list),
+                    SizedBox(width: 180, child: shelf),
+                  ],
+                ),
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(child: list),
-                  SizedBox(width: 180, child: shelf),
-                ],
+                children: [list, shelf],
               ),
-            )
-          : Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [list, shelf],
-            ),
+      ),
     );
   }
 

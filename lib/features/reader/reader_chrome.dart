@@ -88,38 +88,9 @@ extension _Chrome on _ReaderScreenState {
         (_controls || _prefs.alwaysShowSeek);
     final l10n = context.l10n;
 
-    return [
-      _connectionNotice(safe),
-      if (!_annotating && !editing)
-        Positioned.fill(
-          key: const ValueKey('pinned-tools'),
-          child: _pinnedTools(document, safe, aboveSeek: showSeek),
-        ),
-      SlideInControls(
-        visible: _controls && !_annotating && !editing && !_session.performing,
-        from: const Offset(0, -1),
-        top: 0,
-        // Keep the outgoing bar for its slide, then stop building its
-        // buttons and title on each piece change until it is visible.
-        builder: (_) => _opts.reflow
-            ? _reflowBar()
-            : ReaderTopBar(
-                score: _score,
-                setlist: _setlist,
-                setlistSlot: _pieceSlot,
-                openPop: _pop,
-                onPop: _pickPop,
-                onAnnotate: () => _onTool(ReaderTool.annotate),
-                metronome: _practice.metronome,
-                tools: _practice,
-                above: _tabBar(),
-              ),
-      ),
-      // Always there, so popovers opened once stay built between opens.
-      Positioned.fill(
-        key: const ValueKey('reader-popovers'),
-        child: _popovers(document, safe.top),
-      ),
+    // Along the bottom of the page. An open popover may reach down over
+    // them, never they over it.
+    final under = [
       SlideInControls(
         key: const ValueKey('reader-seek-controls'),
         visible: showSeek && !_session.performing,
@@ -217,6 +188,40 @@ extension _Chrome on _ReaderScreenState {
               child: back,
             ),
           ),
+    ];
+
+    return [
+      _connectionNotice(safe),
+      if (!_annotating && !editing)
+        Positioned.fill(
+          key: const ValueKey('pinned-tools'),
+          child: _pinnedTools(document, safe, aboveSeek: showSeek),
+        ),
+      SlideInControls(
+        visible: _controls && !_annotating && !editing && !_session.performing,
+        from: const Offset(0, -1),
+        top: 0,
+        // Keep the outgoing bar for its slide, then stop building its
+        // buttons and title on each piece change until it is visible.
+        builder: (_) => _opts.reflow
+            ? _reflowBar()
+            : ReaderTopBar(
+                score: _score,
+                setlist: _setlist,
+                setlistSlot: _pieceSlot,
+                openPop: _pop,
+                onPop: _pickPop,
+                onAnnotate: () => _onTool(ReaderTool.annotate),
+                metronome: _practice.metronome,
+                tools: _practice,
+                above: _tabBar(),
+              ),
+      ),
+      // Always there, so popovers opened once stay built between opens.
+      Positioned.fill(
+        key: const ValueKey('reader-popovers'),
+        child: _popovers(document, safe.top, under: under),
+      ),
       // The Buttons editor: its bar, and the menu or card beside a tap.
       // While a tap places a jump's landing they fold into the placing bar
       // at the top, out of the page's way, and come back once it's placed.
@@ -332,7 +337,11 @@ extension _Chrome on _ReaderScreenState {
     ];
   }
 
-  Widget _popovers(PdfDocument? document, double safeTop) {
+  Widget _popovers(
+    PdfDocument? document,
+    double safeTop, {
+    List<Widget> under = const [],
+  }) {
     // Like opening one, shutting it builds only the controls.
     void close() => _closePop();
     // Whatever holds it up builds this again as it goes.
@@ -345,6 +354,7 @@ extension _Chrome on _ReaderScreenState {
       top: document == null
           ? ReaderTopBar.heightIn(context) + 6 + _tabsHeight + safeTop
           : _underBar + safeTop,
+      under: under,
       at: (
         score: _score,
         setlist: _setlist,
