@@ -42,6 +42,9 @@ final class ScoreLink extends EncoreLink {
   /// The score's uid, or (older links) its library id.
   final String id;
 
+  /// `encore://score/<id>`.
+  Uri get uri => Uri(scheme: 'encore', host: 'score', pathSegments: [id]);
+
   @override
   bool operator ==(Object other) => other is ScoreLink && other.id == id;
 

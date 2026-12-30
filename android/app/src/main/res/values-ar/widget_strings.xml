@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit. -->
 <resources>
-    <string name="widget_setlist_name">قائمة عزف اليوم</string>
-    <string name="widget_setlist_description">آخر قائمة عزف فتحتها. انقر قطعة لفتحها فيها.</string>
-    <string name="widget_setlist_none">افتح قائمة عزف في Encore Sheets لتظهر هنا. انقر لاختيار واحدة.</string>
+    <string name="widget_recent_name">المعزوفة مؤخرًا</string>
+    <string name="widget_recent_description">النوتات وقوائم العزف التي فتحتها مؤخرًا. انقر إحداها للمتابعة.</string>
+    <string name="widget_recent_none">افتح نوتة أو قائمة عزف في Encore Sheets لتظهر هنا.</string>
+    <string name="widget_recent_scores">النوتات الأخيرة</string>
+    <string name="widget_recent_setlists">قوائم العزف الأخيرة</string>
 </resources>

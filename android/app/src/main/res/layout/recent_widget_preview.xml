@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget picker's picture of the widget (Android 12 on), with sample
+     names that are the same in any language. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/WidgetRoot">
+
+    <LinearLayout style="@style/WidgetColumn">
+
+        <TextView
+            style="@style/WidgetHeading"
+            android:text="@string/widget_recent_scores" />
+
+        <LinearLayout style="@style/WidgetRow">
+
+            <LinearLayout style="@style/WidgetTexts">
+
+                <TextView
+                    style="@style/WidgetRowTitle"
+                    android:text="Clair de lune"
+                    tools:ignore="HardcodedText" />
+
+                <TextView
+                    style="@style/WidgetRowSub"
+                    android:text="Debussy"
+                    tools:ignore="HardcodedText" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout style="@style/WidgetRow">
+
+            <LinearLayout style="@style/WidgetTexts">
+
+                <TextView
+                    style="@style/WidgetRowTitle"
+                    android:text="Canon in D"
+                    tools:ignore="HardcodedText" />
+
+                <TextView
+                    style="@style/WidgetRowSub"
+                    android:text="Pachelbel"
+                    tools:ignore="HardcodedText" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout style="@style/WidgetRow">
+
+            <LinearLayout style="@style/WidgetTexts">
+
+                <TextView
+                    style="@style/WidgetRowTitle"
+                    android:text="Ave Maria"
+                    tools:ignore="HardcodedText" />
+
+                <TextView
+                    style="@style/WidgetRowSub"
+                    android:text="Schubert"
+                    tools:ignore="HardcodedText" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <FrameLayout style="@style/WidgetDivider" />
+
+    <LinearLayout style="@style/WidgetColumn">
+
+        <TextView
+            style="@style/WidgetHeading"
+            android:text="@string/widget_recent_setlists" />
+
+        <LinearLayout style="@style/WidgetRow">
+
+            <ImageView style="@style/WidgetTile" />
+
+            <LinearLayout style="@style/WidgetTexts">
+
+                <TextView
+                    style="@style/WidgetRowTitle"
+                    android:text="Bach"
+                    tools:ignore="HardcodedText" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout style="@style/WidgetRow">
+
+            <ImageView style="@style/WidgetTile" />
+
+            <LinearLayout style="@style/WidgetTexts">
+
+                <TextView
+                    style="@style/WidgetRowTitle"
+                    android:text="Jazz"
+                    tools:ignore="HardcodedText" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout style="@style/WidgetRow">
+
+            <ImageView style="@style/WidgetTile" />
+
+            <LinearLayout style="@style/WidgetTexts">
+
+                <TextView
+                    style="@style/WidgetRowTitle"
+                    android:text="Mozart"
+                    tools:ignore="HardcodedText" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

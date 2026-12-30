@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit. -->
 <resources>
-    <string name="widget_setlist_name">Mai setlista</string>
-    <string name="widget_setlist_description">A legutóbb megnyitott setlista. Koppints egy darabra, hogy ott nyíljon meg.</string>
-    <string name="widget_setlist_none">Nyiss meg egy setlistát az Encore Sheetsben, és itt megjelenik. Koppints a választáshoz.</string>
+    <string name="widget_recent_name">Legutóbb játszott</string>
+    <string name="widget_recent_description">A legutóbb megnyitott kották és setlisták. Koppints egyre a folytatáshoz.</string>
+    <string name="widget_recent_none">Nyiss meg egy kottát vagy setlistát az Encore Sheetsben, és itt megjelenik.</string>
+    <string name="widget_recent_scores">Legutóbbi kották</string>
+    <string name="widget_recent_setlists">Legutóbbi setlisták</string>
 </resources>

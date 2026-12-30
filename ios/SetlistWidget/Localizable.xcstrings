@@ -1,470 +1,782 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "widget_setlist_name": {
+    "widget_recent_name": {
       "comment": "Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "قائمة عزف اليوم"
+            "value": "المعزوفة مؤخرًا"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Repertori d’avui"
+            "value": "Tocat recentment"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dnešní setlist"
+            "value": "Nedávno hrané"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dagens setliste"
+            "value": "Senest spillet"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Heutige Setlist"
+            "value": "Zuletzt gespielt"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Σημερινή σετλίστ"
+            "value": "Παίχτηκαν πρόσφατα"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Today’s setlist"
+            "value": "Recently played"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setlist de hoy"
+            "value": "Tocadas recientemente"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Päivän settilista"
+            "value": "Viimeksi soitetut"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setlist du jour"
+            "value": "Joués récemment"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "הסטליסט של היום"
+            "value": "נוגנו לאחרונה"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mai setlista"
+            "value": "Legutóbb játszott"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scaletta di oggi"
+            "value": "Suonati di recente"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "今日のセットリスト"
+            "value": "最近の演奏"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "오늘의 세트리스트"
+            "value": "최근 연주"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dagens settliste"
+            "value": "Nylig spilt"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setlijst van vandaag"
+            "value": "Onlangs gespeeld"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dzisiejsza setlista"
+            "value": "Ostatnio grane"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setlist de hoje"
+            "value": "Tocadas recentemente"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setlistul de azi"
+            "value": "Cântate recent"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сет-лист на сегодня"
+            "value": "Недавно игранные"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dagens setlista"
+            "value": "Senast spelade"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bugünün set listesi"
+            "value": "Son çalınanlar"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сьогоднішній сет-лист"
+            "value": "Нещодавно зіграні"
           }
         },
         "zh": {
           "stringUnit": {
             "state": "translated",
-            "value": "今日曲目单"
+            "value": "最近演奏"
           }
         }
       }
     },
-    "widget_setlist_description": {
+    "widget_recent_description": {
       "comment": "Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "آخر قائمة عزف فتحتها. انقر قطعة لفتحها فيها."
+            "value": "النوتات وقوائم العزف التي فتحتها مؤخرًا. انقر إحداها للمتابعة."
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’últim repertori que has obert. Toca una peça per obrir-la allà."
+            "value": "Les últimes partitures i repertoris que has obert. Toca’n un per continuar."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Naposledy otevřený setlist. Klepnutím na skladbu ji v něm otevřeš."
+            "value": "Naposledy otevřené noty a setlisty. Klepnutím budeš pokračovat."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Den setliste, du senest åbnede. Tryk på et stykke for at åbne den der."
+            "value": "De noder og setlister, du senest åbnede. Tryk på en for at fortsætte."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die zuletzt geöffnete Setlist. Tippe auf ein Stück, um es dort zu öffnen."
+            "value": "Die zuletzt geöffneten Noten und Setlists. Tippe, um weiterzuspielen."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Η σετλίστ που ανοίξατε τελευταία. Πατήστε ένα κομμάτι για να ανοίξει εκεί."
+            "value": "Οι παρτιτούρες και οι σετλίστ που ανοίξατε τελευταία. Πατήστε μία για να συνεχίσετε."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The setlist you opened last. Tap a piece to open it there."
+            "value": "The scores and setlists you opened last. Tap one to carry on."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El último setlist que abriste. Toca una obra para abrirlo en ella."
+            "value": "Las últimas partituras y setlists que abriste. Toca para continuar."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Viimeksi avaamasi settilista. Avaa se tietyn kappaleen kohdalta napauttamalla kappaletta."
+            "value": "Viimeksi avaamasi nuotit ja settilistat. Jatka napauttamalla."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La dernière setlist ouverte. Touchez un morceau pour l’y ouvrir."
+            "value": "Les dernières partitions et setlists ouvertes. Touchez-en une pour continuer."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "הסטליסט האחרון שפתחת. הקשה על יצירה פותחת אותה בסטליסט."
+            "value": "התווים והסטליסטים האחרונים שפתחת. הקשה ממשיכה מאותו מקום."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A legutóbb megnyitott setlista. Koppints egy darabra, hogy ott nyíljon meg."
+            "value": "A legutóbb megnyitott kották és setlisták. Koppints egyre a folytatáshoz."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’ultima scaletta che hai aperto. Tocca un brano per aprirlo da lì."
+            "value": "Gli ultimi spartiti e le ultime scalette che hai aperto. Tocca per continuare."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "最後に開いたセットリストです。曲をタップすると、その曲から開きます。"
+            "value": "最近開いた楽譜とセットリストです。タップすると続きから開きます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "마지막으로 연 세트리스트예요. 곡을 탭하면 그 곡에서 열려요."
+            "value": "최근에 연 악보와 세트리스트예요. 탭하면 이어서 볼 수 있어요."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Settlisten du åpnet sist. Trykk på et stykke for å åpne det der."
+            "value": "Notene og settlistene du åpnet sist. Trykk på en for å fortsette."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De setlijst die je het laatst hebt geopend. Tik op een stuk om het daar te openen."
+            "value": "De bladmuziek en setlijsten die je het laatst hebt geopend. Tik om verder te gaan."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ostatnio otwarta setlista. Dotknij utworu, aby otworzyć go w aplikacji."
+            "value": "Ostatnio otwarte nuty i setlisty. Dotknij, aby kontynuować."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "A última setlist que você abriu. Toque em uma peça para abri-la ali."
+            "value": "As últimas partituras e setlists que você abriu. Toque em uma para continuar."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ultimul setlist deschis. Atinge o piesă ca să o deschizi de acolo."
+            "value": "Ultimele partituri și setlisturi deschise. Atinge una ca să continui."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Последний открытый сет-лист. Коснитесь пьесы, чтобы открыть его на ней."
+            "value": "Ноты и сет-листы, которые вы открывали последними. Коснитесь, чтобы продолжить."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setlistan du öppnade senast. Tryck på ett stycke för att öppna det där."
+            "value": "Noterna och setlistorna du öppnade senast. Tryck på en för att fortsätta."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Son açtığınız set listesi. Bir parçayı orada açmak için dokunun."
+            "value": "En son açtığınız notalar ve set listeleri. Devam etmek için birine dokunun."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сет-лист, який ви відкривали останнім. Торкніться твору, щоб відкрити його там."
+            "value": "Ноти й сет-листи, які ви відкривали останніми. Торкніться, щоб продовжити."
           }
         },
         "zh": {
           "stringUnit": {
             "state": "translated",
-            "value": "你上次打开的曲目单。点按曲目即可从该处打开。"
+            "value": "你最近打开的乐谱和曲目单。点按即可继续。"
           }
         }
       }
     },
-    "widget_setlist_none": {
+    "widget_recent_none": {
       "comment": "Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "افتح قائمة عزف في Encore Sheets لتظهر هنا. انقر لاختيار واحدة."
+            "value": "افتح نوتة أو قائمة عزف في Encore Sheets لتظهر هنا."
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obre un repertori a Encore Sheets i es mostrarà aquí. Toca per triar-ne un."
+            "value": "Obre una partitura o un repertori a Encore Sheets i es mostrarà aquí."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Otevři v Encore Sheets setlist a objeví se tady. Klepnutím si ho vybereš."
+            "value": "Otevři v Encore Sheets noty nebo setlist a objeví se tady."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Åbn en setliste i Encore Sheets, så vises den her. Tryk for at vælge en."
+            "value": "Åbn en node eller setliste i Encore Sheets, så vises den her."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne eine Setlist in Encore Sheets, dann erscheint sie hier. Tippe, um eine zu wählen."
+            "value": "Öffne Noten oder eine Setlist in Encore Sheets, dann erscheinen sie hier."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ανοίξτε μια σετλίστ στο Encore Sheets και θα εμφανιστεί εδώ. Πατήστε για να επιλέξετε."
+            "value": "Ανοίξτε μια παρτιτούρα ή σετλίστ στο Encore Sheets και θα εμφανιστεί εδώ."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open a setlist in Encore Sheets and it shows up here. Tap to choose one."
+            "value": "Open a score or setlist in Encore Sheets and it shows up here."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre un setlist en Encore Sheets y aparecerá aquí. Toca para elegir uno."
+            "value": "Abre una partitura o un setlist en Encore Sheets y aparecerá aquí."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avaa settilista Encore Sheetsissä, niin se näkyy täällä. Valitse settilista napauttamalla."
+            "value": "Avaa nuotti tai settilista Encore Sheetsissä, niin se näkyy täällä."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrez une setlist dans Encore Sheets et elle apparaîtra ici. Touchez pour en choisir une."
+            "value": "Ouvrez une partition ou une setlist dans Encore Sheets et elle apparaîtra ici."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "סטליסט שייפתח ב־Encore Sheets יופיע כאן. הקשה לבחירת סטליסט."
+            "value": "תווים או סטליסט שייפתחו ב־Encore Sheets יופיעו כאן."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nyiss meg egy setlistát az Encore Sheetsben, és itt megjelenik. Koppints a választáshoz."
+            "value": "Nyiss meg egy kottát vagy setlistát az Encore Sheetsben, és itt megjelenik."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apri una scaletta in Encore Sheets e apparirà qui. Tocca per sceglierne una."
+            "value": "Apri uno spartito o una scaletta in Encore Sheets e apparirà qui."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Encore Sheets でセットリストを開くと、ここに表示されます。タップして選択してください。"
+            "value": "Encore Sheets で楽譜やセットリストを開くと、ここに表示されます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Encore Sheets에서 세트리스트를 열면 여기에 표시돼요. 탭하여 선택하세요."
+            "value": "Encore Sheets에서 악보나 세트리스트를 열면 여기에 표시돼요."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Åpne en settliste i Encore Sheets, så vises den her. Trykk for å velge en."
+            "value": "Åpne en note eller settliste i Encore Sheets, så vises den her."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open een setlijst in Encore Sheets en hij verschijnt hier. Tik om er een te kiezen."
+            "value": "Open bladmuziek of een setlijst in Encore Sheets en die verschijnt hier."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Otwórz setlistę w Encore Sheets, a pojawi się tutaj. Dotknij, aby ją wybrać."
+            "value": "Otwórz nuty lub setlistę w Encore Sheets, a pojawią się tutaj."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abra uma setlist no Encore Sheets e ela aparece aqui. Toque para escolher uma."
+            "value": "Abra uma partitura ou setlist no Encore Sheets e ela aparece aqui."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deschide un setlist în Encore Sheets și va apărea aici. Atinge ca să alegi unul."
+            "value": "Deschide o partitură sau un setlist în Encore Sheets și va apărea aici."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Откройте сет-лист в Encore Sheets, и он появится здесь. Коснитесь, чтобы выбрать."
+            "value": "Откройте ноты или сет-лист в Encore Sheets, и они появятся здесь."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öppna en setlista i Encore Sheets så visas den här. Tryck för att välja en."
+            "value": "Öppna noter eller en setlista i Encore Sheets så visas de här."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Encore Sheets’te bir set listesi açın, burada görünür. Seçmek için dokunun."
+            "value": "Encore Sheets’te bir nota veya set listesi açın, burada görünür."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Відкрийте сет-лист в Encore Sheets, і він з’явиться тут. Торкніться, щоб вибрати."
+            "value": "Відкрийте ноти або сет-лист в Encore Sheets, і вони з’являться тут."
           }
         },
         "zh": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 Encore Sheets 中打开曲目单后，它会显示在这里。点按以选择一个。"
+            "value": "在 Encore Sheets 中打开乐谱或曲目单后，它会显示在这里。"
+          }
+        }
+      }
+    },
+    "widget_recent_scores": {
+      "comment": "Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النوتات الأخيرة"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partitures recents"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nedávné noty"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seneste noder"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuletzt geöffnet"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πρόσφατες παρτιτούρες"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recent scores"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partituras recientes"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viimeksi avatut"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partitions récentes"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "תווים אחרונים"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legutóbbi kották"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spartiti recenti"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近開いた楽譜"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "최근 악보"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nylige noter"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recente bladmuziek"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ostatnie nuty"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partituras recentes"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partituri recente"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Недавние ноты"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senaste noter"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son notalar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нещодавні ноти"
+          }
+        },
+        "zh": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近的乐谱"
+          }
+        }
+      }
+    },
+    "widget_recent_setlists": {
+      "comment": "Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قوائم العزف الأخيرة"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repertoris recents"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nedávné setlisty"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seneste setlister"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzte Setlists"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πρόσφατες σετλίστ"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recent setlists"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setlists recientes"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viimeisimmät settilistat"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setlists récentes"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "סטליסטים אחרונים"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legutóbbi setlisták"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scalette recenti"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近のセットリスト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "최근 세트리스트"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nylige settlister"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recente setlijsten"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ostatnie setlisty"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setlists recentes"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setlisturi recente"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Недавние сет-листы"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senaste setlistor"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son set listeleri"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нещодавні сет-листи"
+          }
+        },
+        "zh": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近的曲目单"
           }
         }
       }

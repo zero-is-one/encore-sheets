@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit. -->
 <resources>
-    <string name="widget_setlist_name">Scaletta di oggi</string>
-    <string name="widget_setlist_description">L’ultima scaletta che hai aperto. Tocca un brano per aprirlo da lì.</string>
-    <string name="widget_setlist_none">Apri una scaletta in Encore Sheets e apparirà qui. Tocca per sceglierne una.</string>
+    <string name="widget_recent_name">Suonati di recente</string>
+    <string name="widget_recent_description">Gli ultimi spartiti e le ultime scalette che hai aperto. Tocca per continuare.</string>
+    <string name="widget_recent_none">Apri uno spartito o una scaletta in Encore Sheets e apparirà qui.</string>
+    <string name="widget_recent_scores">Spartiti recenti</string>
+    <string name="widget_recent_setlists">Scalette recenti</string>
 </resources>

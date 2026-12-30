@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit. -->
 <resources>
-    <string name="widget_setlist_name">Repertori d’avui</string>
-    <string name="widget_setlist_description">L’últim repertori que has obert. Toca una peça per obrir-la allà.</string>
-    <string name="widget_setlist_none">Obre un repertori a Encore Sheets i es mostrarà aquí. Toca per triar-ne un.</string>
+    <string name="widget_recent_name">Tocat recentment</string>
+    <string name="widget_recent_description">Les últimes partitures i repertoris que has obert. Toca’n un per continuar.</string>
+    <string name="widget_recent_none">Obre una partitura o un repertori a Encore Sheets i es mostrarà aquí.</string>
+    <string name="widget_recent_scores">Partitures recents</string>
+    <string name="widget_recent_setlists">Repertoris recents</string>
 </resources>

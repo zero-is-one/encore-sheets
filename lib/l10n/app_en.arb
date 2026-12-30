@@ -3473,11 +3473,11 @@
   },
   "searchRecentScores": "Recent scores",
   "@searchRecentScores": {
-    "description": "Heading in the reader’s search popover above the scores opened most recently (shown before anything is typed)."
+    "description": "Heading in the reader’s search popover above the scores opened most recently (shown before anything is typed), and on the home screen widget 'Recently played'."
   },
   "searchRecentSetlists": "Recent setlists",
   "@searchRecentSetlists": {
-    "description": "Heading in the reader’s search popover above the setlists being played or opened most recently (shown before anything is typed)."
+    "description": "Heading in the reader’s search popover above the setlists being played or opened most recently (shown before anything is typed), and on the home screen widget 'Recently played'."
   },
   "searchNoMatches": "No matches",
   "@searchNoMatches": {
@@ -13635,31 +13635,17 @@
   "@scanPhotosHint": {
     "description": "Scan screen on computers: tip under 'Add photos of your pages'."
   },
-  "widgetSetlistName": "Today’s setlist",
-  "@widgetSetlistName": {
-    "description": "Name of the home screen widget showing the setlist opened last, in the device's widget picker and on the widget until a setlist is opened."
+  "widgetRecentName": "Recently played",
+  "@widgetRecentName": {
+    "description": "Name of the home screen widget listing the scores and setlists opened last, in the device's widget picker."
   },
-  "widgetSetlistDescription": "The setlist you opened last. Tap a piece to open it there.",
-  "@widgetSetlistDescription": {
-    "description": "What the home screen widget 'Today’s setlist' does, under its name in the device's widget picker."
+  "widgetRecentDescription": "The scores and setlists you opened last. Tap one to carry on.",
+  "@widgetRecentDescription": {
+    "description": "What the home screen widget 'Recently played' does, under its name in the device's widget picker."
   },
-  "widgetSetlistNone": "Open a setlist in Encore Sheets and it shows up here. Tap to choose one.",
-  "@widgetSetlistNone": {
-    "description": "On the home screen widget 'Today’s setlist' while no setlist has been opened, or the last one was deleted. Tapping opens the app's list of setlists."
-  },
-  "widgetSetlistEmpty": "No pieces in this setlist yet.",
-  "@widgetSetlistEmpty": {
-    "description": "On the home screen widget 'Today’s setlist', under the setlist's name, when it has no pieces."
-  },
-  "widgetSetlistMore": "{count} more",
-  "@widgetSetlistMore": {
-    "description": "Last line of the home screen widget 'Today’s setlist': how many more pieces the setlist has than fit on the widget. Keep short.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "6"
-      }
-    }
+  "widgetRecentNone": "Open a score or setlist in Encore Sheets and it shows up here.",
+  "@widgetRecentNone": {
+    "description": "On the home screen widget 'Recently played' while no score or setlist has been opened. Tapping opens the app."
   },
   "linksScoreMissing": "That score isn't in this library",
   "@linksScoreMissing": {

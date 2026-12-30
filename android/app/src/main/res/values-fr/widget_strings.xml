@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit. -->
 <resources>
-    <string name="widget_setlist_name">Setlist du jour</string>
-    <string name="widget_setlist_description">La dernière setlist ouverte. Touchez un morceau pour l’y ouvrir.</string>
-    <string name="widget_setlist_none">Ouvrez une setlist dans Encore Sheets et elle apparaîtra ici. Touchez pour en choisir une.</string>
+    <string name="widget_recent_name">Joués récemment</string>
+    <string name="widget_recent_description">Les dernières partitions et setlists ouvertes. Touchez-en une pour continuer.</string>
+    <string name="widget_recent_none">Ouvrez une partition ou une setlist dans Encore Sheets et elle apparaîtra ici.</string>
+    <string name="widget_recent_scores">Partitions récentes</string>
+    <string name="widget_recent_setlists">Setlists récentes</string>
 </resources>

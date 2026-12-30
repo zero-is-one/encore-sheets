@@ -3,9 +3,11 @@
      lib/core/theme/encore_colors.dart. -->
 <resources>
     <color name="widget_background">#FDFCF8</color>
-    <color name="widget_row">#0F15161B</color>
     <color name="widget_text">#15161B</color>
     <color name="widget_quiet">#A615161B</color>
-    <color name="widget_mark">#8F5F00</color>
+    <color name="widget_line">#1F15161B</color>
+    <color name="widget_track">#2415161B</color>
+    <color name="widget_setlist">#6B4FB3</color>
+    <color name="widget_setlist_tile">#216B4FB3</color>
     <color name="widget_ripple">#2915161B</color>
 </resources>

@@ -73,6 +73,13 @@ String setlistSub(BuildContext context, Setlist l) =>
 /// Scores longer than this show how far in they were left as a bar.
 const progressBarPages = 3;
 
+/// The page [s] was left on, from 1; null for a score of one page or one
+/// not read yet.
+int? pageLeftOn(Score s) {
+  final left = ReaderMemory.lastPage[s.id];
+  return left == null || s.pages < 2 ? null : (left + 1).clamp(1, s.pages);
+}
+
 /// A score, setlist, tool or setting in a search list, tinted amber when
 /// [selected] (where Enter goes). A score says the page it was left on
 /// ("Page 3 of 8") and, past [progressBarPages] pages, shows it as a bar.
@@ -198,10 +205,7 @@ class SearchItemRow extends StatelessWidget {
   /// A score's row parts: its composer and the page it was left on, with a
   /// bar for longer scores.
   static _RowParts _score(AppLocalizations l10n, Score s) {
-    final left = ReaderMemory.lastPage[s.id];
-    final page = left == null || s.pages < 2
-        ? null
-        : (left + 1).clamp(1, s.pages);
+    final page = pageLeftOn(s);
     final sub = [
       if (s.composer.isNotEmpty) s.composer,
       if (page != null) l10n.detailsPageOf(page, s.pages),
