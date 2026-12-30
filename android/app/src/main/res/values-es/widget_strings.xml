@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit. -->
 <resources>
-    <string name="widget_setlist_name">Setlist de hoy</string>
-    <string name="widget_setlist_description">El último setlist que abriste. Toca una obra para abrirlo en ella.</string>
-    <string name="widget_setlist_none">Abre un setlist en Encore Sheets y aparecerá aquí. Toca para elegir uno.</string>
+    <string name="widget_recent_name">Tocadas recientemente</string>
+    <string name="widget_recent_description">Las últimas partituras y setlists que abriste. Toca para continuar.</string>
+    <string name="widget_recent_none">Abre una partitura o un setlist en Encore Sheets y aparecerá aquí.</string>
+    <string name="widget_recent_scores">Partituras recientes</string>
+    <string name="widget_recent_setlists">Setlists recientes</string>
 </resources>

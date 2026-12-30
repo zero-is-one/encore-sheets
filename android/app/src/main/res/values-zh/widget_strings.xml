@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit. -->
 <resources>
-    <string name="widget_setlist_name">今日曲目单</string>
-    <string name="widget_setlist_description">你上次打开的曲目单。点按曲目即可从该处打开。</string>
-    <string name="widget_setlist_none">在 Encore Sheets 中打开曲目单后，它会显示在这里。点按以选择一个。</string>
+    <string name="widget_recent_name">最近演奏</string>
+    <string name="widget_recent_description">你最近打开的乐谱和曲目单。点按即可继续。</string>
+    <string name="widget_recent_none">在 Encore Sheets 中打开乐谱或曲目单后，它会显示在这里。</string>
+    <string name="widget_recent_scores">最近的乐谱</string>
+    <string name="widget_recent_setlists">最近的曲目单</string>
 </resources>

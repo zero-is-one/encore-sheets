@@ -2,7 +2,7 @@
 //
 //   fvm dart tool/l10n/build_widget_strings.dart
 //
-// The app sends the widget nearly all its text (setlist_summary.dart). What
+// The app sends the widget nearly all its text (recent_summary.dart). What
 // the system shows by itself, in the device's widget picker and before the
 // app has run, must be in native files:
 //
@@ -16,9 +16,11 @@ import 'dart:io';
 
 /// ARB key → name in the native files.
 const _strings = {
-  'widgetSetlistName': 'widget_setlist_name',
-  'widgetSetlistDescription': 'widget_setlist_description',
-  'widgetSetlistNone': 'widget_setlist_none',
+  'widgetRecentName': 'widget_recent_name',
+  'widgetRecentDescription': 'widget_recent_description',
+  'widgetRecentNone': 'widget_recent_none',
+  'searchRecentScores': 'widget_recent_scores',
+  'searchRecentSetlists': 'widget_recent_setlists',
 };
 
 const _res = 'android/app/src/main/res';

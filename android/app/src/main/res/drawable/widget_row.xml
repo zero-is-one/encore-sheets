@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A row lights up as it's pressed. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
     android:color="@color/widget_ripple">
-    <item>
+    <item android:id="@android:id/mask">
         <shape>
-            <solid android:color="@color/widget_row" />
+            <solid android:color="#FFFFFF" />
             <corners android:radius="9dp" />
         </shape>
     </item>

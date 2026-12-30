@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The home screen widget, Today's setlist (SetlistWidget.kt). The app
+<!-- The home screen widget, Recently played (SetlistWidget.kt). The app
      sends every change, so it never updates on a timer. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:description="@string/widget_setlist_description"
-    android:initialLayout="@layout/setlist_widget"
+    android:description="@string/widget_recent_description"
+    android:initialLayout="@layout/recent_widget"
     android:minHeight="180dp"
     android:minResizeHeight="110dp"
     android:minResizeWidth="180dp"
     android:minWidth="250dp"
-    android:previewLayout="@layout/setlist_widget_preview"
+    android:previewLayout="@layout/recent_widget_preview"
     android:resizeMode="horizontal|vertical"
     android:targetCellHeight="3"
     android:targetCellWidth="4"

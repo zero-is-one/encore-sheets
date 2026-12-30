@@ -10,6 +10,7 @@ import '../../core/unsaved_work.dart';
 import '../../core/widgets/app_toast.dart';
 import '../reader/reader_models.dart';
 import '../reader/reader_screen.dart';
+import '../reader/search/recent_searches.dart';
 import 'encore_link.dart';
 
 /// Opens `encore://` links, on a cold start and while running: a score
@@ -82,6 +83,9 @@ class DeepLinks {
     }
     final target = resolveLink(link, library);
     if (target.score case final score?) {
+      if (target.setlist case final setlist?) {
+        RecentSearches.shared.openedSetlist(setlist.id);
+      }
       // Already reading that piece of the setlist: leave the reader as it
       // is, with its page, markup and metronome.
       if (target.setlist case final setlist?

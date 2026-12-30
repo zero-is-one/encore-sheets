@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit. -->
 <resources>
-    <string name="widget_setlist_name">Päivän settilista</string>
-    <string name="widget_setlist_description">Viimeksi avaamasi settilista. Avaa se tietyn kappaleen kohdalta napauttamalla kappaletta.</string>
-    <string name="widget_setlist_none">Avaa settilista Encore Sheetsissä, niin se näkyy täällä. Valitse settilista napauttamalla.</string>
+    <string name="widget_recent_name">Viimeksi soitetut</string>
+    <string name="widget_recent_description">Viimeksi avaamasi nuotit ja settilistat. Jatka napauttamalla.</string>
+    <string name="widget_recent_none">Avaa nuotti tai settilista Encore Sheetsissä, niin se näkyy täällä.</string>
+    <string name="widget_recent_scores">Viimeksi avatut</string>
+    <string name="widget_recent_setlists">Viimeisimmät settilistat</string>
 </resources>

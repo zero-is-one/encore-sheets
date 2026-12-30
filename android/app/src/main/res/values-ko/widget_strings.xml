@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit. -->
 <resources>
-    <string name="widget_setlist_name">오늘의 세트리스트</string>
-    <string name="widget_setlist_description">마지막으로 연 세트리스트예요. 곡을 탭하면 그 곡에서 열려요.</string>
-    <string name="widget_setlist_none">Encore Sheets에서 세트리스트를 열면 여기에 표시돼요. 탭하여 선택하세요.</string>
+    <string name="widget_recent_name">최근 연주</string>
+    <string name="widget_recent_description">최근에 연 악보와 세트리스트예요. 탭하면 이어서 볼 수 있어요.</string>
+    <string name="widget_recent_none">Encore Sheets에서 악보나 세트리스트를 열면 여기에 표시돼요.</string>
+    <string name="widget_recent_scores">최근 악보</string>
+    <string name="widget_recent_setlists">최근 세트리스트</string>
 </resources>

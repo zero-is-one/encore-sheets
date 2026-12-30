@@ -1,59 +1,60 @@
 import SwiftUI
 import WidgetKit
 
-/// The home screen widget, Today's setlist: the setlist opened last, with as
-/// many of its first pieces as fit. Taps open the app with an encore://
-/// link. In the sizes that can tell apart taps on different pieces (a small
+/// The home screen widget, Recently played: the scores and setlists opened
+/// last, as many as fit. A tap on a row opens the app with an encore://
+/// link. In the sizes that can tell apart taps on different rows (a small
 /// widget is a single button).
 @main
 struct SetlistWidget: Widget {
   var body: some WidgetConfiguration {
-    StaticConfiguration(kind: SetlistSummary.kind, provider: SetlistProvider()) { entry in
+    StaticConfiguration(kind: RecentSummary.kind, provider: RecentProvider()) { entry in
       SetlistWidgetView(summary: entry.summary)
     }
-    .configurationDisplayName(Text("widget_setlist_name"))
-    .description(Text("widget_setlist_description"))
-    .supportedFamilies([.systemMedium, .systemLarge])
+    .configurationDisplayName(Text("widget_recent_name"))
+    .description(Text("widget_recent_description"))
+    .supportedFamilies([.systemMedium, .systemLarge, .systemExtraLarge])
   }
 }
 
-struct SetlistEntry: TimelineEntry {
+struct RecentEntry: TimelineEntry {
   let date: Date
   /// Nil before the app has run.
-  let summary: SetlistSummary?
+  let summary: RecentSummary?
 }
 
-/// The app asks for a new timeline when the setlist changes, so each holds
-/// one entry, for good.
-struct SetlistProvider: TimelineProvider {
-  func placeholder(in context: Context) -> SetlistEntry {
-    SetlistEntry(date: Date(), summary: .sample)
+/// The app asks for a new timeline when what it shows changes, so each
+/// holds one entry, for good.
+struct RecentProvider: TimelineProvider {
+  func placeholder(in context: Context) -> RecentEntry {
+    RecentEntry(date: Date(), summary: .sample)
   }
 
-  func getSnapshot(in context: Context, completion: @escaping (SetlistEntry) -> Void) {
-    let saved = SetlistSummary.load()
-    // The widget gallery: sample pieces rather than an empty widget.
-    let empty = saved?.pieces.isEmpty ?? true
-    let summary = context.isPreview && empty ? SetlistSummary.sample : saved
-    completion(SetlistEntry(date: Date(), summary: summary))
+  func getSnapshot(in context: Context, completion: @escaping (RecentEntry) -> Void) {
+    let saved = RecentSummary.load()
+    // The widget gallery: sample rows rather than an empty widget.
+    let empty = (saved?.scores.isEmpty ?? true) && (saved?.setlists.isEmpty ?? true)
+    let summary = context.isPreview && empty ? RecentSummary.sample : saved
+    completion(RecentEntry(date: Date(), summary: summary))
   }
 
-  func getTimeline(in context: Context, completion: @escaping (Timeline<SetlistEntry>) -> Void) {
-    let entry = SetlistEntry(date: Date(), summary: SetlistSummary.load())
+  func getTimeline(in context: Context, completion: @escaping (Timeline<RecentEntry>) -> Void) {
+    let entry = RecentEntry(date: Date(), summary: RecentSummary.load())
     completion(Timeline(entries: [entry], policy: .never))
   }
 }
 
-extension SetlistSummary {
-  static let setlists = URL(string: "encore://setlists")!
+extension RecentSummary {
+  /// Names that are the same in any language.
+  static let sample = RecentSummary(
+    scoresHeading: NSLocalizedString("widget_recent_scores", comment: ""),
+    setlistsHeading: NSLocalizedString("widget_recent_setlists", comment: ""),
+    scores: [
+      ("Clair de lune", "Debussy"), ("Canon in D", "Pachelbel"), ("Ave Maria", "Schubert"),
+      ("Für Elise", "Beethoven"),
+    ].map { Row(title: $0.0, sub: $0.1, link: setlistsLink) },
+    setlists: ["Bach", "Jazz", "Mozart"].map { Row(title: $0, sub: "", link: setlistsLink) },
+    message: nil)
 
-  /// Pieces whose titles are the same in any language.
-  static let sample = SetlistSummary(
-    title: NSLocalizedString("widget_setlist_name", comment: ""),
-    open: setlists,
-    message: nil,
-    pieces: [("Canon in D", "4:30"), ("Clair de lune", "5:00"), ("Ave Maria", "3:10")].map {
-      Piece(title: $0.0, length: $0.1, link: setlists)
-    },
-    more: ["", "", "", ""])
+  private static let setlistsLink = URL(string: "encore://setlists")!
 }

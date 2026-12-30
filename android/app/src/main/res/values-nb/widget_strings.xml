@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit. -->
 <resources>
-    <string name="widget_setlist_name">Dagens settliste</string>
-    <string name="widget_setlist_description">Settlisten du åpnet sist. Trykk på et stykke for å åpne det der.</string>
-    <string name="widget_setlist_none">Åpne en settliste i Encore Sheets, så vises den her. Trykk for å velge en.</string>
+    <string name="widget_recent_name">Nylig spilt</string>
+    <string name="widget_recent_description">Notene og settlistene du åpnet sist. Trykk på en for å fortsette.</string>
+    <string name="widget_recent_none">Åpne en note eller settliste i Encore Sheets, så vises den her.</string>
+    <string name="widget_recent_scores">Nylige noter</string>
+    <string name="widget_recent_setlists">Nylige settlister</string>
 </resources>

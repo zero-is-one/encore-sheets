@@ -24,7 +24,7 @@ import 'features/backup/places/backup_places.dart';
 import 'features/backup/places/copy_zip.dart';
 import 'features/backup/places/library_restore.dart';
 import 'features/ensemble/shared/shared_scores.dart';
-import 'features/home_widget/setlist_widget.dart';
+import 'features/home_widget/recent_widget.dart';
 import 'features/midi/midi_hub.dart';
 import 'features/present/presenter.dart';
 import 'features/reader/annotation/stamps/stamps.dart';
@@ -135,8 +135,8 @@ void _startServices() {
   PenHover.shared.init();
   // Saves the bookmark and display edits score windows hand over.
   ScoreWindowLink.listen();
-  // The home screen widget, Today's setlist.
-  SetlistWidget.shared.start();
+  // The home screen widget, Recently played.
+  RecentWidget.shared.start();
   // Reads the printed text of scores into the search index, in the
   // background.
   PageTextIndex.start();

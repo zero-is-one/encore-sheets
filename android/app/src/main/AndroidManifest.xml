@@ -200,17 +200,19 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
-        <!-- The home screen widget, Today's setlist. -->
+        <!-- The home screen widget, Recently played. Its class keeps the name
+             of what it once showed: renamed, it would vanish from the home
+             screens it's on. -->
         <receiver
             android:name=".SetlistWidget"
             android:exported="false"
-            android:label="@string/widget_setlist_name">
+            android:label="@string/widget_recent_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/setlist_widget" />
+                android:resource="@xml/recent_widget" />
         </receiver>
         <service
             android:name="com.solusibejo.flutter_dynamic_icon_plus.FlutterDynamicIconPlusService"
