@@ -75,6 +75,7 @@ class ReaderPopoverLayer extends StatefulWidget {
     required this.at,
     required this.does,
     required this.top,
+    this.under = const [],
     super.key,
   });
 
@@ -84,6 +85,10 @@ class ReaderPopoverLayer extends StatefulWidget {
 
   /// Distance from the top of the screen to where the popovers hang.
   final double top;
+
+  /// What stays in use while a popover is open, but never covers it (the
+  /// seek bar, the play card, notices): over the scrim, under the popovers.
+  final List<Widget> under;
 
   @override
   State<ReaderPopoverLayer> createState() => _ReaderPopoverLayerState();
@@ -171,6 +176,10 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
                   : null,
             ),
           ),
+        Positioned.fill(
+          key: const ValueKey('under-popovers'),
+          child: Stack(fit: StackFit.expand, children: widget.under),
+        ),
         for (final pop in ReaderPop.values)
           if (_opens[pop] case final opens?)
             _place(
@@ -201,6 +210,8 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
   /// below the bar, the tools menu down the whole side.
   Widget _place(ReaderPop pop, Widget child) {
     final top = widget.top;
+    // As far down as Practice and Import reach: they scroll beyond that.
+    final bottom = 12 + MediaQuery.paddingOf(context).bottom;
     // One about the score (its bookmarks, its practice tools) starts
     // afresh when a page turn moves on into the next setlist piece; a
     // list keeps its place.
@@ -230,8 +241,10 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
       ReaderPop.import => PositionedDirectional(
         key: key,
         start: 12,
+        end: 0,
         top: top,
-        child: child,
+        bottom: bottom,
+        child: Align(alignment: AlignmentDirectional.topStart, child: child),
       ),
       // In a setlist, centered under the title too, but its frame reaches
       // the screen's right edge for its menus (see ListPopoverPanel).
@@ -258,9 +271,11 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
       ),
       ReaderPop.practice => PositionedDirectional(
         key: key,
+        start: 0,
         end: PracticePopover.endIn(context),
         top: top,
-        child: child,
+        bottom: bottom,
+        child: Align(alignment: AlignmentDirectional.topEnd, child: child),
       ),
       // Full-height side menu over the top bar.
       ReaderPop.tools => PositionedDirectional(

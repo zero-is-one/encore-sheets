@@ -57,7 +57,7 @@ class NotesTabs extends StatelessWidget {
           ),
         ),
         const SizedBox(height: _gap),
-        (onSetlist ? setlist : score)(top + _height + _gap),
+        Flexible(child: (onSetlist ? setlist : score)(top + _height + _gap)),
       ],
     ),
   );
