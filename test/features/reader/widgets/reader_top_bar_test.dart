@@ -23,7 +23,10 @@ Future<List<ReaderPop>> _pump(
   Score? score,
   ReaderPop? openPop,
   double height = 1000,
+  double textScale = 1,
 }) async {
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   tester.view.physicalSize = Size(width, height);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -111,17 +114,53 @@ void main() {
     });
   }
 
-  testWidgets('folds Search and Import away on the narrowest bar', (
-    tester,
-  ) async {
-    await _pump(tester, 360);
-
-    expect(find.byTooltip('Search'), findsNothing);
-    expect(find.byTooltip('Import'), findsNothing);
-    for (final name in ['Scores', 'Setlists', 'Annotate', 'More']) {
-      expect(find.byTooltip(name), findsOneWidget);
+  testWidgets('a phone has the title above all eight buttons', (tester) async {
+    Library.shared = Library.sample();
+    final setlist = sampleSetlists.first;
+    for (final (width, scale) in [
+      (320.0, 1.0),
+      (360.0, 1.0),
+      (390.0, 1.6),
+      (430.0, 1.0),
+      (527.0, 1.0),
+    ]) {
+      for (final list in [null, setlist]) {
+        final opened = await _pump(
+          tester,
+          width,
+          setlist: list,
+          setlistSlot: list == null ? -1 : 1,
+          textScale: scale,
+        );
+        expect(tester.takeException(), isNull);
+        final title = tester.getRect(find.byType(ReaderTitleBlock));
+        final buttons = [
+          for (final name in names) tester.getRect(find.byTooltip(name)),
+        ];
+        for (final b in buttons) {
+          expect(b.top, greaterThanOrEqualTo(title.bottom));
+          expect(b.width, greaterThanOrEqualTo(width < 360 ? 38 : 43));
+          expect(b.size, buttons.first.size);
+        }
+        for (var i = 1; i < buttons.length; i++) {
+          expect(
+            buttons[i].left,
+            greaterThanOrEqualTo(buttons[i - 1].right - 0.01),
+          );
+        }
+        expect(title.center.dx, moreOrLessEquals(width / 2, epsilon: 0.5));
+        // The bar's bottom edge has a border.
+        expect(
+          ReaderTopBar.heightIn(tester.element(find.byType(ReaderTopBar))),
+          buttons.first.bottom,
+        );
+        expect(find.byKey(ReaderTitleBlock.lineKey), findsNothing);
+        await tester.tapAt(title.center);
+        await tester.tap(find.byTooltip('Search'));
+        await tester.tap(find.byTooltip('Import'));
+        expect(opened, [ReaderPop.info, ReaderPop.search, ReaderPop.import]);
+      }
     }
-    expect(tester.takeException(), isNull);
   });
 
   testWidgets('keeps Search and Import where four icons fit', (tester) async {
@@ -163,12 +202,11 @@ void main() {
 
   testWidgets('a long title keeps clear of the buttons', (tester) async {
     final score = sampleScores.first.copyWith(title: 'A long title ' * 10);
-    for (final (width, gap) in [(360.0, 8.0), (530.0, 8.0), (744.0, 16.0)]) {
+    for (final (width, gap) in [(530.0, 8.0), (744.0, 16.0)]) {
       await _pump(tester, width, score: score);
       final title = tester.getRect(find.byType(ReaderTitleBlock));
-      final before = width == 360 ? 'Setlists' : 'Import';
       expect(
-        title.left - tester.getRect(find.byTooltip(before)).right,
+        title.left - tester.getRect(find.byTooltip('Import')).right,
         moreOrLessEquals(gap),
       );
       expect(

@@ -325,7 +325,8 @@ extension _Scroll on ScoreViewState {
   double _pageTop(int page) => _base + _pages.topOf(page);
 
   /// Space above the first page in the list, clear of the top bar.
-  double get _scrollTopPad => 56 + MediaQuery.paddingOf(context).top;
+  double get _scrollTopPad =>
+      ReaderTopBar.heightIn(context) + MediaQuery.paddingOf(context).top;
 
   /// The top bar is out of the way.
   bool get _barsHidden =>

@@ -517,7 +517,7 @@ void main() {
     final layer = tester.widget<ReaderPopoverLayer>(
       find.byType(ReaderPopoverLayer, skipOffstage: false),
     );
-    layer.does.onOpenPop(ReaderPop.practice);
+    await tester.tap(find.byTooltip('Practice tools'));
     await settleReader(tester);
     expect(pop(), ReaderPop.practice);
     layer.at.practice.track.onCue!(3);

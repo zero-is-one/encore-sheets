@@ -299,7 +299,7 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen> {
             importKey: _import,
           ),
         ),
-        if (_target case final target? when !ReaderTopBar.folds(context))
+        if (_target case final target?)
           CustomPaint(painter: SpotlightPainter(hole: target.inflate(6))),
         // Over the bar too: Import, like anywhere outside the menu, closes
         // it.

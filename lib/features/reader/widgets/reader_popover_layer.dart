@@ -23,7 +23,6 @@ import '../setlist_dropdown/setlist_dropdown.dart';
 import '../settings/setting_entries.dart';
 import 'import_popover.dart';
 import 'reader_tools_menu.dart';
-import 'reader_top_bar.dart';
 import 'score_dropdown.dart';
 
 /// What the toolbar popovers need from the reader. `lastPage` is the
@@ -44,7 +43,6 @@ typedef ReaderPopoverContext = ({
 /// page and shuts the popover; `onShowPage` leaves it open.
 typedef ReaderPopoverActions = ({
   VoidCallback onDismiss,
-  ValueChanged<ReaderPop> onOpenPop,
   ValueChanged<int> onPickPiece,
   ValueChanged<int> onGoToPiece,
   ValueChanged<Score> onEditMetadata,
@@ -275,10 +273,6 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
     };
   }
 
-  /// The top bar is too narrow for Search and Import: the tools menu has
-  /// them.
-  bool get _folds => ReaderTopBar.folds(context);
-
   Widget _panel(ReaderPop pop) {
     final at = widget.at;
     final does = widget.does;
@@ -380,11 +374,6 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
         onClose: does.onDismiss,
         onTool: does.onTool,
         onSettings: does.onSettings,
-        // A narrow top bar has no room for Search and Import.
-        onSearch: _folds ? () => does.onOpenPop(ReaderPop.search) : null,
-        onImport: _folds && !WindowMode.scoreWindow
-            ? () => does.onOpenPop(ReaderPop.import)
-            : null,
       ),
     };
   }

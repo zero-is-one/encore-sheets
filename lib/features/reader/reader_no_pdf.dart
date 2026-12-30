@@ -84,7 +84,7 @@ extension _NoPdf on _ReaderScreenState {
               Positioned.fill(child: _popovers(null, safe.top)),
               if (_toast case final message?)
                 Positioned(
-                  top: 70 + safe.top,
+                  top: ReaderTopBar.heightIn(context) + 14 + safe.top,
                   left: 0,
                   right: 0,
                   child: ReaderToast(message: message),

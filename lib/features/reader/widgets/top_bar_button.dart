@@ -5,7 +5,7 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/press_tap.dart';
 
 /// A button of the reader's top bar: an icon ([child]) with no name, which
-/// [tooltip] gives on hover and long-press. It fills the bar's height and is
+/// [tooltip] gives on hover and long-press. It fills its row's height and is
 /// bare at rest. Only while its menu is open ([active]) does it draw a line
 /// along the bar's bottom edge. Acts on press.
 class TopBarButton extends StatelessWidget {
@@ -44,6 +44,7 @@ class TopBarButton extends StatelessWidget {
     message: tooltip,
     child: SizedBox(
       width: width,
+      // At most: a row under the title is lower.
       height: height,
       child: Stack(
         fit: StackFit.expand,
