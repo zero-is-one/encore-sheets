@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tabler's playlist icon (MIT), the app's icon for setlists. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16dp"
+    android:height="16dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M11 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M17 17V4h4M13 5H3M3 9h10M9 13H3"
+        android:strokeWidth="2"
+        android:strokeColor="@color/widget_setlist"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

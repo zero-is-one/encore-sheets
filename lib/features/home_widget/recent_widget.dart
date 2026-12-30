@@ -7,19 +7,21 @@ import 'package:flutter/widgets.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/library/library.dart';
+import '../reader/search/recent_searches.dart';
 import '../reader/settings/app_prefs.dart' show appLanguage;
-import 'setlist_summary.dart';
+import 'recent_summary.dart';
 
-/// Keeps the home screen widget (Today's setlist) up to date: hands the
-/// native side a new [setlistSummary] ("encore/setlist_widget": `show`)
-/// whenever it changes, with the library or the language. The native side
-/// keeps it for while the app is closed, and redraws the widget.
-class SetlistWidget with WidgetsBindingObserver {
-  SetlistWidget();
+/// Keeps the home screen widget (Recently played) up to date: hands the
+/// native side a new [recentSummary] ("encore/recent_widget": `show`)
+/// whenever it changes, with the library, the setlists opened or the
+/// language, and as the app leaves the screen. The native side keeps it for
+/// while the app is closed, and redraws the widget.
+class RecentWidget with WidgetsBindingObserver {
+  RecentWidget();
 
-  static final shared = SetlistWidget();
+  static final shared = RecentWidget();
 
-  static const channel = MethodChannel('encore/setlist_widget');
+  static const channel = MethodChannel('encore/recent_widget');
 
   Library? _library;
   String? _sent;
@@ -33,6 +35,7 @@ class SetlistWidget with WidgetsBindingObserver {
     }
     Library.replaced.addListener(_follow);
     appLanguage.addListener(_changed);
+    RecentSearches.shared.addListener(_changed);
     WidgetsBinding.instance.addObserver(this);
     _follow();
   }
@@ -41,6 +44,7 @@ class SetlistWidget with WidgetsBindingObserver {
   void stop() {
     Library.replaced.removeListener(_follow);
     appLanguage.removeListener(_changed);
+    RecentSearches.shared.removeListener(_changed);
     WidgetsBinding.instance.removeObserver(this);
     _library?.removeListener(_changed);
     _library = null;
@@ -55,6 +59,13 @@ class SetlistWidget with WidgetsBindingObserver {
 
   @override
   void didChangeLocales(List<Locale>? locales) => _changed();
+
+  /// Opening a score and turning its pages tell no one: caught up with as
+  /// the home screen comes into view.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) _changed();
+  }
 
   /// Several changes at once are sent as one.
   void _changed() {
@@ -74,7 +85,11 @@ class SetlistWidget with WidgetsBindingObserver {
           AppLocalizations.supportedLocales,
         );
     final summary = jsonEncode(
-      setlistSummary(Library.shared, lookupAppLocalizations(locale)),
+      recentSummary(
+        Library.shared,
+        lookupAppLocalizations(locale),
+        setlistIds: RecentSearches.shared.setlistIds,
+      ),
     );
     if (summary == _sent) return;
     _sent = summary;

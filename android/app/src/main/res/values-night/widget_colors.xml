@@ -2,9 +2,11 @@
 <!-- The home screen widget on a dark home screen. -->
 <resources>
     <color name="widget_background">#15161B</color>
-    <color name="widget_row">#14FFFFFF</color>
     <color name="widget_text">#DEFFFFFF</color>
     <color name="widget_quiet">#A8FFFFFF</color>
-    <color name="widget_mark">#F5B841</color>
+    <color name="widget_line">#1FFFFFFF</color>
+    <color name="widget_track">#2EFFFFFF</color>
+    <color name="widget_setlist">#B79CFF</color>
+    <color name="widget_setlist_tile">#26B79CFF</color>
     <color name="widget_ripple">#33FFFFFF</color>
 </resources>

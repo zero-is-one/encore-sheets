@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit. -->
 <resources>
-    <string name="widget_setlist_name">Dzisiejsza setlista</string>
-    <string name="widget_setlist_description">Ostatnio otwarta setlista. Dotknij utworu, aby otworzyć go w aplikacji.</string>
-    <string name="widget_setlist_none">Otwórz setlistę w Encore Sheets, a pojawi się tutaj. Dotknij, aby ją wybrać.</string>
+    <string name="widget_recent_name">Ostatnio grane</string>
+    <string name="widget_recent_description">Ostatnio otwarte nuty i setlisty. Dotknij, aby kontynuować.</string>
+    <string name="widget_recent_none">Otwórz nuty lub setlistę w Encore Sheets, a pojawią się tutaj.</string>
+    <string name="widget_recent_scores">Ostatnie nuty</string>
+    <string name="widget_recent_setlists">Ostatnie setlisty</string>
 </resources>

@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit. -->
 <resources>
-    <string name="widget_setlist_name">Bugünün set listesi</string>
-    <string name="widget_setlist_description">Son açtığınız set listesi. Bir parçayı orada açmak için dokunun.</string>
-    <string name="widget_setlist_none">Encore Sheets’te bir set listesi açın, burada görünür. Seçmek için dokunun.</string>
+    <string name="widget_recent_name">Son çalınanlar</string>
+    <string name="widget_recent_description">En son açtığınız notalar ve set listeleri. Devam etmek için birine dokunun.</string>
+    <string name="widget_recent_none">Encore Sheets’te bir nota veya set listesi açın, burada görünür.</string>
+    <string name="widget_recent_scores">Son notalar</string>
+    <string name="widget_recent_setlists">Son set listeleri</string>
 </resources>

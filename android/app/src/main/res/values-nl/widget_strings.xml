@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Written by tool/l10n/build_widget_strings.dart from lib/l10n: don't edit. -->
 <resources>
-    <string name="widget_setlist_name">Setlijst van vandaag</string>
-    <string name="widget_setlist_description">De setlijst die je het laatst hebt geopend. Tik op een stuk om het daar te openen.</string>
-    <string name="widget_setlist_none">Open een setlijst in Encore Sheets en hij verschijnt hier. Tik om er een te kiezen.</string>
+    <string name="widget_recent_name">Onlangs gespeeld</string>
+    <string name="widget_recent_description">De bladmuziek en setlijsten die je het laatst hebt geopend. Tik om verder te gaan.</string>
+    <string name="widget_recent_none">Open bladmuziek of een setlijst in Encore Sheets en die verschijnt hier.</string>
+    <string name="widget_recent_scores">Recente bladmuziek</string>
+    <string name="widget_recent_setlists">Recente setlijsten</string>
 </resources>

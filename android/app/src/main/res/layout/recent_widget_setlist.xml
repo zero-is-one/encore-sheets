@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A setlist on the home screen widget. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_row"
+    style="@style/WidgetRow">
+
+    <ImageView style="@style/WidgetTile" />
+
+    <LinearLayout style="@style/WidgetTexts">
+
+        <TextView
+            android:id="@+id/widget_row_title"
+            style="@style/WidgetRowTitle" />
+
+        <TextView
+            android:id="@+id/widget_row_sub"
+            style="@style/WidgetRowSub" />
+    </LinearLayout>
+</LinearLayout>

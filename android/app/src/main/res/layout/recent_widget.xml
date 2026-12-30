@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The home screen widget, Recently played. As it stands: before the app
+     has sent anything. SetlistWidget.kt fills it in. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    style="@style/WidgetRoot">
+
+    <TextView
+        android:id="@+id/widget_message"
+        style="@style/WidgetMessage"
+        android:text="@string/widget_recent_none" />
+
+    <LinearLayout
+        android:id="@+id/widget_first"
+        style="@style/WidgetColumn" />
+
+    <FrameLayout
+        android:id="@+id/widget_divider"
+        style="@style/WidgetDivider"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/widget_second"
+        style="@style/WidgetColumn"
+        android:visibility="gone" />
+</LinearLayout>

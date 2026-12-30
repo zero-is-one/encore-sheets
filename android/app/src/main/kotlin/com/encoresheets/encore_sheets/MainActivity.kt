@@ -48,7 +48,7 @@ class MainActivity : FlutterActivity() {
         drive = DrivePicker(this, flutterEngine.dartExecutor.binaryMessenger)
         files?.dispose()
         files = FilePicker(this, flutterEngine.dartExecutor.binaryMessenger)
-        // The home screen widget, Today's setlist.
+        // The home screen widget, Recently played.
         SetlistWidget.register(this, flutterEngine.dartExecutor.binaryMessenger)
         penHover = PenHover(flutterEngine.dartExecutor.binaryMessenger)
         // Files opened with, shared to or dropped on the app.

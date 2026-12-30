@@ -37,14 +37,15 @@ A setlist is a running order of scores that plays like one long score.
 - Changes to the setlist take effect while you play, on the page you are on. If you take out the piece you are reading, in the setlist editor or from the score’s details, it stays open until you turn past it; then the setlist goes on without it. The score itself stays in your library.
 - [Share](#pages) a setlist as a PDF with the markings you choose, an **Encore file** another Encore Sheets user can import, a text list or a spreadsheet.
 
-### Today’s setlist on the home screen
+### Recently played on the home screen
 
-On Android tablets, the **Today’s setlist** widget shows the setlist you opened last on your home screen: its first pieces, how long each one is (if its **Duration** is set), and how many more there are.
+On Android tablets, the **Recently played** widget lists the scores and setlists you opened last on your home screen, as [Search](#library) does before you type.
 
 - Touch and hold an empty spot on the home screen, choose **Widgets**, then find Encore Sheets.
-- Tap a piece to open it in the setlist. Tap the setlist’s name to carry on where you left off.
-- Make the widget bigger to see more pieces.
-- It follows your changes when you rename, reorder or delete the setlist. Until you open a setlist, tapping the widget shows your list of setlists.
+- Tap a score to open it on the page you left.
+- Tap a setlist to play it. The one you opened last carries on where you left off; the others start at their first piece.
+- Make the widget bigger to see more. If you only open scores, or only setlists, they get the whole widget.
+- With more than one library, it shows what you opened in the library you're using.
 
 ### Folders and order
 
