@@ -26,6 +26,7 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../../test/flutter_test_config.dart' as fonts;
 import 'devices.dart';
+import 'framing.dart';
 import 'sample_library.dart';
 import 'shots.dart';
 import 'stand_ins.dart';
@@ -62,6 +63,12 @@ void _writeOverview() {
     'figure{display:inline-block;margin:4px;vertical-align:top}'
     'img{height:360px}figcaption{max-width:240px}</style>',
   );
+  if (File(_featureGraphic).existsSync()) {
+    html.write(
+      '<h2>android: feature graphic (1024 × 500)</h2>'
+      '<img src="../../$_featureGraphic">',
+    );
+  }
   devices.forEach((group, list) {
     for (final d in list) {
       final size = '${d.pixels.width.toInt()} × ${d.pixels.height.toInt()}';
@@ -113,21 +120,52 @@ Widget _home(Shot shot, Size size) {
   );
 }
 
+/// Draws [shot] on [device] into its file: for the stores, in a frame with
+/// its title, so without room for a status bar.
 Future<void> _draw(
   WidgetTester tester,
+  String group,
   Device device,
   Shot shot,
-  File file,
-) async {
-  tester.view.physicalSize = device.pixels;
-  tester.view.devicePixelRatio = device.ratio;
-  final padding = FakeViewPadding(
-    top: device.top * device.ratio,
-    bottom: device.bottom * device.ratio,
+) {
+  final file = File(device.pathOf(group, shot));
+  if (device.website) {
+    return _capture(tester, device.pixels, device.ratio, shot, file);
+  }
+  final frame = TitledFrame(
+    device.pixels,
+    titleLines: device.pixels.width > device.pixels.height ? 1 : 2,
   );
-  tester.view.padding = padding;
-  tester.view.viewPadding = padding;
+  return _capture(
+    tester,
+    frame.screen,
+    device.ratio * frame.scale * shot.zoom,
+    shot,
+    file,
+    finish: (app) => frame.draw(app, shot.title),
+    size: device.pixels,
+  );
+}
+
+/// The app at [pixels], as [finish] makes it into the picture of [size].
+Future<void> _capture(
+  WidgetTester tester,
+  Size pixels,
+  double ratio,
+  Shot shot,
+  File file, {
+  ui.Image Function(ui.Image app)? finish,
+  Size? size,
+}) async {
+  tester.view.physicalSize = pixels;
+  tester.view.devicePixelRatio = ratio;
   addTearDown(tester.view.reset);
+  // The reader builds its menus once nothing moves, and until then asks again
+  // and again: forever, in a test's time. Let it build them at once.
+  tester.binding.schedulingStrategy = ({
+    required priority,
+    required scheduler,
+  }) => true;
   await resetStandIns();
   ReaderMemory.lastPage.clear();
   _onWifi();
@@ -158,7 +196,7 @@ Future<void> _draw(
         locale: const Locale('en'),
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: _home(shot, device.pixels / device.ratio),
+        home: _home(shot, pixels / ratio),
       ),
     ),
   );
@@ -168,11 +206,12 @@ Future<void> _draw(
   await tester.runAsync(() async {
     final boundary =
         key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-    final image = await boundary.toImage(pixelRatio: device.ratio);
+    final app = await boundary.toImage(pixelRatio: ratio);
+    final image = finish?.call(app) ?? app;
     // The stores refuse a picture that is even one pixel off.
     expect(
       Size(image.width.toDouble(), image.height.toDouble()),
-      device.pixels,
+      size ?? pixels,
     );
     final rgba = await image.toByteData();
     file
@@ -182,6 +221,19 @@ Future<void> _draw(
   await tester.pumpWidget(const SizedBox());
   await tester.pump(const Duration(seconds: 10));
 }
+
+/// Google Play's banner, over the marked-up score.
+Future<void> _drawFeatureGraphic(WidgetTester tester) => _capture(
+  tester,
+  FeatureGraphic.screen,
+  FeatureGraphic.ratio,
+  storeShots.firstWhere((s) => s.name == '03-annotate'),
+  File(_featureGraphic),
+  finish: FeatureGraphic.draw,
+  size: FeatureGraphic.size,
+);
+
+const _featureGraphic = '$screenshotsFolder/android/feature-graphic.png';
 
 void main() {
   setUpAll(() async {
@@ -196,6 +248,17 @@ void main() {
   });
   tearDownAll(_writeOverview);
 
+  testWidgets('android feature-graphic', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    debugDisableShadows = false;
+    try {
+      await _drawFeatureGraphic(tester);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+      debugDisableShadows = true;
+    }
+  });
+
   devices.forEach((group, list) {
     for (final device in list) {
       for (final shot in device.shots) {
@@ -203,7 +266,7 @@ void main() {
           debugDefaultTargetPlatformOverride = device.platform;
           debugDisableShadows = false;
           try {
-            await _draw(tester, device, shot, File(device.pathOf(group, shot)));
+            await _draw(tester, group, device, shot);
           } finally {
             debugDefaultTargetPlatformOverride = null;
             debugDisableShadows = true;

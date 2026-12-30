@@ -26,14 +26,14 @@ class Shot {
     this.card,
     this.before,
     this.then,
+    this.zoom = 1,
     this.android = true,
   });
 
   /// The file's name. The number is its place in the store.
   final String name;
 
-  /// What the picture is there to say: its caption in the stores, once
-  /// captions are drawn on (see the README). Shown on the overview page.
+  /// What the picture is there to say: drawn above the app in the stores.
   final String title;
 
   /// The reader's menu that is open.
@@ -48,6 +48,9 @@ class Shot {
   /// Run before the app is drawn.
   final void Function()? before;
   final Future<void> Function(WidgetTester tester)? then;
+
+  /// Below 1, more of the app fits, smaller.
+  final double zoom;
 
   /// Taken for Google Play too, which takes eight at most.
   final bool android;
@@ -85,6 +88,8 @@ final storeShots = [
     '06-practice',
     'Practice with built-in musical tools',
     pop: ReaderPop.practice,
+    // All of the metronome, clear of the seek bar.
+    zoom: 0.8,
   ),
   const Shot(
     '07-ensemble',
@@ -127,7 +132,7 @@ Future<void> _reflow(WidgetTester tester) async {
   for (final mode in DisplayModes.all) {
     mode.options
       ..view = ViewMode.reflow
-      ..reflowZoom = mode.uid == DisplayModes.portraitUid ? 2.5 : 1.5;
+      ..reflowZoom = mode.uid == DisplayModes.portraitUid ? 3 : 2.4;
   }
   DisplayModes.changed.value++;
   await settle(tester);

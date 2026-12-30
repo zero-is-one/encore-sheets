@@ -23,6 +23,8 @@ Then open `build/screenshots/index.html` to look them all over.
   in `storeShots` is taken on every store device. The App Store takes ten
   pictures and Google Play eight: `android: false` leaves one out of Play
   (now Ensemble and Backup).
+- `framing.dart`: the frame and title around each store picture, and the
+  feature graphic.
 - `sample_library.dart`: the scores and setlists they show. Keep to old music:
   everyone sees these titles.
 
@@ -32,12 +34,13 @@ Then open `build/screenshots/index.html` to look them all over.
 - **iPhone Duo:** uploading these puts a badge on the App Store page saying the
   app is optimized for it. Apple counts apps built with the iOS 27.1 SDK or
   later, so upload them only once ours is and has been tried there.
-- Google Play also wants a 1024 × 500 feature graphic, which this doesn't make.
+- `android/feature-graphic.png` is the 1024 × 500 banner Google Play asks for:
+  `--name feature` draws only that.
 
-## Titles (captions): not on the pictures yet
+## Titles
 
-Each shot has a title in `shots.dart` (`Shot.title`), such as "Annotate with
-your stylus". For now the pictures are plain app screens, and the titles
-show only under them on the overview page. They can be drawn on later, as a
-headline above each screen: do it in `_draw` in `screenshots_test.dart`, so
-every device gets them, and keep each picture at its exact store size.
+Each store picture has its title (`Shot.title` in `shots.dart`) above the
+app, in a frame. The app is drawn at the size it has in the frame, so it stays
+sharp, and the picture keeps the store's exact size. The website's pictures
+are the plain app. Titles are in English only: a translated store page needs
+its own.

@@ -9,8 +9,6 @@ class Device {
     required this.pixels,
     required this.ratio,
     required this.platform,
-    this.top = 0,
-    this.bottom = 0,
     this.website = false,
     this.file,
   });
@@ -25,9 +23,6 @@ class Device {
   final double ratio;
 
   final TargetPlatform platform;
-
-  /// What the status bar and home bar take, in points.
-  final double top, bottom;
 
   /// Takes the website's pictures, not the stores'.
   final bool website;
@@ -76,32 +71,26 @@ const devices = <String, List<Device>>{
       pixels: Size(2752, 2064),
       ratio: 2,
       platform: TargetPlatform.iOS,
-      bottom: 20,
     ),
     Device(
       'iphone-6.3',
       pixels: Size(1206, 2622),
       ratio: 3,
       platform: TargetPlatform.iOS,
-      top: 62,
-      bottom: 34,
     ),
     Device(
       'iphone-6.9',
       pixels: Size(1320, 2868),
       ratio: 3,
       platform: TargetPlatform.iOS,
-      top: 62,
-      bottom: 34,
     ),
-    // The inner display. Its ratio and home bar are guesses: Apple gives only
+    // The inner display. Its ratio is a guess: Apple gives only
     // the pixels. See the README before uploading these.
     Device(
       'iphone-duo',
       pixels: Size(2853, 2007),
       ratio: 3,
       platform: TargetPlatform.iOS,
-      bottom: 20,
     ),
   ],
   // https://support.google.com/googleplay/android-developer/answer/9866151
@@ -112,24 +101,18 @@ const devices = <String, List<Device>>{
       pixels: Size(1080, 1920),
       ratio: 2.625,
       platform: TargetPlatform.android,
-      top: 24,
-      bottom: 24,
     ),
     Device(
       'tablet-7',
       pixels: Size(1920, 1080),
       ratio: 1.6,
       platform: TargetPlatform.android,
-      top: 24,
-      bottom: 24,
     ),
     Device(
       'tablet-10',
       pixels: Size(2560, 1440),
       ratio: 2,
       platform: TargetPlatform.android,
-      top: 24,
-      bottom: 24,
     ),
   ],
 };
