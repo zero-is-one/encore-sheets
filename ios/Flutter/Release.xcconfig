@@ -1,6 +1,6 @@
 #include "Generated.xcconfig"
 
-// TestFlight builds: .github/workflows/testflight.yml writes Signing.xcconfig
+// TestFlight builds: .github/workflows/release.yml writes Signing.xcconfig
 // (optional) with the distribution certificate and profile.
 #include? "Signing.xcconfig"
 

@@ -1,12 +1,51 @@
-# Test builds for iPad and iPhone
+# Making a release
 
-    gh workflow run testflight.yml -f version=0.9.0-beta.1
+One workflow, **Release** (`.github/workflows/release.yml`), builds every app
+from the newest `main`, all with the same version and build number.
 
-or Actions › **iPad and iPhone test build** › Run workflow. It builds `main`,
-uploads to TestFlight, waits until Apple has accepted the build, then tags
-the commit `v0.9.0-beta.1` as a GitHub pre-release. When Apple rejects a
-build, it emails the reason to the App Store Connect account. For the next build, raise the beta number: Apple
-never takes the same build number twice.
+For an agent asked for a new release:
+
+1. `git fetch origin --tags`, find the last release (`gh release list`) and
+   read what was merged since: `git log <last tag>..origin/main --merges`.
+   If nothing users notice has changed, say so.
+2. Suggest the next version and the notes, and wait for the user to approve
+   both. Start nothing before that.
+   - Version: the next beta of the version being worked on
+     (0.9.0-beta.5 → 0.9.0-beta.6). Once that version is out as a final
+     release, start 0.9.1 when there are only fixes and 0.10.0 when there is
+     something new.
+   - Notes: a few short bullets in plain words about what users will see,
+     with the names the app uses. No internal work, no pull request titles.
+3. Put the approved notes in a file outside the repository and start it:
+
+       gh workflow run release.yml --ref main -f version=0.9.0-beta.6 -F notes=@notes.md
+
+4. When it ends, check the release page has the notes, the `.apk` and the
+   `.exe`, then give the user its link. If it failed, say which part, why,
+   and what has already gone out.
+
+What the workflow does, in order:
+
+1. Builds the Android app, signed with the release key, and the Windows
+   installer, which it also installs, starts and removes again.
+2. Only when both work, builds the iPad and iPhone app, sends it to
+   TestFlight and waits until Apple has accepted it.
+3. Tags the commit and makes a GitHub pre-release with the notes, the `.apk`
+   and the Windows installer.
+
+Not automatic yet: Google Play (the `.aab` is in the run's artifact
+**google-play**, to upload in Play Console), the Mac app, final versions, the
+Microsoft Store and the website.
+
+A pull request that changes the workflow, `windows/` or `android/` runs the
+first step only, and sends nothing.
+
+# iPad and iPhone
+
+When Apple rejects a build, it emails the reason to the App Store Connect
+account. Raise the beta number for the next one: Apple never takes the same
+build number twice. If only the last step failed (the GitHub release), choose
+Re-run failed jobs instead.
 
 When a run ends with "not acquired by Runner", GitHub had no Mac free: start it
 again with `-f runner=macos-26-intel`. From April 2027 Apple only takes builds
@@ -63,9 +102,10 @@ In the Apple Developer account they use:
   `com.encoresheets.encoreSheets.SetlistWidget`;
 - the iCloud container `iCloud.com.encoresheets.encoreSheets`, on the app.
 
-# Android release builds
+# Android
 
-From the repository, with the release key's folder:
+To make a release build yourself, from the repository, with the release key's
+folder:
 
     tool/dev.ps1 build apk --release --build-name=0.9.0 --build-number=90001 --android-project-arg=releaseKey="$HOME\.encore-sheets-signing"
 
@@ -78,10 +118,21 @@ your own devices; Android won't install one over the other.
 The folder holds `encore-release.p12` (alias `encore`) and `password.txt`.
 Keep a backup: Android only takes updates signed with the same key. The
 GitHub Actions secrets `ANDROID_RELEASE_KEYSTORE` (the file, base64) and
-`ANDROID_RELEASE_PASSWORD` hold the same two; no workflow uses them yet.
+`ANDROID_RELEASE_PASSWORD` hold the same two, for the workflow.
 
 The key is registered for `com.encoresheets.encoreSheets` in Play Console ›
 Android developer verification, and Google Play uses it both to check uploads
 and to sign what people install. Its SHA-256 fingerprint:
 
     64:EE:FD:D7:3A:FD:79:FB:32:4E:7D:63:D6:97:0A:EA:C1:F8:E7:B3:C0:6C:1A:11:C2:21:5E:54:FB:7E:80:4E
+
+# Windows
+
+To make the installer yourself, with Inno Setup 6 and Visual Studio:
+
+    tool/dev.ps1 build windows --release --build-name=0.9.0 --build-number=90006
+    tool/windows/installer.ps1 -Version 0.9.0-beta.6
+
+It installs for the current user, without an administrator, and a newer one
+installs over it. It isn't signed, so Windows warns that the publisher is
+unknown. Uninstalling leaves the library.

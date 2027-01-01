@@ -1,0 +1,36 @@
+name: Set up Flutter
+description: Installs the Flutter version in .fvmrc and hides the cloud ids in the log
+inputs:
+  ids:
+    description: The ENCORE_IDS secret, NAME=value lines
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Hide the cloud ids
+      shell: bash
+      env:
+        IDS: ${{ inputs.ids }}
+      run: |
+        # One by one: GitHub only hides the secret as a whole, and the log is
+        # public. The on/off switches are no secret.
+        while IFS= read -r line; do
+          line=${line%$'\r'} value=${line#*=}
+          if [ -n "$value" ] && [ "$value" != true ]; then echo "::add-mask::$value"; fi
+        done <<< "$IDS"
+    - uses: dart-lang/setup-dart@v1
+    - name: Install Flutter
+      shell: bash
+      run: |
+        dart pub global activate fvm
+        if [ "$RUNNER_OS" = Windows ]; then
+          cygpath -w "$LOCALAPPDATA/Pub/Cache/bin" >> "$GITHUB_PATH"
+        else
+          echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
+        fi
+        # The download fails now and then.
+        for try in 1 2 3; do
+          dart pub global run fvm:main install && exit 0
+          sleep 20
+        done
+        exit 1
