@@ -24,9 +24,10 @@ security unlock-keychain -p "$keychain_password" "$keychain"
 security import "$work/cert.p12" -P "$P12_PASSWORD" -f pkcs12 -k "$keychain" \
   -T /usr/bin/codesign
 # Apple's own certificate between ours and its root, which not every Mac has.
+# It fails when it came with ours; find-identity below checks they're valid.
 curl -fsS --retry 3 -o "$work/g2.cer" \
   https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer
-security import "$work/g2.cer" -k "$keychain"
+security import "$work/g2.cer" -k "$keychain" || true
 security set-key-partition-list -S apple-tool:,apple: -s \
   -k "$keychain_password" "$keychain" > /dev/null
 security list-keychains -d user -s "$keychain" login.keychain-db
