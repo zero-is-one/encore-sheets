@@ -1,7 +1,8 @@
 name: Release
 
 # Builds the Android, Windows, Mac, iPad and iPhone apps from one commit,
-# sends the iPad and iPhone one to TestFlight, makes a GitHub pre-release with
+# sends the iPad and iPhone one to TestFlight and the Android one to Google
+# Play's internal testing, makes a GitHub pre-release with
 # the others to download and puts them on the website. Nothing goes out unless
 # every build works, except the Mac one: a release doesn't wait for that.
 # How to make a release, the setup and the secrets: docs/releasing.md.
@@ -376,6 +377,28 @@ jobs:
         run: |
           security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
           rm -rf "$HOME/.appstoreconnect" ios/Flutter/Signing*.xcconfig
+
+  # By itself, so a problem at Google doesn't hold up the release.
+  play:
+    name: Google Play
+    needs: [check, android, ios]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: google-play
+          path: files
+      - name: Send to internal testing
+        env:
+          GOOGLE_PLAY_SERVICE_ACCOUNT: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT }}
+          VERSION: ${{ needs.check.outputs.version }}
+          BUILD_NUMBER: ${{ needs.check.outputs.number }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          printf '%s\n' "$NOTES" > notes.md
+          node tool/google_play.mjs files/*.aab "$VERSION" "$BUILD_NUMBER" notes.md
 
   publish:
     name: GitHub release

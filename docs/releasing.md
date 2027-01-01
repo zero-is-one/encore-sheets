@@ -30,10 +30,12 @@ What the workflow does, in order:
 1. Builds the Android app, signed with the release key, and the Windows
    installer, which it also installs, starts and removes again. Beside them it
    builds the Mac app, signs it, has Apple notarize it and starts it.
-2. Only when Android and Windows work, builds the iPad and iPhone app, sends it to
-   TestFlight and waits until Apple has accepted it.
-3. Tags the commit and makes a GitHub pre-release with the notes, the `.apk`
-   and the Windows and Mac installers.
+2. Only when Android and Windows work, builds the iPad and iPhone app, sends
+   it to TestFlight and waits until Apple has accepted it.
+3. Sends the Android app to Google Play's internal testing track, with as many
+   of the notes as fit in Play's 500 characters. Beside that, tags the commit
+   and makes a GitHub pre-release with the notes, the `.apk` and the Windows
+   and Mac installers.
 4. Publishes the website again, whose download buttons lead to the newest
    release that has the file. Changing or deleting a release by hand does too.
 
@@ -41,9 +43,12 @@ The Mac app doesn't hold up the others: if it failed, often because GitHub had
 no Mac free, the release goes out without it and the website keeps the older
 one. Choose Re-run failed jobs to add it to the same release.
 
-Not automatic yet: Google Play (the `.aab` is in the run's artifact
-**google-play**, to upload in Play Console), final versions and the Microsoft
-Store.
+Google Play doesn't hold up the others either: if it failed, choose Re-run
+failed jobs, or upload the `.aab` from the run's artifact **google-play** in
+Play Console.
+
+Not automatic yet: Google Play's other tracks (move a build there in Play
+Console), final versions and the Microsoft Store.
 
 A pull request that changes the workflow, `windows/`, `macos/` or `android/`
 runs the first step only, and publishes nothing. (Apple does get the Mac app to
@@ -134,6 +139,12 @@ Android developer verification, and Google Play uses it both to check uploads
 and to sign what people install. Its SHA-256 fingerprint:
 
     64:EE:FD:D7:3A:FD:79:FB:32:4E:7D:63:D6:97:0A:EA:C1:F8:E7:B3:C0:6C:1A:11:C2:21:5E:54:FB:7E:80:4E
+
+`GOOGLE_PLAY_SERVICE_ACCOUNT` is the key (JSON) of the service account
+`play-release` in the Google Cloud project "Encore Sheets". In Play Console it
+may release to testing tracks only, and `tool/google_play.mjs` uses just the
+internal one. Who gets those builds: Test and release › Internal testing ›
+Testers.
 
 # Windows
 
