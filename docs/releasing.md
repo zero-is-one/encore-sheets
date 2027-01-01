@@ -20,25 +20,34 @@ For an agent asked for a new release:
 
        gh workflow run release.yml --ref main -f version=0.9.0-beta.6 -F notes=@notes.md
 
-4. When it ends, check the release page has the notes, the `.apk` and the
-   `.exe`, then give the user its link. If it failed, say which part, why,
+4. When it ends, check the release page has the notes, the `.apk`, the `.exe`
+   and the `.dmg`, and that https://encoresheets.com/download/windows and
+   `/download/mac` lead to them, then give the user its link. If it failed, say which part, why,
    and what has already gone out.
 
 What the workflow does, in order:
 
 1. Builds the Android app, signed with the release key, and the Windows
-   installer, which it also installs, starts and removes again.
-2. Only when both work, builds the iPad and iPhone app, sends it to
+   installer, which it also installs, starts and removes again. Beside them it
+   builds the Mac app, signs it, has Apple notarize it and starts it.
+2. Only when Android and Windows work, builds the iPad and iPhone app, sends it to
    TestFlight and waits until Apple has accepted it.
 3. Tags the commit and makes a GitHub pre-release with the notes, the `.apk`
-   and the Windows installer.
+   and the Windows and Mac installers.
+4. Publishes the website again, whose download buttons lead to the newest
+   release that has the file. Changing or deleting a release by hand does too.
+
+The Mac app doesn't hold up the others: if it failed, often because GitHub had
+no Mac free, the release goes out without it and the website keeps the older
+one. Choose Re-run failed jobs to add it to the same release.
 
 Not automatic yet: Google Play (the `.aab` is in the run's artifact
-**google-play**, to upload in Play Console), the Mac app, final versions, the
-Microsoft Store and the website.
+**google-play**, to upload in Play Console), final versions and the Microsoft
+Store.
 
-A pull request that changes the workflow, `windows/` or `android/` runs the
-first step only, and sends nothing.
+A pull request that changes the workflow, `windows/`, `macos/` or `android/`
+runs the first step only, and publishes nothing. (Apple does get the Mac app to
+notarize, which shows it to no one.)
 
 # iPad and iPhone
 
@@ -136,3 +145,18 @@ To make the installer yourself, with Inno Setup 6 and Visual Studio:
 It installs for the current user, without an administrator, and a newer one
 installs over it. It isn't signed, so Windows warns that the publisher is
 unknown. Uninstalling leaves the library.
+
+# Mac
+
+`tool/mac/installer.sh` makes the `.dmg`, for Apple silicon only. Its GitHub
+Actions secrets, beside the App Store Connect key above:
+
+- `APPLE_DEVELOPER_ID_P12`, `APPLE_DEVELOPER_ID_P12_PASSWORD`: the Developer ID
+  Application certificate with its key (base64), and its password. Only the
+  account's Account Holder can make one.
+- `APPLE_PROFILE_MAC`: the Developer ID profile of the app (base64), which
+  iCloud needs.
+
+The certificate ends on 2028-01-31. Before then, make a new one and a new
+profile with it, and set the three secrets again. Apps already downloaded keep
+working.
