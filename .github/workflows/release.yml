@@ -151,7 +151,8 @@ jobs:
   windows:
     name: Windows
     needs: check
-    runs-on: windows-2025
+    # Not windows-2025: a plugin doesn't build with its Visual Studio 2026.
+    runs-on: windows-2022
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
