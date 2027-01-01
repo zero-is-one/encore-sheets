@@ -88,7 +88,7 @@ android/.kotlin/
 
 # Written by tool/dev.sh from the ENCORE_GOOGLE_ID GitHub variable
 /ios/Flutter/Google.xcconfig
-# Written by .github/workflows/testflight.yml
+# Written by .github/workflows/release.yml
 /ios/Flutter/Signing.xcconfig
 /ios/Flutter/SigningShare.xcconfig
 /ios/Flutter/SigningWidget.xcconfig

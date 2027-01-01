@@ -16,8 +16,11 @@ $extra = @(
   "--dart-define=BUILD_TIME=$time"
 )
 # Cloud ids (Dropbox, Google Drive, OneDrive): names only are printed.
+# CI, whose token can't read variables, passes them in ENCORE_IDS instead.
 $cloud = @()
-if (Get-Command gh -ErrorAction SilentlyContinue) {
+if ($env:ENCORE_IDS) {
+  $cloud = @($env:ENCORE_IDS -split '\r?\n' | Where-Object { $_ -like 'ENCORE_*' })
+} elseif (Get-Command gh -ErrorAction SilentlyContinue) {
   # Parsed here, not with --jq: Windows PowerShell drops quotes in it.
   $json = gh variable list --json name,value 2>$null
   if ($LASTEXITCODE -eq 0 -and $json) {
