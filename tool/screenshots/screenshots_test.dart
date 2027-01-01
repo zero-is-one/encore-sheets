@@ -63,11 +63,11 @@ void _writeOverview() {
     'figure{display:inline-block;margin:4px;vertical-align:top}'
     'img{height:360px}figcaption{max-width:240px}</style>',
   );
-  if (File(_featureGraphic).existsSync()) {
-    html.write(
-      '<h2>android: feature graphic (1024 × 500)</h2>'
-      '<img src="../../$_featureGraphic">',
-    );
+  for (final banner in storeBanners) {
+    final path = _bannerPath(banner);
+    if (!File(path).existsSync()) continue;
+    final size = '${banner.size.width.toInt()} × ${banner.size.height.toInt()}';
+    html.write('<h2>${banner.name} ($size)</h2><img src="../../$path">');
   }
   devices.forEach((group, list) {
     for (final d in list) {
@@ -222,18 +222,19 @@ Future<void> _capture(
   await tester.pump(const Duration(seconds: 10));
 }
 
-/// Google Play's banner, over the marked-up score.
-Future<void> _drawFeatureGraphic(WidgetTester tester) => _capture(
+/// A store's banner, with the marked-up score in it.
+Future<void> _drawBanner(WidgetTester tester, StoreBanner banner) => _capture(
   tester,
-  FeatureGraphic.screen,
-  FeatureGraphic.ratio,
+  banner.screen,
+  banner.ratio,
   storeShots.firstWhere((s) => s.name == '03-annotate'),
-  File(_featureGraphic),
-  finish: FeatureGraphic.draw,
-  size: FeatureGraphic.size,
+  File(_bannerPath(banner)),
+  finish: banner.draw,
+  size: banner.size,
 );
 
-const _featureGraphic = '$screenshotsFolder/android/feature-graphic.png';
+String _bannerPath(StoreBanner banner) =>
+    '$screenshotsFolder/${banner.name}.png';
 
 void main() {
   setUpAll(() async {
@@ -248,16 +249,20 @@ void main() {
   });
   tearDownAll(_writeOverview);
 
-  testWidgets('android feature-graphic', (tester) async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.android;
-    debugDisableShadows = false;
-    try {
-      await _drawFeatureGraphic(tester);
-    } finally {
-      debugDefaultTargetPlatformOverride = null;
-      debugDisableShadows = true;
-    }
-  });
+  for (final banner in storeBanners) {
+    testWidgets(banner.name.replaceAll('/', ' '), (tester) async {
+      debugDefaultTargetPlatformOverride = banner is FeatureGraphic
+          ? TargetPlatform.android
+          : TargetPlatform.iOS;
+      debugDisableShadows = false;
+      try {
+        await _drawBanner(tester, banner);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+        debugDisableShadows = true;
+      }
+    });
+  }
 
   devices.forEach((group, list) {
     for (final device in list) {
