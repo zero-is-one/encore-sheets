@@ -12,13 +12,17 @@ const host = 'https://androidpublisher.googleapis.com';
 const app = 'androidpublisher/v3/applications/com.encoresheets.encoreSheets';
 const account = JSON.parse(process.env.GOOGLE_PLAY_SERVICE_ACCOUNT);
 
-/** Play takes 500 characters of plain text: as many whole points as fit. */
+/**
+ * Play takes 500 characters of plain text: as many whole points as fit, up to
+ * the first heading and without those about other devices.
+ */
 function shortNotes(markdown) {
   let text = '';
   for (const line of markdown.split('\n')) {
     const plain = line.trim().replace(/\*\*|`/g, '')
       .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/^[-*] /, '• ');
-    if (!plain || plain.startsWith('#')) continue;
+    if (plain.startsWith('#')) break;
+    if (!plain || /\b(Windows|Mac|iPad|iPhone|TestFlight)\b/.test(plain)) continue;
     const next = text ? `${text}\n${plain}` : plain;
     if ([...next].length <= 500) text = next;
   }

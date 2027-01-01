@@ -33,7 +33,8 @@ What the workflow does, in order:
 2. Only when Android and Windows work, builds the iPad and iPhone app, sends
    it to TestFlight and waits until Apple has accepted it.
 3. Sends the Android app to Google Play's internal testing track, with as many
-   of the notes as fit in Play's 500 characters. Beside that, tags the commit
+   of the notes as fit in Play's 500 characters, leaving out points that name
+   Windows, Mac, iPad, iPhone or TestFlight. Beside that, tags the commit
    and makes a GitHub pre-release with the notes, the `.apk` and the Windows
    and Mac installers.
 4. Publishes the website again, whose download buttons lead to the newest
