@@ -24,7 +24,8 @@ Then open `build/screenshots/index.html` to look them all over.
   pictures and Google Play eight: `android: false` leaves one out of Play
   (now Ensemble and Backup).
 - `framing.dart`: the frame and title around each store picture, and the
-  feature graphic.
+  banners: Google Play's feature graphic, and the App Store's header and
+  search results pictures.
 - `sample_library.dart`: the scores and setlists they show. Keep to old music:
   everyone sees these titles.
 
@@ -35,7 +36,13 @@ Then open `build/screenshots/index.html` to look them all over.
   app is optimized for it. Apple counts apps built with the iOS 27.1 SDK or
   later, so upload them only once ours is and has been tried there.
 - `android/feature-graphic.png` is the 1024 × 500 banner Google Play asks for:
-  `--name feature` draws only that.
+  `--name feature` draws only that. Play has no separate picture for search
+  results: it picks from the feature graphic and the screenshots.
+- `ios/header.png` (3840 × 1646) and `ios/search-results.png` (3840 × 2560) go
+  to App Store Connect, **Header and Search Results**, each in its own tab:
+  `--name "ios header"`, `--name "ios search"`. Apple crops them on each
+  device and only promises to show the middle (`safeArea` in `framing.dart`),
+  so check them with its **Preview** button.
 
 ## Titles
 

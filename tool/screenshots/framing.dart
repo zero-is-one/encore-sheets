@@ -60,15 +60,110 @@ class TitledFrame {
   }
 }
 
+/// A wide picture at the top of a store page or in its search results, with
+/// the app's screen as part of it.
+abstract class StoreBanner {
+  const StoreBanner(
+    this.name, {
+    required this.size,
+    required this.screen,
+    required this.ratio,
+  });
+
+  /// Its path in build/screenshots/, without the extension.
+  final String name;
+
+  /// The picture's exact size, as the store asks for it.
+  final Size size;
+
+  /// The app's part of it, in pixels.
+  final Size screen;
+
+  /// Pixels per point in the app's part.
+  final double ratio;
+
+  ui.Image draw(ui.Image app);
+}
+
+const storeBanners = <StoreBanner>[
+  FeatureGraphic(),
+  // https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications/
+  AppStoreBanner(
+    'ios/header',
+    'Your sheet music, ready on stage',
+    size: Size(3840, 1646),
+    safeArea: Rect.fromLTWH(1097, 493, 1646, 661),
+    screen: Size(1560, 1245),
+    ratio: 1.9,
+  ),
+  AppStoreBanner(
+    'ios/search-results',
+    'Read and mark up your sheet music',
+    size: Size(3840, 2560),
+    safeArea: Rect.fromLTWH(836, 765, 2168, 1030),
+    screen: Size(2080, 1660),
+    ratio: 2.4,
+  ),
+];
+
+/// The App Store's header or search picture: a line of text over the app,
+/// which runs off the bottom. Apple crops it differently on each device and
+/// promises to show only [safeArea], so the text and the top of the app are
+/// in there, and only the backdrop is beside it.
+class AppStoreBanner extends StoreBanner {
+  const AppStoreBanner(
+    super.name,
+    this.title, {
+    required super.size,
+    required this.safeArea,
+    required super.screen,
+    required super.ratio,
+  });
+
+  final String title;
+  final Rect safeArea;
+
+  @override
+  ui.Image draw(ui.Image app) => _picture(size, (canvas) {
+    final text = _text(
+      title,
+      EncoreText.serif(
+        size: safeArea.width * 0.066,
+        weight: FontWeight.w500,
+        color: EncoreColors.paperWhite,
+        height: 1.1,
+      ),
+      maxWidth: safeArea.width,
+    );
+    assert(text.computeLineMetrics().length == 1);
+    final textTop = safeArea.top + safeArea.height * 0.02;
+    final place =
+        Offset(
+          (safeArea.center.dx - screen.width / 2).roundToDouble(),
+          (textTop + text.height + safeArea.width * 0.025).roundToDouble(),
+        ) &
+        screen;
+    assert(place.bottom > size.height);
+    _backdrop(canvas, size, place.topCenter);
+    _staff(canvas, size, place.top + safeArea.height * 0.6);
+    _appScreen(canvas, app, place, safeArea.width * 0.018);
+    text.paint(canvas, Offset(safeArea.center.dx - text.width / 2, textTop));
+  });
+}
+
 /// Google Play's banner: the logo and name beside the app.
-abstract final class FeatureGraphic {
-  static const size = Size(1024, 500);
+class FeatureGraphic extends StoreBanner {
+  /// The app runs off the right and bottom edges.
+  const FeatureGraphic()
+    : super(
+        'android/feature-graphic',
+        size: const Size(1024, 500),
+        screen: const Size(700, 490),
+        ratio: 0.7,
+      );
 
-  /// The app's part, running off the right and bottom edges.
-  static const screen = Size(700, 490);
-  static const ratio = 0.7;
-
-  static ui.Image draw(ui.Image app) => _picture(size, (canvas) {
+  @override
+  ui.Image draw(ui.Image app) => _picture(size, (canvas) {
     const place = Offset(452, 62);
     _backdrop(canvas, size, const Offset(640, 120));
     _appScreen(canvas, app, place & screen, 18);
@@ -120,6 +215,28 @@ void _backdrop(Canvas canvas, Size size, Offset glow) {
           const [0, 0.45, 1],
         ),
     );
+}
+
+/// Five faint staff lines waving across the picture, around [middle].
+void _staff(Canvas canvas, Size size, double middle) {
+  final gap = size.height * 0.05;
+  final paint = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = size.width * 0.0011
+    ..color = EncoreColors.amber.withValues(alpha: 0.3);
+  for (var line = -2; line <= 2; line++) {
+    final path = Path();
+    for (var i = 0; i <= 200; i++) {
+      final t = i / 200;
+      // The lines come closer together and apart again along the way.
+      final y =
+          middle +
+          sin(t * 2 * pi) * size.height * 0.1 +
+          line * gap * (1 + 0.35 * cos(t * 2 * pi));
+      i == 0 ? path.moveTo(0, y) : path.lineTo(t * size.width, y);
+    }
+    canvas.drawPath(path, paint);
+  }
 }
 
 void _appScreen(Canvas canvas, ui.Image app, Rect place, double radius) {
