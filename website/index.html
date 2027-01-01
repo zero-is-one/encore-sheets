@@ -84,6 +84,11 @@
           <a class="store" href="#devices"><svg aria-hidden="true"><use href="#i-apple"/></svg><span><small>Coming soon to the</small>App Store</span></a>
           <a class="store" href="#devices"><svg aria-hidden="true"><use href="#i-google-play"/></svg><span><small>Coming soon to</small>Google Play</span></a>
         </div>
+        <!-- Shown once there is a release to download: tool/website_downloads.mjs. -->
+        <div class="row" style="justify-content:center">
+          <a class="store" href="/download/mac" data-download="mac" hidden><svg aria-hidden="true"><use href="#i-desktop"/></svg><span><small>Download the beta for</small>Mac</span></a>
+          <a class="store" href="/download/windows" data-download="windows" hidden><svg aria-hidden="true"><use href="#i-desktop"/></svg><span><small>Download the beta for</small>Windows</span></a>
+        </div>
       </div>
     </section>
 
@@ -414,8 +419,8 @@
         <div class="grid grid-4" style="margin-top:var(--s-6)">
           <article class="card"><div class="icon"><svg aria-hidden="true"><use href="#i-tablet"/></svg></div><h3>iPad</h3><p class="needs">iPadOS 15 or later</p><p>Apple Pencil and face gestures.</p></article>
           <article class="card"><div class="icon"><svg aria-hidden="true"><use href="#i-tablet"/></svg></div><h3>Android tablets</h3><p class="needs">Android 9 or later</p><p>Styluses, face gestures, the Recently played widget, and presenting by cable or cast.</p></article>
-          <article class="card"><div class="icon"><svg aria-hidden="true"><use href="#i-desktop"/></svg></div><h3>Mac</h3><p class="needs">macOS 12 or later, Apple silicon (M1 or newer)</p><p>Keyboard shortcuts, score windows, and files dropped on the Dock icon.</p></article>
-          <article class="card"><div class="icon"><svg aria-hidden="true"><use href="#i-desktop"/></svg></div><h3>Windows</h3><p class="needs">Windows 10 or 11</p><p>Keyboard shortcuts, score windows, USB MIDI, and backups to a USB or network folder.</p></article>
+          <article class="card"><div class="icon"><svg aria-hidden="true"><use href="#i-desktop"/></svg></div><h3>Mac</h3><p class="needs">macOS 12 or later, Apple silicon (M1 or newer)</p><p>Keyboard shortcuts, score windows, and files dropped on the Dock icon.</p><p class="get" data-download="mac" hidden><a href="/download/mac">Download the beta</a> ({version}). Open it and drag Encore Sheets to Applications.</p></article>
+          <article class="card"><div class="icon"><svg aria-hidden="true"><use href="#i-desktop"/></svg></div><h3>Windows</h3><p class="needs">Windows 10 or 11</p><p>Keyboard shortcuts, score windows, USB MIDI, and backups to a USB or network folder.</p><p class="get" data-download="windows" hidden><a href="/download/windows">Download the beta</a> ({version}). Windows may say the publisher is unknown: choose More info, then Run anyway.</p></article>
         </div>
         <h3 class="h3-serif" style="margin-top:var(--s-7)">In 25 languages</h3>
         <ul class="langs">

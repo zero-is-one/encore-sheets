@@ -1,7 +1,9 @@
 name: Website
 
 # Publishes website/ to Cloudflare Pages (project "encore-sheets").
-# Runs only when the site changes.
+# Runs when the site changes, and when a release does: the home page's download
+# buttons lead to the newest one (tool/website_downloads.mjs). The Release
+# workflow starts it itself, as what a workflow does starts no other.
 # Needs the Actions secret CLOUDFLARE_API_TOKEN (Cloudflare Pages: Edit)
 # and the Actions variable ENCORE_CLOUDFLARE_ACCOUNT_ID.
 on:
@@ -10,6 +12,9 @@ on:
     paths:
       - "website/**"
       - ".github/workflows/website.yml"
+      - "tool/website_downloads.mjs"
+  release:
+    types: [published, edited, deleted]
   workflow_dispatch:
 
 permissions:
@@ -24,6 +29,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main # Not the release's commit.
+      - name: Fill in the downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tool/website_downloads.mjs
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

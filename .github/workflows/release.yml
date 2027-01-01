@@ -1,8 +1,9 @@
 name: Release
 
-# Builds the Android, Windows, iPad and iPhone apps from one commit, sends
-# the iPad and iPhone one to TestFlight and makes a GitHub pre-release with
-# the others to download. Nothing goes out unless every build works.
+# Builds the Android, Windows, Mac, iPad and iPhone apps from one commit,
+# sends the iPad and iPhone one to TestFlight, makes a GitHub pre-release with
+# the others to download and puts them on the website. Nothing goes out unless
+# every build works, except the Mac one: a release doesn't wait for that.
 # How to make a release, the setup and the secrets: docs/releasing.md.
 on:
   workflow_dispatch:
@@ -18,13 +19,15 @@ on:
         type: choice
         options: [macos-26, macos-26-intel]
         default: macos-26
-  # Tries the Android and Windows builds when how they're made changes.
+  # Tries the Android, Windows and Mac builds when how they're made changes.
   pull_request:
     paths:
       - ".github/workflows/release.yml"
       - ".github/actions/**"
       - "tool/windows/**"
+      - "tool/mac/**"
       - "windows/**"
+      - "macos/**"
       - "android/**"
 
 permissions:
@@ -191,7 +194,62 @@ jobs:
           compression-level: 0
           if-no-files-found: error
 
-  # Last, as an upload to Apple can't be taken back.
+  mac:
+    name: Mac
+    needs: check
+    # A pull request from a fork has no certificate.
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    # Apple silicon, as the app is: an Intel Mac couldn't try it.
+    runs-on: macos-26
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/flutter
+        with:
+          ids: ${{ secrets.ENCORE_IDS }}
+      - name: Build
+        env:
+          ENCORE_IDS: ${{ secrets.ENCORE_IDS }}
+          BUILD_NAME: ${{ needs.check.outputs.name }}
+          BUILD_NUMBER: ${{ needs.check.outputs.number }}
+          # The next step signs it.
+          FLUTTER_XCODE_CODE_SIGNING_ALLOWED: "NO"
+        run: |
+          sh tool/dev.sh build macos --release \
+            --build-name="$BUILD_NAME" --build-number="$BUILD_NUMBER"
+      - name: Make the installer
+        env:
+          P12: ${{ secrets.APPLE_DEVELOPER_ID_P12 }}
+          P12_PASSWORD: ${{ secrets.APPLE_DEVELOPER_ID_P12_PASSWORD }}
+          PROFILE: ${{ secrets.APPLE_PROFILE_MAC }}
+          API_KEY: ${{ secrets.APPLE_API_KEY_P8 }}
+          API_KEY_ID: ${{ vars.APPLE_API_KEY_ID }}
+          API_ISSUER_ID: ${{ vars.APPLE_API_ISSUER_ID }}
+          TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: tool/mac/installer.sh "$VERSION"
+      - name: Try the installer
+        run: |
+          xcrun stapler validate build/installer/*.dmg
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/image" build/installer/*.dmg
+          ditto "$RUNNER_TEMP/image/Encore Sheets.app" "/Applications/Encore Sheets.app"
+          hdiutil detach "$RUNNER_TEMP/image" || true
+          # As a Mac checks an app from the internet before opening it.
+          xattr -w com.apple.quarantine "0081;$(printf %x "$(date +%s)");Safari;" "/Applications/Encore Sheets.app"
+          spctl --assess --type execute --verbose=2 "/Applications/Encore Sheets.app"
+          xattr -d com.apple.quarantine "/Applications/Encore Sheets.app"
+          open "/Applications/Encore Sheets.app"
+          sleep 20
+          pgrep -x encore_sheets || { echo "::error::The app didn't stay open"; exit 1; }
+          pkill -x encore_sheets
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: build/installer/*.dmg
+          compression-level: 0
+          if-no-files-found: error
+
+  # After the others, as an upload to Apple can't be taken back.
   ios:
     name: iPad and iPhone
     needs: [check, android, windows]
@@ -321,16 +379,20 @@ jobs:
 
   publish:
     name: GitHub release
-    needs: [check, ios]
+    needs: [check, ios, mac]
+    # Without the Mac app if that failed, often because no Mac was free.
+    if: ${{ !cancelled() && needs.ios.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: write
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       VERSION: ${{ needs.check.outputs.version }}
       BUILD_NUMBER: ${{ needs.check.outputs.number }}
       NOTES: ${{ inputs.notes }}
+      MAC: ${{ needs.mac.result }}
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -340,8 +402,18 @@ jobs:
         with:
           name: windows
           path: files
+      - uses: actions/download-artifact@v4
+        if: needs.mac.result == 'success'
+        with:
+          name: mac
+          path: files
       - name: Make the pre-release
         run: |
+          # Run again after the Mac app failed: adds it to the release.
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            gh release upload "v$VERSION" files/* --clobber
+            exit 0
+          fi
           cat > notes.md <<EOF
           $NOTES
 
@@ -350,5 +422,10 @@ jobs:
           - **Android**: open the \`.apk\` below on the device.
           - **Windows**: run the \`.exe\` below. Windows may say the publisher is unknown: choose More info, then Run anyway.
           EOF
+          if [ "$MAC" = success ]; then
+            echo "- **Mac** (Apple silicon): open the \`.dmg\` below and drag Encore Sheets to Applications." >> notes.md
+          fi
           gh release create "v$VERSION" files/* --prerelease --target "$GITHUB_SHA" \
             --title "Encore Sheets $VERSION" --notes-file notes.md --generate-notes
+      - name: Put the downloads on the website
+        run: gh workflow run website.yml --ref main
