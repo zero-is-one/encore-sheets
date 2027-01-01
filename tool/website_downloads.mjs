@@ -1,12 +1,12 @@
-// Points the website's downloads at the newest GitHub release that has each
-// file, just before the site is published (.github/workflows/website.yml):
+// Points the website's downloads at the page of the newest GitHub release that
+// has each file, just before the site is published (.github/workflows/website.yml):
 // shows the buttons in index.html, fills in the version and adds the
 // /download/ addresses to _redirects. GitHub keeps the files, as Cloudflare
 // Pages takes none over 25 MB.
 //   node tool/website_downloads.mjs
 import {readFileSync, writeFileSync} from 'node:fs';
 
-const files = {mac: '-mac.dmg', windows: '-windows-setup.exe'};
+const files = {mac: '-mac.dmg', windows: '-windows-setup.exe', android: '-android.apk'};
 const site = new URL('../website/', import.meta.url);
 const token = process.env.GH_TOKEN;
 
@@ -44,7 +44,7 @@ for (const [name, ending] of Object.entries(files)) {
   const version = release.tag_name.slice(1);
   html = html.split('\n').map((line) => line.includes(mark)
     ? line.replaceAll(mark, '>').replaceAll('{version}', version) : line).join('\n');
-  const url = uploaded(release).browser_download_url;
+  const url = release.html_url;
   redirects += `/download/${name} ${url} 302\n`;
   console.log(`${name}: ${url}`);
 }
