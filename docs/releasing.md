@@ -21,8 +21,8 @@ For an agent asked for a new release:
        gh workflow run release.yml --ref main -f version=0.9.0-beta.6 -F notes=@notes.md
 
 4. When it ends, check the release page has the notes, the `.apk`, the `.exe`
-   and the `.dmg`, and that https://encoresheets.com/download/windows and
-   `/download/mac` lead to them, then give the user its link. If it failed, say which part, why,
+   and the `.dmg`, and that https://encoresheets.com/download/windows,
+   `/download/mac` and `/download/android` lead to that page, then give the user its link. If it failed, say which part, why,
    and what has already gone out.
 
 What the workflow does, in order:

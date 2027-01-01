@@ -26,8 +26,8 @@ https://encoresheets.com.
 The home page's download buttons are hidden in `index.html` (`data-download`).
 When the site is published, `tool/website_downloads.mjs` shows the ones the
 GitHub releases have a file for, fills in the version, and sends
-`/download/mac` and `/download/windows` to the newest file. It changes the
-files in place, so don't commit what it does if you run it to preview them.
+`/download/mac`, `/download/windows` and `/download/android` to the page of the
+newest release that has the file. It changes the files in place, so don't commit what it does if you run it to preview them.
 
 `images/` has the home page's screenshots, drawn from the app's own screens
 with a made-up library. After the reader's toolbar or the Setlists menu
