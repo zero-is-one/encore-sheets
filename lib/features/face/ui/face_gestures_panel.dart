@@ -94,7 +94,7 @@ class _FaceGesturesPanelState extends State<FaceGesturesPanel> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _header(),
+        _header(wide),
         ?banner,
         if (_turner.supported && _turner.settings.on) ..._tabs(wide),
       ],
@@ -126,29 +126,38 @@ class _FaceGesturesPanelState extends State<FaceGesturesPanel> {
     ),
   ];
 
-  Widget _header() {
+  Widget _header(bool wide) {
     final l10n = context.l10n;
     final s = _turner.settings;
     final count = s.actionCount;
+    final set = s.on
+        ? Text(
+            count == 0 ? l10n.faceNoneSet : l10n.faceCountSet(count),
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.textMuted,
+            ),
+          )
+        : null;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 18, 16, 10),
       child: Row(
         spacing: 12,
         children: [
           Expanded(
-            child: Text(
-              l10n.settingsFaceGestures,
-              style: EncoreText.serif(size: TextSize.headline),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.settingsFaceGestures,
+                  style: EncoreText.serif(size: TextSize.headline),
+                ),
+                // Beside the title it would break it in two on a phone.
+                if (!wide) ?set,
+              ],
             ),
           ),
-          if (s.on)
-            Text(
-              count == 0 ? l10n.faceNoneSet : l10n.faceCountSet(count),
-              style: EncoreText.sans(
-                size: TextSize.footnote,
-                color: EncoreColors.textMuted,
-              ),
-            ),
+          if (wide) ?set,
           if (_turner.supported) ...[
             Text(
               s.on ? l10n.commonOn : l10n.commonOff,

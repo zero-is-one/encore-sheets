@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'shots.dart';
+import 'words.dart';
 
 /// A screen to draw the app on, and the pictures to take there.
 class Device {
@@ -41,7 +42,8 @@ class Device {
       file ?? '$screenshotsFolder/$group/$name/${shot.name}.png';
 }
 
-const screenshotsFolder = 'build/screenshots';
+const screenshotsFolder =
+    'build/screenshots${language == 'en' ? '' : '/$language'}';
 
 /// Every device, by where its pictures are used.
 const devices = <String, List<Device>>{
