@@ -2,50 +2,78 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import 'coming_files.dart';
+
 const _channel = MethodChannel('encore/file_picker');
+
+/// How many of the files picked last are copied.
+final _done = ValueNotifier(0);
 
 /// Asks for a file of [types] with the system's file picker; null when
 /// cancelled. See [pickFiles].
 Future<XFile?> pickFile(List<XTypeGroup> types, {bool toImport = false}) async {
   final android = await _onAndroid(types, multiple: false, toImport: toImport);
-  if (android != null) return android.firstOrNull;
+  if (android != null) return (await _whole(android)).firstOrNull;
   return openFile(acceptedTypeGroups: types);
 }
 
-/// Asks for files of [types] with the system's file picker, which starts in
-/// [initialDirectory] where the platform allows it; empty when cancelled.
+/// Asks for files of [types] with the system's file picker; empty when
+/// cancelled.
 ///
 /// On Android this is the app's own (android/…/FilePicker.kt): the plugin's
 /// renames a file by what Android takes its type to be, which is "bin" for
-/// music files, and reads it whole into memory. [toImport]: when Android
-/// closed the app behind the picker, the files come in as shared ones do.
-Future<List<XFile>> pickFiles(
+/// music files, and reads it whole into memory.
+Future<List<XFile>> pickFiles(List<XTypeGroup> types) async {
+  final android = await _onAndroid(types, multiple: true, toImport: false);
+  if (android != null) return _whole(android);
+  return openFiles(acceptedTypeGroups: types);
+}
+
+/// [pickFiles] for an import: as soon as they're picked, while Android may
+/// still be copying them (elsewhere they're here by then). The picker starts
+/// in [initialDirectory] where the platform allows it. When Android closed
+/// the app behind the picker, the files come in as shared ones do.
+Future<ComingFiles> pickFilesToImport(
   List<XTypeGroup> types, {
   String? initialDirectory,
-  bool toImport = false,
 }) async =>
-    await _onAndroid(types, multiple: true, toImport: toImport) ??
-    await openFiles(
-      acceptedTypeGroups: types,
-      initialDirectory: initialDirectory,
+    await _onAndroid(types, multiple: true, toImport: true) ??
+    ComingFiles.ready(
+      await openFiles(
+        acceptedTypeGroups: types,
+        initialDirectory: initialDirectory,
+      ),
     );
+
+/// All of [coming]; throws when one couldn't be read.
+Future<List<XFile>> _whole(ComingFiles coming) async {
+  final files = await coming.files ?? const <XFile?>[];
+  if (files.contains(null)) throw PlatformException(code: 'read');
+  return files.nonNulls.toList();
+}
 
 /// The files picked on Android; null elsewhere, and in a window without
 /// this picker.
-Future<List<XFile>?> _onAndroid(
+Future<ComingFiles?> _onAndroid(
   List<XTypeGroup> types, {
   required bool multiple,
   required bool toImport,
 }) async {
   if (defaultTargetPlatform != TargetPlatform.android) return null;
   try {
-    final paths = await _channel.invokeListMethod<String>('pick', {
+    _done.value = 0;
+    _channel.setMethodCallHandler((call) async {
+      if (call.method == 'progress') _done.value = call.arguments as int;
+    });
+    final names = await _channel.invokeListMethod<String>('pick', {
       'mimeTypes': [for (final t in types) ...?t.mimeTypes],
       'extensions': [for (final t in types) ...?t.extensions],
       'multiple': multiple,
       'toImport': toImport,
     });
-    return [for (final p in paths ?? const <String>[]) XFile(p)];
+    return names == null
+        ? ComingFiles.ready(const [])
+        : ComingFiles.from(_channel, names, _done);
   } on MissingPluginException {
     return null;
   }

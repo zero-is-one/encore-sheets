@@ -13201,6 +13201,24 @@
       }
     }
   },
+  "importComingTitle": "Getting your files",
+  "@importComingTitle": {
+    "description": "Title of the window shown while picked or shared files are still being downloaded or copied to this device, before they are imported."
+  },
+  "importComingProgress": "{done} of {total} ready",
+  "@importComingProgress": {
+    "description": "Under importComingTitle: how many of the files have arrived.",
+    "placeholders": {
+      "done": {
+        "type": "int",
+        "example": "12"
+      },
+      "total": {
+        "type": "int",
+        "example": "80"
+      }
+    }
+  },
   "importProgressTitle": "Importing {index} of {total}",
   "@importProgressTitle": {
     "description": "Import progress dialog title while files are imported one by one.",

@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/known_problem.dart';
+import '../../../../core/library/coming_files.dart';
 
 /// The Google Drive app on Android (android/…/DrivePicker.kt): whether
 /// it's installed and enabled, and picking its files in Android's file
@@ -18,21 +18,20 @@ class GoogleDriveApp {
   /// (the check starts on first read) and off Android.
   static final ValueNotifier<bool> installed = _Installed();
 
-  /// Picks files, several at a time: copied to this device (the import
-  /// says which it can't read), and how many failed to; null if cancelled.
-  /// Throws [GoogleDriveAppUnavailable] when the picker can't be opened in
-  /// Drive (use the usual one).
-  static Future<({List<XFile> files, int failed})?> pick() async {
+  /// How many of the files picked last are downloaded.
+  static final _done = ValueNotifier(0);
+
+  /// Picks files, several at a time; null if cancelled. Drive downloads
+  /// them from then on. Throws [GoogleDriveAppUnavailable] when the picker
+  /// can't be opened in Drive (use the usual one).
+  static Future<ComingFiles?> pick() async {
+    _done.value = 0;
+    _channel.setMethodCallHandler((call) async {
+      if (call.method == 'progress') _done.value = call.arguments as int;
+    });
     try {
-      final picked = await _channel.invokeMapMethod<String, Object?>('pick');
-      if (picked == null) return null;
-      return (
-        files: [
-          for (final p in (picked['files'] as List?) ?? const [])
-            XFile(p as String),
-        ],
-        failed: picked['failed'] as int? ?? 0,
-      );
+      final names = await _channel.invokeListMethod<String>('pick');
+      return names == null ? null : ComingFiles.from(_channel, names, _done);
     } on PlatformException catch (e) {
       if (e.code == 'unavailable') throw const GoogleDriveAppUnavailable();
       rethrow;

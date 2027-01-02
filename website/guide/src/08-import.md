@@ -11,7 +11,7 @@ Tap the **Import** button (the music note with a plus) in the top bar. With no s
 
 ### Import settings
 
-Before files come in, **Import settings** asks how to treat them, and remembers most of your answers.
+Before files come in, **Import settings** asks how to treat them, and remembers most of your answers. With several files it asks right away, before they are downloaded from a cloud service; after that the app shows how many are in, and **Cancel** stops it.
 
 - **Titles from file names:** **Smart** tidies them ("clair_de_lune - debussy" becomes the title Clair De Lune by Debussy); **Exact** leaves them as they are.
 - **Join numbered images** makes one score from photos such as song_1 and song_2.

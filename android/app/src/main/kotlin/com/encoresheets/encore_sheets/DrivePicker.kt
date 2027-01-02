@@ -5,34 +5,36 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Handler
-import android.os.Looper
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
-import android.util.Log
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
-import java.util.concurrent.Executors
+import java.util.UUID
+import kotlin.concurrent.thread
 
 /**
  * Import › Google Drive on Android: whether the Google Drive app is
  * installed and enabled, and picking files in Android's file picker,
  * opened in Drive. (The Drive app's own picker takes one file at a time,
- * whatever it's asked.) The picked files are copied to the cache and
- * their paths sent back, with how many couldn't be read.
+ * whatever it's asked.) "pick" answers with the files' names, "files" with
+ * their paths in the cache once Drive has given them all (see [FileCopies]).
  */
 class DrivePicker(private val activity: Activity, messenger: BinaryMessenger) {
     private val channel = MethodChannel(messenger, "encore/google_drive_app")
     private var pending: MethodChannel.Result? = null
-    private val io = Executors.newSingleThreadExecutor()
-    private val main = Handler(Looper.getMainLooper())
+    private var copies: FileCopies? = null
 
     init {
         channel.setMethodCallHandler { call, result ->
             when (call.method) {
                 "installed" -> result.success(installed())
                 "pick" -> pick(result)
+                "files" -> copies?.files(result) ?: result.success(null)
+                "cancel" -> {
+                    copies?.cancel()
+                    result.success(null)
+                }
                 else -> result.notImplemented()
             }
         }
@@ -103,52 +105,30 @@ class DrivePicker(private val activity: Activity, messenger: BinaryMessenger) {
             }
         }
         rememberAccount(uris)
-        // Drive downloads a file when it's read: off the main thread.
-        io.execute {
-            val paths = try {
-                copy(uris)
-            } catch (e: Exception) {
-                main.post { result.error("read", e.message, null) }
-                return@execute
-            }
-            main.post {
-                result.success(mapOf("files" to paths, "failed" to uris.size - paths.size))
-            }
+        if (uris.isEmpty()) {
+            result.success(null)
+            return true
         }
+        copies?.cancel()
+        // Its own folder: a cancelled one may still be letting go of its files.
+        val root = File(activity.cacheDir, "drive_pick")
+        root.listFiles()?.let { old -> thread { old.forEach { it.deleteRecursively() } } }
+        val dir = File(root, UUID.randomUUID().toString())
+        copies = FileCopies(
+            activity,
+            uris,
+            name = ::nameOf,
+            // Two files of one name both keep it.
+            folder = { File(dir, UUID.randomUUID().toString()) },
+            onNamed = { result.success(it.names) },
+            onProgress = { _, done -> channel.invokeMethod("progress", done) },
+        ).also { it.start() }
         return true
     }
 
-    private fun copy(uris: List<Uri>): List<String> {
-        val dir = File(activity.cacheDir, "drive_pick").apply {
-            deleteRecursively()
-            mkdirs()
-        }
-        var failure: Exception? = null
-        val paths = uris.mapIndexedNotNull { i, uri ->
-            try {
-                copy(uri, File(dir, "$i").apply { mkdirs() })
-            } catch (e: Exception) {
-                // One that can't be read doesn't lose the others.
-                Log.w("DrivePicker", "could not read a file", e)
-                failure = e
-                null
-            }
-        }
-        if (paths.isEmpty()) failure?.let { throw it }
-        return paths
-    }
-
-    /** Copies [uri] into [dir], a folder of its own: two files of one name both keep it. */
-    private fun copy(uri: Uri, dir: File): String {
-        val resolver = activity.contentResolver
-        // Drive's names often lack an extension; the type gives it.
-        val file = File(dir, IncomingFiles.fileName(displayName(uri), resolver.getType(uri)))
-        resolver.openInputStream(uri).use { input ->
-            requireNotNull(input) { "no stream" }
-            file.outputStream().use { input.copyTo(it) }
-        }
-        return file.path
-    }
+    /** [uri]'s name. Drive's often lack an extension; the type gives it. */
+    private fun nameOf(uri: Uri): String =
+        IncomingFiles.fileName(displayName(uri), activity.contentResolver.getType(uri))
 
     private fun displayName(uri: Uri): String? =
         activity.contentResolver.query(
@@ -161,7 +141,7 @@ class DrivePicker(private val activity: Activity, messenger: BinaryMessenger) {
         channel.setMethodCallHandler(null)
         pending?.success(null)
         pending = null
-        io.shutdown()
+        copies?.cancel()
     }
 
     companion object {

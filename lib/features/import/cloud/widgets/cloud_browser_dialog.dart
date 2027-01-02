@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +17,7 @@ import '../cloud_drive.dart';
 import '../cloud_service.dart';
 import '../cloud_source.dart';
 import '../cloud_thumbnails.dart';
+import '../downloaded_files.dart';
 import 'cloud_browser_parts.dart';
 import 'cloud_dialog.dart';
 import 'cloud_entry_row.dart';
@@ -23,11 +26,13 @@ import 'cloud_entry_tile.dart';
 /// Browses [account]'s folders for files to import. Returns the ticked
 /// files, downloaded, or null if cancelled. A big enough window gets a
 /// larger dialog with first-page thumbnails; smaller ones a list. [drive]
-/// stands in for the account's own (tests).
+/// stands in for the account's own (tests). [before] is asked about the
+/// ticked files, by name, before they're downloaded: false stays here.
 Future<List<XFile>?> browseCloud(
   BuildContext context,
   CloudAccount account, {
   CloudDrive? drive,
+  Future<bool> Function(List<XFile> named)? before,
 }) {
   final screen = MediaQuery.sizeOf(context);
   final wide = screen.width >= 760 && screen.height >= 640;
@@ -35,7 +40,12 @@ Future<List<XFile>?> browseCloud(
     context,
     maxWidth: wide ? 780 : 480,
     maxHeight: wide ? 720 : 600,
-    child: CloudBrowser(account: account, drive: drive, wide: wide),
+    child: CloudBrowser(
+      account: account,
+      drive: drive,
+      before: before,
+      wide: wide,
+    ),
   );
 }
 
@@ -43,12 +53,14 @@ class CloudBrowser extends StatefulWidget {
   const CloudBrowser({
     required this.account,
     this.drive,
+    this.before,
     this.wide = false,
     super.key,
   });
 
   final CloudAccount account;
   final CloudDrive? drive;
+  final Future<bool> Function(List<XFile> named)? before;
 
   /// Room for the thumbnail grid (and its list toggle).
   final bool wide;
@@ -142,11 +154,26 @@ class _CloudBrowserState extends State<CloudBrowser> {
     }
   });
 
+  /// [file] without what's in it.
+  XFile _named(CloudEntry file) {
+    final named = cloudFile(file.name, Uint8List(0));
+    fileSources[named] = cloudSource(
+      widget.account,
+      file,
+      folder: _folders[file.id] ?? '',
+    );
+    return named;
+  }
+
   Future<void> _import() async {
     final files = _picked.values.toList();
     // Closed, also while it's still fading away: nothing more to download.
     final route = ModalRoute.of(context);
     bool closing() => !(route?.isActive ?? true);
+    if (widget.before case final before?) {
+      final go = await before([for (final f in files) _named(f)]);
+      if (!go || !mounted || closing()) return;
+    }
     setState(() {
       _done = 0;
       _failed = null;
@@ -156,10 +183,8 @@ class _CloudBrowserState extends State<CloudBrowser> {
     final out = <XFile>[];
     for (final f in files) {
       try {
-        final file = _fetched[_version(f)] ??= cloudFile(
-          f.name,
-          await _thumbs.download(f),
-        );
+        final file = _fetched[_version(f)] ??= await DownloadedFiles.shared
+            .keep(f.name, await _thumbs.download(f));
         if (!mounted || closing()) return;
         fileSources[file] = cloudSource(
           widget.account,

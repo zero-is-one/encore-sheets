@@ -342,6 +342,37 @@ void main() {
     }
   });
 
+  testWidgets('asks before downloading; a no stays in the browser', (
+    tester,
+  ) async {
+    const account = CloudAccount(service: CloudService.webDav, name: 'anna');
+    final drive = _SlowDrive();
+    final asked = <List<String>>[];
+    var go = false;
+    await _launch<List<XFile>>(
+      tester,
+      (context) => browseCloud(
+        context,
+        account,
+        drive: drive,
+        before: (named) async {
+          asked.add([for (final f in named) f.name]);
+          return go;
+        },
+      ),
+    );
+    await tester.tap(find.text('Select all'));
+    await tester.pump();
+    await tester.tap(find.text('Import 3 files'));
+    await tester.pumpAndSettle();
+    expect(asked.single, ['A.pdf', 'B.pdf', 'C.pdf']);
+    expect(drive.asked, isEmpty);
+    go = true;
+    await tester.tap(find.text('Import 3 files'));
+    await tester.pump();
+    expect(drive.asked, ['A']);
+  });
+
   testWidgets('a file that fails is named, the others are kept', (
     tester,
   ) async {
