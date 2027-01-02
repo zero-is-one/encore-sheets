@@ -16,10 +16,10 @@ on:
         description: What's new, for the people who use the app (Markdown)
         required: true
       runner:
-        description: Mac to build on (Intel when no Apple silicon one is free)
+        description: Mac to build the iPad app on (Apple refuses the macos-26 ones from April 2027)
         type: choice
-        options: [macos-26, macos-26-intel]
-        default: macos-26
+        options: [xcode-27, macos-26, macos-26-intel]
+        default: xcode-27
   # Tries the Android, Windows and Mac builds when how they're made changes.
   pull_request:
     paths:

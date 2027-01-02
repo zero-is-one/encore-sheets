@@ -27,9 +27,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Intel: often free when no Apple silicon one is.
+          # The Xcode that release.yml builds with.
           - app: ios
-            runner: macos-26-intel
+            runner: xcode-27
             options: --release --no-codesign
           - app: macos
             runner: macos-26

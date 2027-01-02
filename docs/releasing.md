@@ -63,8 +63,9 @@ build number twice. If only the last step failed (the GitHub release), choose
 Re-run failed jobs instead.
 
 When a run ends with "not acquired by Runner", GitHub had no Mac free: start it
-again with `-f runner=macos-26-intel`. From April 2027 Apple only takes builds
-made with Xcode 27: move `runner` in the workflow to a macOS image that has it.
+again. Until April 2027 `-f runner=macos-26-intel` also works, and is often free
+sooner. After that Apple only takes builds made with Xcode 27, which only the
+`xcode-27` runner has: then remove the other two from the workflow.
 
 The build number comes from the version: 0.9.0-beta.1 is 90001, and 90099 is
 kept for 0.9.0 itself.
