@@ -10,17 +10,22 @@ import '../../../core/widgets/encore_widgets.dart';
 /// Saves a new setlist holding [scoreIds], named after the score when
 /// there is one ("New setlist" in [l10n]'s language when there are more),
 /// and returns it.
-Setlist newSetlistWith(List<int> scoreIds, AppLocalizations l10n) =>
-    Library.shared.saveSetlist(
-      Setlist(
-        id: 'new',
-        name: scoreIds.length == 1
+Setlist newSetlistWith(
+  List<int> scoreIds,
+  AppLocalizations l10n, {
+  String? name,
+}) => Library.shared.saveSetlist(
+  Setlist(
+    id: 'new',
+    name:
+        name ??
+        (scoreIds.length == 1
             ? scoreById(scoreIds.first).title
-            : l10n.setlistNew,
-        meta: 'Setlist',
-        scoreIds: scoreIds,
-      ),
-    );
+            : l10n.setlistNew),
+    meta: 'Setlist',
+    scoreIds: scoreIds,
+  ),
+);
 
 /// The dashed "+ New setlist with this" button.
 class NewSetlistWithThisButton extends StatelessWidget {

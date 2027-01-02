@@ -32,6 +32,7 @@ class BrowseHeader extends StatefulWidget {
     this.detail,
     this.tools = true,
     this.phone = false,
+    this.searchShown = false,
     super.key,
   });
 
@@ -39,6 +40,9 @@ class BrowseHeader extends StatefulWidget {
   /// them, leaving room for its Select all and Cancel.
   final bool tools;
   final bool phone;
+
+  /// The search field always shows, with no button to open it.
+  final bool searchShown;
 
   /// Shown over the heading (the library picker).
   final Widget? above;
@@ -129,12 +133,12 @@ class _BrowseHeaderState extends State<BrowseHeader> {
           const SizedBox(height: 4),
           detail,
         ],
-        if (_searching) ...[
+        if (_searching || widget.searchShown) ...[
           const SizedBox(height: 14),
           PopoverSearchField(
             hint: widget.searchHint,
             onSearch: _search,
-            autofocus: true,
+            autofocus: !widget.searchShown,
           ),
         ],
         if (active.isNotEmpty) ...[
@@ -154,12 +158,13 @@ class _BrowseHeaderState extends State<BrowseHeader> {
         sort,
         if (!widget.phone) const SizedBox(width: 6),
       ],
-      HeaderIconButton(
-        icon: TablerIcons.search,
-        tooltip: l10n.commonSearch,
-        active: _searching,
-        onTap: _toggleSearch,
-      ),
+      if (!widget.searchShown)
+        HeaderIconButton(
+          icon: TablerIcons.search,
+          tooltip: l10n.commonSearch,
+          active: _searching,
+          onTap: _toggleSearch,
+        ),
       HeaderIconButton(
         icon: TablerIcons.adjustments_horizontal,
         tooltip: l10n.browseFilters,
