@@ -17,6 +17,7 @@ import '../../share/share_score_pdfs.dart';
 import '../browse/batch_edit_layer.dart';
 import '../browse/browse_header.dart';
 import '../browse/delete_with_undo.dart';
+import '../browse/drag_select.dart';
 import '../browse/duplicate_score_action.dart';
 import '../browse/filters/edit_fields.dart';
 import '../browse/filters/filter_drawer.dart';
@@ -148,6 +149,13 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
 
   /// Selected slots in select mode; null outside it.
   Set<int>? _selected;
+
+  late final _drag = DragSelect<int>(
+    order: () => [for (final p in _visible(_pieces())) p.slot],
+    selected: () => _selected,
+    onStart: () => _setSelecting(true),
+    onChange: (slots) => setState(() => _selected = slots),
+  );
   String _query = '';
 
   /// Shows the open score's menu instead of the setlist.
@@ -407,10 +415,8 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
               pieces: pieces,
               openSlot: _openSlot,
               selected: selected,
+              drag: _canRearrange ? _drag : null,
               onTap: _tap,
-              onLongPress: selected != null || !_canRearrange
-                  ? null
-                  : (p, _) => _setSelecting(true, p.slot),
               onMenu: (p, r) => _openMenu(r, ScoresMenuKind.actions, p),
               onReorder: selected != null && !narrowed
                   ? (from, to) => _reorder(all, from, to)
