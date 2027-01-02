@@ -2,6 +2,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/widgets.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../../../core/library/pick_files.dart';
 import '../../../core/pdf/cached_page_view.dart';
 import '../../../core/text_file.dart';
 import '../../../core/theme/encore_colors.dart';
@@ -47,20 +48,18 @@ Future<int?> importSongbookBookmarks(
   PdfDocument document,
   ScoreMarks marks,
 ) async {
-  final file = await openFile(
-    acceptedTypeGroups: const [
-      XTypeGroup(
-        label: 'CSV',
-        extensions: ['csv', 'tsv', 'txt'],
-        uniformTypeIdentifiers: [
-          'public.comma-separated-values-text',
-          'public.tab-separated-values-text',
-          'public.plain-text',
-        ],
-        mimeTypes: ['text/csv', 'text/tab-separated-values', 'text/plain'],
-      ),
-    ],
-  );
+  final file = await pickFile(const [
+    XTypeGroup(
+      label: 'CSV',
+      extensions: ['csv', 'tsv', 'txt'],
+      uniformTypeIdentifiers: [
+        'public.comma-separated-values-text',
+        'public.tab-separated-values-text',
+        'public.plain-text',
+      ],
+      mimeTypes: ['text/csv', 'text/tab-separated-values', 'text/plain'],
+    ),
+  ]);
   if (file == null) return null;
   final sheet = SongbookSheet.parse(decodeTextFile(await file.readAsBytes()));
   if (sheet.rows.isEmpty) return 0;
