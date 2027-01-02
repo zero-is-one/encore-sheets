@@ -142,10 +142,13 @@ class _Field extends StatelessWidget {
         child,
         if (ends case (final a, final b))
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 12,
             children: [
-              Text(a, style: muted),
-              Text(b, style: muted),
+              Expanded(child: Text(a, style: muted)),
+              Expanded(
+                child: Text(b, style: muted, textAlign: TextAlign.end),
+              ),
             ],
           ),
       ],

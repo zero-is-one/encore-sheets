@@ -3,6 +3,7 @@
 //
 //     fvm flutter test tool/screenshots/screenshots_test.dart
 //     fvm flutter test tool/screenshots/screenshots_test.dart --name android
+//     fvm flutter test tool/screenshots/screenshots_test.dart --dart-define=language=fr
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -30,6 +31,7 @@ import 'framing.dart';
 import 'sample_library.dart';
 import 'shots.dart';
 import 'stand_ins.dart';
+import 'words.dart';
 
 /// The app's icon and music fonts, which tests don't load by themselves.
 Future<void> _loadFonts() async {
@@ -57,6 +59,7 @@ Uint8List _opaquePng(ui.Image image, ByteData rgba) => img.encodePng(
 
 /// A page with every picture on it, to look them over before uploading.
 void _writeOverview() {
+  final top = '../' * screenshotsFolder.split('/').length;
   final html = StringBuffer(
     '<!DOCTYPE html><meta charset="utf-8"><title>Screenshots</title>'
     '<style>body{font:16px sans-serif;background:#ddd}'
@@ -67,7 +70,7 @@ void _writeOverview() {
     final path = _bannerPath(banner);
     if (!File(path).existsSync()) continue;
     final size = '${banner.size.width.toInt()} × ${banner.size.height.toInt()}';
-    html.write('<h2>${banner.name} ($size)</h2><img src="../../$path">');
+    html.write('<h2>${banner.name} ($size)</h2><img src="$top$path">');
   }
   devices.forEach((group, list) {
     for (final d in list) {
@@ -77,7 +80,7 @@ void _writeOverview() {
         final path = d.pathOf(group, shot);
         if (!File(path).existsSync()) continue;
         html.write(
-          '<figure><a href="../../$path"><img src="../../$path"></a>'
+          '<figure><a href="$top$path"><img src="$top$path"></a>'
           '<figcaption>${shot.title}</figcaption></figure>',
         );
       }
@@ -193,7 +196,7 @@ Future<void> _capture(
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: buildEncoreTheme(),
-        locale: const Locale('en'),
+        locale: const Locale(language),
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: _home(shot, pixels / ratio),
@@ -249,7 +252,8 @@ void main() {
   });
   tearDownAll(_writeOverview);
 
-  for (final banner in storeBanners) {
+  // The banners and the website are in English only.
+  for (final banner in language == 'en' ? storeBanners : <StoreBanner>[]) {
     testWidgets(banner.name.replaceAll('/', ' '), (tester) async {
       debugDefaultTargetPlatformOverride = banner is FeatureGraphic
           ? TargetPlatform.android
@@ -265,6 +269,7 @@ void main() {
   }
 
   devices.forEach((group, list) {
+    if (group == 'website' && language != 'en') return;
     for (final device in list) {
       for (final shot in device.shots) {
         testWidgets('$group ${device.name} ${shot.name}', (tester) async {

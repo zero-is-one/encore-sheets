@@ -8,6 +8,9 @@ made-up library. No device or emulator is needed. After the UI changes, run:
 Add `--name` for only some of them: `--name website`, `--name ios`,
 `--name android`, `--name "ios ipad-13"` or `--name 04-setlists`.
 
+For the store pictures in another language, add `--dart-define=language=de`
+(or `es`, `fr`, `pt`). They go to `build/screenshots/<language>/`.
+
 Then open `build/screenshots/index.html` to look them all over.
 
 | Group | Goes to | Then |
@@ -26,6 +29,8 @@ Then open `build/screenshots/index.html` to look them all over.
 - `framing.dart`: the frame and title around each store picture, and the
   banners: Google Play's feature graphic, and the App Store's header and
   search results pictures.
+- `words.dart`: the titles, setlist names and handwritten note, in each
+  language. For another language, add it there.
 - `sample_library.dart`: the scores and setlists they show. Keep to old music:
   everyone sees these titles.
 
@@ -46,8 +51,8 @@ Then open `build/screenshots/index.html` to look them all over.
 
 ## Titles
 
-Each store picture has its title (`Shot.title` in `shots.dart`) above the
+Each store picture has its title (`Words.titles` in `words.dart`) above the
 app, in a frame. The app is drawn at the size it has in the frame, so it stays
 sharp, and the picture keeps the store's exact size. The website's pictures
-are the plain app. Titles are in English only: a translated store page needs
-its own.
+are the plain app. They and the banners are in English only. Spanish is one set
+for both Spain and Mexico, and Portuguese is Brazilian.

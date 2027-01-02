@@ -1,16 +1,9 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 
-/// Made-up setlists: name, folder and how many pieces.
-const _setlists = [
-  ('Spring Recital', '', 5),
-  ('Sunday Morning', '', 7),
-  ('Student Showcase', '', 9),
-  ('Café Trio', '', 12),
-  ('Daily Warm-ups', '', 6),
-  ('Garden Party', '', 8),
-  ('Lee Wedding', 'Weddings', 11),
-  ('Park Wedding', 'Weddings', 9),
-];
+import 'words.dart';
+
+/// How many pieces each of [Words.setlists] has.
+const _counts = [5, 7, 9, 12, 6, 8, 11, 9];
 
 /// Only old music: the store shows these titles to everyone.
 const _tooNew = 16;
@@ -26,17 +19,17 @@ Library screenshotLibrary() {
   ];
   lib.deleteSetlists([for (final l in lib.setlists) l.id]);
   lib.trashScores([_tooNew]);
-  for (final (name, folder, count) in _setlists) {
+  for (final (i, count) in _counts.indexed) {
     final made = lib.saveSetlist(
       Setlist(
         id: 'new',
-        name: name,
+        name: words.setlists[i],
         meta: '',
         scoreIds: ids.take(count).toList(),
-        folder: folder,
+        folder: i >= _counts.length - 2 ? words.weddings : '',
       ),
     );
-    if (name == _setlists.first.$1) lib.activeSetlistId = made.id;
+    if (i == 0) lib.activeSetlistId = made.id;
   }
   return lib;
 }
