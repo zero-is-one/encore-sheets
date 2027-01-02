@@ -77,6 +77,18 @@ android {
         }
     }
 
+    // The APK people download from GitHub, built with -PdownloadApk=true: only
+    // for 64-bit ARM, which is nearly every tablet and phone, and with its
+    // native code compressed. Google Play makes its own small APKs from the
+    // app bundle. `flutter build --target-platform` alone isn't enough: the
+    // plugins' libraries for the other processors would stay in.
+    if (project.findProperty("downloadApk") == "true") {
+        packaging.jniLibs {
+            useLegacyPackaging = true
+            excludes += listOf("lib/armeabi-v7a/**", "lib/x86/**", "lib/x86_64/**")
+        }
+    }
+
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName(
