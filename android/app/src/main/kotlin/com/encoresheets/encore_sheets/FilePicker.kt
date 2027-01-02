@@ -1,6 +1,7 @@
 package com.encoresheets.encore_sheets
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
@@ -15,7 +16,8 @@ import java.util.UUID
  * Android's file picker for lib/core/library/pick_files.dart. The picked
  * files are copied to the cache under their own names (the importer goes by
  * the extension): "pick" answers with the names (null when cancelled),
- * "files" with the paths once they're all there (see [FileCopies]).
+ * "files" with the paths once they're all there (see [FileCopies]). It opens
+ * in the folder files were last picked from.
  */
 class FilePicker(private val activity: Activity, messenger: BinaryMessenger) {
     private val channel = MethodChannel(messenger, "encore/file_picker")
@@ -62,6 +64,7 @@ class FilePicker(private val activity: Activity, messenger: BinaryMessenger) {
             type = types.singleOrNull() ?: "*/*"
             if (types.size > 1) putExtra(Intent.EXTRA_MIME_TYPES, types.toTypedArray())
             putExtra(Intent.EXTRA_ALLOW_MULTIPLE, multiple)
+            lastPicked()?.let { putExtra(DocumentsContract.EXTRA_INITIAL_URI, it) }
             addCategory(Intent.CATEGORY_OPENABLE)
         }
         pending = result
@@ -74,12 +77,26 @@ class FilePicker(private val activity: Activity, messenger: BinaryMessenger) {
         }
     }
 
+    /**
+     * The file last picked: Android's picker opens in its folder, or where
+     * it was last used if that's gone.
+     */
+    private fun lastPicked(): Uri? = prefs().getString(LAST, null)?.let(Uri::parse)
+
+    private fun remember(uris: List<Uri>) {
+        val uri = uris.firstOrNull { DocumentsContract.isDocumentUri(activity, it) } ?: return
+        prefs().edit().putString(LAST, uri.toString()).apply()
+    }
+
+    private fun prefs() = activity.getSharedPreferences("file_picker", Context.MODE_PRIVATE)
+
     /** True if [requestCode] was this picker's. */
     fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?): Boolean {
         if (requestCode != REQUEST && requestCode != REQUEST_IMPORT) return false
         val result = pending
         pending = null
         val uris = if (resultCode == Activity.RESULT_OK) picked(data) else emptyList()
+        remember(uris)
         if (result == null) {
             // The system closed the app behind the picker and made it again:
             // whoever asked is gone, but files to import can still come in as
@@ -144,6 +161,8 @@ class FilePicker(private val activity: Activity, messenger: BinaryMessenger) {
     }
 
     companion object {
+        private const val LAST = "last"
+
         private const val REQUEST = 7331
 
         /** Files to import: these aren't lost when the app is made again. */

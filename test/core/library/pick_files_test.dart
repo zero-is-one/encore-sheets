@@ -1,7 +1,9 @@
 import 'dart:io';
 
 import 'package:encore_sheets/core/library/pick_files.dart';
+import 'package:encore_sheets/core/library/pick_folder.dart';
 import 'package:encore_sheets/core/library/pick_pdf.dart';
+import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/features/backup/backup_actions.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
@@ -92,5 +94,51 @@ void main() {
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     expect((await pickFiles(const [music])).single.name, 'plugin.bin');
     expect(asked, isEmpty);
+  });
+
+  group('on a computer', () {
+    late Directory tmp;
+    late Directory music1;
+    final starts = <Object?>[];
+    List<String>? picks;
+
+    setUp(() async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      tmp = Directory.systemTemp.createTempSync('pick_folder');
+      music1 = Directory('${tmp.path}${sep}music')..createSync();
+      await AppStorage.locate(dir: tmp);
+      starts.clear();
+      messenger.setMockMethodCallHandler(plugin, (call) async {
+        starts.add((call.arguments as Map)['initialDirectory']);
+        return picks;
+      });
+    });
+    tearDown(() {
+      AppStorage.reset();
+      tmp.deleteSync(recursive: true);
+    });
+
+    test('every picker starts where files were last picked', () async {
+      picks = ['${music1.path}${sep}Reel.abc'];
+      await pickFiles(const [music]);
+      picks = null;
+      await pickPdf();
+      await pickFilesToImport(const [music]);
+      expect(starts, [null, music1.path, music1.path]);
+    });
+
+    test('a place asked for by name isn’t remembered', () async {
+      picks = ['${music1.path}${sep}Reel.abc'];
+      await pickFilesToImport(const [music], initialDirectory: tmp.path);
+      await pickFile(const [music]);
+      expect(starts, [tmp.path, null]);
+    });
+
+    test('a folder that’s gone is left out', () async {
+      picks = ['${music1.path}${sep}Reel.abc'];
+      await pickFile(const [music]);
+      music1.deleteSync();
+      expect(await PickFolder.last(), isNull);
+    });
   });
 }

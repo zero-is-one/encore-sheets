@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../core/app_work.dart';
 import '../../../core/library/library.dart';
+import '../../../core/library/pick_files.dart';
 import '../../../core/system_share.dart';
 import '../../share/share_export.dart';
 import 'ink/ink_model.dart';
@@ -41,17 +42,15 @@ Future<void> shareLayer(ScoreInk ink, AnnotationLayer l) async {
 /// file isn't one.
 Future<Map<String, Object?>?> pickLayerFile(String typeLabel) async {
   final file = await AppWork.during(
-    () => openFile(
-      acceptedTypeGroups: [
-        XTypeGroup(
-          label: typeLabel,
-          extensions: const ['encorelayer', 'json'],
-          // Android goes by these, and knows no type for the app's own files.
-          mimeTypes: const ['application/json', 'application/octet-stream'],
-          uniformTypeIdentifiers: const ['public.json', 'public.data'],
-        ),
-      ],
-    ),
+    () => pickFile([
+      XTypeGroup(
+        label: typeLabel,
+        extensions: const ['encorelayer', 'json'],
+        // Android goes by these, and knows no type for the app's own files.
+        mimeTypes: const ['application/json', 'application/octet-stream'],
+        uniformTypeIdentifiers: const ['public.json', 'public.data'],
+      ),
+    ]),
   );
   if (file == null) return null;
   final json = jsonDecode(await file.readAsString());
