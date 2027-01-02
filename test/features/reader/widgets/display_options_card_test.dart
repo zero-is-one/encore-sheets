@@ -56,7 +56,10 @@ void main() {
     await pumpCard(tester, DisplayOptions());
     expect(find.text('Display options'), findsOneWidget);
     expect(find.text('Portrait'), findsOneWidget);
-    expect(find.text('Because the screen is portrait'), findsOneWidget);
+    expect(
+      find.text('Automatic is on: the screen is portrait'),
+      findsOneWidget,
+    );
     expect(find.text('Sepia'), findsNothing);
   });
 
@@ -64,17 +67,24 @@ void main() {
     await pumpCard(tester, DisplayOptions());
     await tester.tap(find.text('Portrait'));
     await tester.pumpAndSettle();
-    expect(find.text('Follows the screen: Portrait now'), findsOneWidget);
+    expect(find.text('On. Using Portrait now'), findsOneWidget);
     await tester.tap(find.text('Landscape').last);
     await tester.pumpAndSettle();
     expect(DisplayModes.pinned, DisplayModes.landscapeUid);
-    expect(find.text('Picked by hand'), findsOneWidget);
+    expect(
+      find.text('Automatic is off, so this mode stays on'),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Landscape'));
     await tester.pumpAndSettle();
+    expect(find.text('Off. It would use Portrait now'), findsOneWidget);
     await tester.tap(find.text('Automatic'));
     await tester.pumpAndSettle();
     expect(DisplayModes.pinned, isNull);
-    expect(find.text('Because the screen is portrait'), findsOneWidget);
+    expect(
+      find.text('Automatic is on: the screen is portrait'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Reflow offers zooms, and says how far a turn goes', (

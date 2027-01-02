@@ -37,7 +37,7 @@ With **Page splits** or **Stop at splits**, a dashed amber line shows where each
 
 ### Display modes
 
-- A tablet has two display modes, **Portrait** and **Landscape**. Mac and Windows also have **Big screen**, for a large window. The one that fits your screen turns on by itself, so turning a tablet sideways can switch from one page to two.
-- Tap the mode's name on the card to pick another by hand; it stays until you pick **Automatic**. **Edit display modes…** at the end of that menu opens the modes in Settings.
-- **Settings** › **Display** › **Display modes** changes each mode, makes modes of your own (one for setlists, say), and sets their order: the first mode whose **Turns on** matches is used.
+- A tablet has two display modes, **Portrait** and **Landscape**. Mac and Windows also have **Big screen**, for a large window. While **Automatic** is on, the one that fits your screen turns on by itself, so turning a tablet sideways can switch from one page to two.
+- Tap the mode's name on the card to pick another. That turns **Automatic** off, so the mode stays on even when you turn the screen. Pick **Automatic** in the same menu to turn it back on. **Edit display modes…** at the end of that menu opens the modes in Settings.
+- **Settings** › **Display** › **Display modes** changes each mode, makes modes of your own (one for setlists, say), and sets their order: **Automatic** uses the first mode whose **Turns on** matches.
 - **Settings** › **Display** › **Paper** sets **White**, **Sepia** or **Night** for every mode. On **Night** your markings follow the page: dark ink and stamps turn light and highlighter glows. Only how they look changes; the colors you picked stay, and prints and shared PDFs use them.
