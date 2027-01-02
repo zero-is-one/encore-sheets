@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_work.dart';
 import '../../core/l10n/friendly_error.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/library/coming_files.dart';
 import '../../core/library/library_import.dart';
 import '../../core/library/pdf_sources.dart';
 import '../../core/library/pick_files.dart';
@@ -16,10 +17,11 @@ import 'import_options.dart';
 import 'job/import_job.dart';
 import 'job/import_report.dart';
 import 'job/import_units.dart';
+import 'options_ahead.dart';
 import 'other_apps/other_app.dart';
 import 'other_apps/other_app_actions.dart';
 import 'paper/widgets/paper_dialog.dart';
-import 'widgets/import_options_dialog.dart';
+import 'widgets/coming_files_view.dart';
 import 'widgets/import_run_dialog.dart';
 
 /// The scores an import added, and what to do next: [AfterImport.stay]
@@ -116,48 +118,76 @@ Future<Imported> importFromFiles(
   String? initialDirectory,
 }) async {
   final l10n = context.l10n;
-  final files = await AppWork.during(
-    () => pickFiles(
-      [
-        pdfFileType,
-        _images(l10n),
-        _songSheets(l10n),
-        _notation(l10n),
-        _word(l10n),
-        _packages(l10n),
-        _backups(l10n),
-      ],
-      initialDirectory: initialDirectory,
-      toImport: true,
-    ),
+  final coming = await AppWork.during(
+    () => pickFilesToImport([
+      pdfFileType,
+      _images(l10n),
+      _songSheets(l10n),
+      _notation(l10n),
+      _word(l10n),
+      _packages(l10n),
+      _backups(l10n),
+    ], initialDirectory: initialDirectory),
   );
-  if (files.isEmpty || !context.mounted) return _none;
-  return importFiles(context, files);
+  if (coming.names.isEmpty) return _none;
+  if (!context.mounted) {
+    coming.cancel();
+    return _none;
+  }
+  return importComing(context, coming);
 }
 
 /// Picks files in Android's file picker, opened in Google Drive, then
 /// imports them as [importFiles] does; the usual picker when that one
 /// can't be opened. Nothing when cancelled.
 Future<Imported> importFromGoogleDriveApp(BuildContext context) async {
-  final ({List<XFile> files, int failed})? picked;
+  final ComingFiles? coming;
   try {
-    picked = await AppWork.during(GoogleDriveApp.pick);
+    coming = await AppWork.during(GoogleDriveApp.pick);
   } on GoogleDriveAppUnavailable {
     if (!context.mounted) return _none;
     return importFromFiles(context);
   }
-  if (picked == null || !context.mounted) return _none;
-  if (picked.failed > 0) {
-    showAppToast(context, context.l10n.importIncomingUnreadable(picked.failed));
+  if (coming == null) return _none;
+  if (!context.mounted) {
+    coming.cancel();
+    return _none;
   }
-  return importFiles(context, picked.files);
+  return importComing(context, coming);
+}
+
+/// Imports files that may still be on their way, as [importFiles] does:
+/// several are asked about meanwhile, then a window shows how many are
+/// here. Says how many couldn't be read.
+Future<Imported> importComing(BuildContext context, ComingFiles coming) async {
+  final ahead = OptionsAhead();
+  if (!await ahead.ask(context, coming.named) || !context.mounted) {
+    coming.cancel();
+    return _none;
+  }
+  final got = await waitForFiles(context, coming);
+  if (got == null || !context.mounted) return _none;
+  final files = got.nonNulls.toList();
+  final failed = got.length - files.length;
+  if (failed > 0) {
+    showAppToastIn(
+      Navigator.of(context, rootNavigator: true).overlay!,
+      context.l10n.importIncomingUnreadable(failed),
+    );
+  }
+  return importFiles(context, files, options: ahead.options);
 }
 
 /// Imports already-picked [files] (also from the cloud browser, and
 /// those opened with, shared to or dropped on the app): asks for the Import Settings, then imports them one by one
 /// with a progress dialog that ends with the results. Encore packages
-/// alone skip the settings (none of them apply).
-Future<Imported> importFiles(BuildContext context, List<XFile> files) async {
+/// alone skip the settings (none of them apply), as do files already asked
+/// about ([options]).
+Future<Imported> importFiles(
+  BuildContext context,
+  List<XFile> files, {
+  ImportOptions? options,
+}) async {
   // Another app's backup brings a whole library: it has its own review.
   final backups = [
     for (final f in files)
@@ -174,12 +204,7 @@ Future<Imported> importFiles(BuildContext context, List<XFile> files) async {
     ];
   }
   if (files.isEmpty || !context.mounted) return _none;
-  final packagesOnly = files.every(
-    (f) => ImportKind.of(f.name) == ImportKind.package,
-  );
-  final options = packagesOnly
-      ? const ImportOptions()
-      : await askImportOptions(context, files);
+  options ??= await askOptionsFor(context, files);
   if (options == null || !context.mounted) return _none;
   final units = importUnits(files, joinImages: options.joinImages);
   final l10n = context.l10n;

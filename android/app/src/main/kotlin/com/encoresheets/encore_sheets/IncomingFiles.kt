@@ -3,10 +3,7 @@ package com.encoresheets.encore_sheets
 import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
-import android.os.Handler
-import android.os.Looper
 import android.provider.OpenableColumns
-import android.util.Log
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
@@ -18,16 +15,22 @@ import java.util.concurrent.Executors
  * ("encore/incoming_files", see incoming_files.dart).
  * [IncomingFilesActivity] and [IncomingDrop] receive them; they are copied
  * to the cache, as the right to read them doesn't last, and kept here until
- * the app takes them, which may be before it runs.
+ * the app takes them, which may be before it runs. Those still being copied
+ * can be taken by name ("takeComing"), so the app can show how far they are.
  * All state is touched on the main thread only.
  */
 object IncomingFiles {
     private val io = Executors.newSingleThreadExecutor()
-    private val main = Handler(Looper.getMainLooper())
     private var channel: MethodChannel? = null
     private var messenger: BinaryMessenger? = null
     private val waiting = mutableListOf<String>()
     private var failed = 0
+
+    /** Still being copied, their names known. */
+    private val coming = mutableListOf<FileCopies>()
+
+    /** The ones the app took by name last. */
+    private var taken: FileCopies? = null
     private var cleared = false
 
     fun attach(context: Context, messenger: BinaryMessenger) {
@@ -41,6 +44,19 @@ object IncomingFiles {
                         result.success(mapOf("files" to waiting.toList(), "failed" to failed))
                         waiting.clear()
                         failed = 0
+                    }
+                    "takeComing" -> {
+                        val next = coming.firstOrNull()
+                        if (next != null) {
+                            coming.remove(next)
+                            taken = next
+                        }
+                        result.success(next?.names)
+                    }
+                    "files" -> taken?.files(result) ?: result.success(null)
+                    "cancel" -> {
+                        taken?.cancel()
+                        result.success(null)
                     }
                     "done" -> {
                         val paths = (call.arguments as? List<*>).orEmpty().filterIsInstance<String>()
@@ -59,29 +75,43 @@ object IncomingFiles {
         this.messenger = null
         channel?.setMethodCallHandler(null)
         channel = null
+        // For the next one.
+        taken?.let { if (!it.ended) coming.add(0, it) }
+        taken = null
     }
 
     /** Copies [uris], then calls [copied] on the main thread. */
     fun receive(context: Context, uris: List<Uri>, copied: () -> Unit) {
         val app = context.applicationContext
         clearOld(app)
-        // Cloud apps download a file when it's read: off the main thread.
-        io.execute {
-            val paths = uris.map { uri ->
-                try {
-                    copy(app, uri)
-                } catch (e: Exception) {
-                    Log.w("IncomingFiles", "could not read a file", e)
-                    null
-                }
-            }
-            main.post {
-                waiting += paths.filterNotNull()
-                failed += paths.count { it == null }
+        FileCopies(
+            app,
+            uris,
+            name = { uri ->
+                check(readable(app, uri)) { "not a file to read: ${uri.scheme}" }
+                fileName(displayName(app.contentResolver, uri), app.contentResolver.getType(uri))
+            },
+            // Each copy has a folder of its own, so it keeps its name.
+            folder = { File(inbox(app), UUID.randomUUID().toString()) },
+            onNamed = {
+                coming += it
                 channel?.invokeMethod("arrived", null)
+            },
+            onProgress = { copies, done ->
+                if (copies === taken) channel?.invokeMethod("progress", done)
+            },
+            onEnd = { copies, paths ->
+                if (paths == null) {
+                    val some = copies.paths
+                    io.execute { remove(app, some) }
+                } else if (coming.remove(copies)) {
+                    waiting += paths.filterNotNull()
+                    failed += paths.count { it == null }
+                    channel?.invokeMethod("arrived", null)
+                }
                 copied()
-            }
-        }
+            },
+        ).start()
     }
 
     /** Files are dragged over the window, or no longer. */
@@ -95,26 +125,9 @@ object IncomingFiles {
     private fun clearOld(context: Context) {
         if (cleared) return
         cleared = true
-        io.execute { inbox(context).deleteRecursively() }
-    }
-
-    /** Each copy has a folder of its own, so it keeps its name. */
-    private fun copy(context: Context, uri: Uri): String {
-        check(readable(context, uri)) { "not a file to read: ${uri.scheme}" }
-        val resolver = context.contentResolver
-        val dir = File(inbox(context), UUID.randomUUID().toString())
-        check(dir.mkdirs()) { "no folder" }
-        val file = File(dir, fileName(displayName(resolver, uri), resolver.getType(uri)))
-        try {
-            resolver.openInputStream(uri).use { input ->
-                requireNotNull(input) { "no stream" }
-                file.outputStream().use { input.copyTo(it) }
-            }
-        } catch (e: Exception) {
-            dir.deleteRecursively()
-            throw e
-        }
-        return file.path
+        // Only those: new ones may come in meanwhile.
+        val old = inbox(context).listFiles() ?: return
+        io.execute { old.forEach { it.deleteRecursively() } }
     }
 
     /** Any app can send these: never one that points back at our own data. */

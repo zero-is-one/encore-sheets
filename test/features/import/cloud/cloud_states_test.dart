@@ -384,6 +384,42 @@ void main() {
     await tester.pump(const Duration(seconds: 8));
   });
 
+  testWidgets('Google’s picker: asks before downloading', (tester) async {
+    final downloaded = <String>[];
+    List<String>? asked;
+    final result = await _launch<List<XFile>>(
+      tester,
+      GooglePickView(
+        accounts: CloudAccounts.load(),
+        before: (named) async {
+          asked = [for (final f in named) f.name];
+          return false;
+        },
+        authorize: () async => (
+          tokens: OAuthTokens(
+            access: 'acc',
+            refresh: '',
+            expires: DateTime.utc(2100),
+          ),
+          answer: {
+            'picked_file_ids': [for (var i = 0; i < 9; i++) 'f$i'].join(','),
+          },
+        ),
+        client: MockClient((r) async {
+          final id = r.url.pathSegments.last;
+          if (id == 'about') return _anna();
+          if (!r.url.queryParameters.containsKey('fields')) downloaded.add(id);
+          return http.Response(jsonEncode({'name': '$id.pdf'}), 200);
+        }),
+      ),
+    );
+    await _run(tester);
+    expect(asked, [for (var i = 0; i < 9; i++) 'f$i.pdf']);
+    expect(downloaded, isEmpty);
+    expect(result(), isNull);
+    expect(find.byType(GooglePickView), findsNothing);
+  });
+
   testWidgets('Google’s picker: a failed sign-in says so', (tester) async {
     final store = CloudAccounts.load();
     await _launch<List<XFile>>(

@@ -6,6 +6,7 @@ import 'package:encore_sheets/features/import/import_options.dart';
 import 'package:encore_sheets/features/import/incoming/incoming_drop_overlay.dart';
 import 'package:encore_sheets/features/import/incoming/incoming_files.dart';
 import 'package:encore_sheets/features/import/incoming/incoming_imports.dart';
+import 'package:encore_sheets/features/import/widgets/import_options_dialog.dart';
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,6 +27,17 @@ class _Native {
         done.addAll((call.arguments as List).cast<String>());
         return null;
       }
+      if (call.method == 'takeComing') {
+        final names = coming;
+        coming = null;
+        return names;
+      }
+      if (call.method == 'files') return copies.future;
+      if (call.method == 'cancel') {
+        cancelled++;
+        if (!copies.isCompleted) copies.complete(null);
+        return null;
+      }
       final files = [...waiting];
       final bad = failed;
       waiting.clear();
@@ -33,6 +45,11 @@ class _Native {
       return {'files': files, 'failed': bad};
     });
   }
+
+  /// Files still being copied: their names, then what came of them.
+  List<String>? coming;
+  final copies = Completer<List<String?>?>();
+  int cancelled = 0;
 
   final waiting = <String>[];
   int failed = 0;
@@ -121,6 +138,44 @@ void main() {
     ]);
     expect(opened.single, (Library.shared.scores.first, true));
     expect(native.done, [path]);
+  });
+
+  testWidgets('many files still being copied: settings, then how many are in', (
+    tester,
+  ) async {
+    final native = _Native(tester)..coming = ['a.pdf', 'b.pdf'];
+    await start(tester);
+    await settle(tester);
+    expect(find.byType(ImportOptionsForm), findsOneWidget);
+    await tester.tap(find.text('Import 2 files'));
+    await settle(tester);
+    expect(find.text('0 of 2 ready'), findsOneWidget);
+    await call(tester, 'progress', 1);
+    await tester.pump();
+    expect(find.text('1 of 2 ready'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await settle(tester);
+    expect(native.cancelled, 1);
+    expect(find.text('Getting your files'), findsNothing);
+
+    // The next ones aren't held up.
+    native.waiting.add(file('c.pdf'));
+    await call(tester, 'arrived');
+    await settle(tester);
+    expect(imports, [
+      ['c.pdf'],
+    ]);
+  });
+
+  testWidgets('files being copied that the app can’t import are stopped', (
+    tester,
+  ) async {
+    final native = _Native(tester)..coming = ['a.xlsx', 'b.xlsx'];
+    await start(tester);
+    await settle(tester);
+    expect(native.cancelled, 1);
+    expect(find.byType(ImportOptionsForm), findsNothing);
+    await tester.pump(const Duration(seconds: 8));
   });
 
   testWidgets('files arriving close together are one import; later ones '

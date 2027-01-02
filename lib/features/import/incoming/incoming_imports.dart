@@ -4,6 +4,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/library/coming_files.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/unsaved_work.dart';
 import '../../../core/widgets/app_toast.dart';
@@ -23,6 +24,7 @@ class IncomingImports {
   IncomingImports(
     this.navigator, {
     this.importer = importFiles,
+    this.comingImporter = importComing,
     this.opener = _openReader,
   });
 
@@ -31,6 +33,8 @@ class IncomingImports {
   /// Replaced in tests.
   final Future<Imported> Function(BuildContext context, List<XFile> files)
   importer;
+  final Future<Imported> Function(BuildContext context, ComingFiles coming)
+  comingImporter;
   final void Function(NavigatorState navigator, Score score, bool details)
   opener;
 
@@ -76,6 +80,10 @@ class IncomingImports {
     _busy = true;
     try {
       while (!_disposed) {
+        if (await _files.takeComing() case final coming?) {
+          await _importComing(coming);
+          continue;
+        }
         final batch = await _take();
         if (batch.files.isEmpty && batch.failed == 0) return;
         try {
@@ -83,7 +91,13 @@ class IncomingImports {
           // close by itself meanwhile, and the import would end with it.
           final state = navigator.currentState;
           if (state != null && state.mounted) {
-            await _import(state, state.context, batch);
+            await _import(
+              state,
+              state.context,
+              [for (final f in batch.files) f.name],
+              failed: batch.failed,
+              (context) => importer(context, batch.files),
+            );
           }
         } finally {
           await _files.done(batch.files);
@@ -94,11 +108,35 @@ class IncomingImports {
     }
   }
 
+  /// Imports files still being copied (the import says which it can't read).
+  Future<void> _importComing(ComingFiles coming) async {
+    try {
+      final state = navigator.currentState;
+      final names = coming.names.where((n) => n.isNotEmpty).toList();
+      if (state != null && state.mounted) {
+        await _import(
+          state,
+          state.context,
+          names,
+          failed: names.isEmpty ? coming.names.length : 0,
+          (context) => comingImporter(context, coming),
+        );
+      }
+    } finally {
+      // Not imported after all (locked, or nothing the app reads).
+      if (!coming.ended) coming.cancel();
+      await _files.done([...?(await coming.files)?.nonNulls]);
+    }
+  }
+
+  /// Imports files called [names] with [run]; [failed] more couldn't be read.
   Future<void> _import(
     NavigatorState state,
     BuildContext context,
-    IncomingBatch batch,
-  ) async {
+    List<String> names,
+    Future<Imported> Function(BuildContext context) run, {
+    required int failed,
+  }) async {
     final l10n = context.l10n;
     // [context] is the navigator's own, with no overlay around it.
     void toast(String message) {
@@ -110,17 +148,17 @@ class IncomingImports {
     if (Restrictions.shared.locks(Restriction.importShare)) {
       return toast(l10n.browseImportsLocked);
     }
-    if (batch.files.isEmpty) {
-      return toast(l10n.importIncomingUnreadable(batch.failed));
+    if (names.isEmpty) {
+      return toast(l10n.importIncomingUnreadable(failed));
     }
-    if (!batch.files.any((f) => _importable(f.name))) {
-      return toast(l10n.importIncomingUnsupported(batch.files.length));
+    if (!names.any(_importable)) {
+      return toast(l10n.importIncomingUnsupported(names.length));
     }
-    if (batch.failed > 0) toast(l10n.importIncomingUnreadable(batch.failed));
+    if (failed > 0) toast(l10n.importIncomingUnreadable(failed));
     final wasEmpty = Library.shared.scores.isEmpty;
     final Imported imported;
     try {
-      imported = await importer(context, batch.files);
+      imported = await run(context);
     } on Object catch (e, stack) {
       return showProblemToast(
         state.overlay,
