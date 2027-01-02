@@ -33,6 +33,10 @@ Code without a `BuildContext` takes an `AppLocalizations l10n` argument
 When the user asks, or before a release, one session translates every key
 that some language lacks: compare each `app_<code>.arb` with `app_en.arb` and
 add the missing keys, following the rules below.
+`node tool/l10n/check_translations.mjs --since <last release tag>` lists what
+is missing, and the strings whose English changed since that release while
+their translation didn't. A release runs it first and stops if any string
+isn't translated.
 
 Then run `fvm dart tool/l10n/build_widget_strings.dart`: the home screen
 widget's few native texts are written from the ARB files.
