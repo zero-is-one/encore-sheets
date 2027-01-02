@@ -41,13 +41,23 @@ enum ModeWhen {
     manual => l10n.displayWhenManual,
   };
 
-  /// Why a mode with this When is in use, under its name on the card.
+  /// Why Automatic turned on a mode with this When, under its name on the
+  /// card. It never turns on a [manual] one.
   String reason(AppLocalizations l10n) => switch (this) {
-    portrait => l10n.displayBecausePortrait,
-    landscape => l10n.displayBecauseLandscape,
-    bigScreen => l10n.displayBecauseBigScreen,
-    setlist => l10n.displayBecauseSetlist,
-    manual => l10n.displayBecausePicked,
+    portrait => l10n.displayAutomaticOnPortrait,
+    landscape => l10n.displayAutomaticOnLandscape,
+    bigScreen => l10n.displayAutomaticOnBigScreen,
+    setlist => l10n.displayAutomaticOnSetlist,
+    manual => l10n.displayAutomaticOff,
+  };
+
+  /// When Automatic uses a mode with this When, in the card's mode menu.
+  String automaticUse(AppLocalizations l10n) => switch (this) {
+    portrait => l10n.displayAutomaticUsesPortrait,
+    landscape => l10n.displayAutomaticUsesLandscape,
+    bigScreen => l10n.displayAutomaticUsesBigScreen,
+    setlist => l10n.displayAutomaticUsesSetlist,
+    manual => l10n.displayAutomaticUsesNever,
   };
 
   /// This device can have it: a tablet is only ever portrait or landscape.

@@ -153,8 +153,8 @@ class _ModeRow extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    pinned ? l10n.displayBecausePicked : mode.when.label(l10n),
-                    maxLines: 1,
+                    pinned ? l10n.displayAutomaticOff : mode.when.label(l10n),
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: EncoreText.sans(
                       size: TextSize.footnote,

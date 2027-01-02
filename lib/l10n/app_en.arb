@@ -3072,29 +3072,49 @@
   "@displayWhenSetlist": {
     "description": "A display mode’s When: it turns on by itself while a setlist is being played."
   },
-  "displayWhenManual": "Only when picked by hand",
+  "displayWhenManual": "Only when you pick it",
   "@displayWhenManual": {
     "description": "A display mode’s When: it never turns on by itself, only when picked from the Display options card."
   },
-  "displayBecausePortrait": "Because the screen is portrait",
-  "@displayBecausePortrait": {
-    "description": "Line under the display mode’s name at the top of the Display options card: why this mode is in use."
+  "displayAutomaticOnPortrait": "Automatic is on: the screen is portrait",
+  "@displayAutomaticOnPortrait": {
+    "description": "Line under the display mode’s name at the top of the Display options card while Automatic picks the mode: that it’s on, and why it picked this one."
   },
-  "displayBecauseLandscape": "Because the screen is landscape",
-  "@displayBecauseLandscape": {
-    "description": "Line under the display mode’s name on the Display options card: why this mode is in use."
+  "displayAutomaticOnLandscape": "Automatic is on: the screen is landscape",
+  "@displayAutomaticOnLandscape": {
+    "description": "Line under the display mode’s name at the top of the Display options card while Automatic picks the mode: that it’s on, and why it picked this one."
   },
-  "displayBecauseBigScreen": "Because the screen is big",
-  "@displayBecauseBigScreen": {
-    "description": "Line under the display mode’s name on the Display options card: why this mode is in use (a big window)."
+  "displayAutomaticOnBigScreen": "Automatic is on: the screen is big",
+  "@displayAutomaticOnBigScreen": {
+    "description": "Line under the display mode’s name at the top of the Display options card while Automatic picks the mode: that it’s on, and why it picked this one (a big window)."
   },
-  "displayBecauseSetlist": "Because you’re playing a setlist",
-  "@displayBecauseSetlist": {
-    "description": "Line under the display mode’s name on the Display options card: why this mode is in use."
+  "displayAutomaticOnSetlist": "Automatic is on: you’re playing a setlist",
+  "@displayAutomaticOnSetlist": {
+    "description": "Line under the display mode’s name at the top of the Display options card while Automatic picks the mode: that it’s on, and why it picked this one."
   },
-  "displayBecausePicked": "Picked by hand",
-  "@displayBecausePicked": {
-    "description": "Line under the display mode’s name on the Display options card when the mode was picked from its menu, overriding the automatic choice."
+  "displayAutomaticOff": "Automatic is off, so this mode stays on",
+  "@displayAutomaticOff": {
+    "description": "Line under the display mode’s name on the Display options card and in Settings › Display › Display modes when the mode was picked from the menu: it stays on, whatever the screen, until displayModeAutomatic is picked again."
+  },
+  "displayAutomaticUsesPortrait": "Automatic uses it on a portrait screen",
+  "@displayAutomaticUsesPortrait": {
+    "description": "Second line of a mode in the display mode menu: when Automatic turns this mode on by itself."
+  },
+  "displayAutomaticUsesLandscape": "Automatic uses it on a landscape screen",
+  "@displayAutomaticUsesLandscape": {
+    "description": "Second line of a mode in the display mode menu: when Automatic turns this mode on by itself."
+  },
+  "displayAutomaticUsesBigScreen": "Automatic uses it on a big screen",
+  "@displayAutomaticUsesBigScreen": {
+    "description": "Second line of a mode in the display mode menu: when Automatic turns this mode on by itself (a big window, such as a desktop monitor)."
+  },
+  "displayAutomaticUsesSetlist": "Automatic uses it when playing a setlist",
+  "@displayAutomaticUsesSetlist": {
+    "description": "Second line of a mode in the display mode menu: when Automatic turns this mode on by itself."
+  },
+  "displayAutomaticUsesNever": "Automatic never uses it",
+  "@displayAutomaticUsesNever": {
+    "description": "Second line of a mode in the display mode menu: it only turns on when picked from this menu."
   },
   "displayModeLineSemantics": "Display mode: {mode}. {reason}. Double tap to change.",
   "@displayModeLineSemantics": {
@@ -3106,7 +3126,7 @@
       },
       "reason": {
         "type": "String",
-        "example": "Because the screen is landscape"
+        "example": "Automatic is on: the screen is landscape"
       }
     }
   },
@@ -3114,9 +3134,19 @@
   "@displayModeAutomatic": {
     "description": "First item of the display mode menu on the Display options card: each mode’s When decides again, nothing is picked by hand."
   },
-  "displayModeAutomaticHint": "Follows the screen: {mode} now",
-  "@displayModeAutomaticHint": {
-    "description": "Second line of the Automatic item in the display mode menu: the mode it would use now.",
+  "displayAutomaticHintOn": "On. Using {mode} now",
+  "@displayAutomaticHintOn": {
+    "description": "Second line of the Automatic item in the display mode menu while it’s on: the mode it uses now.",
+    "placeholders": {
+      "mode": {
+        "type": "String",
+        "example": "Landscape"
+      }
+    }
+  },
+  "displayAutomaticHintOff": "Off. It would use {mode} now",
+  "@displayAutomaticHintOff": {
+    "description": "Second line of the Automatic item in the display mode menu while a mode is picked by hand: the mode Automatic would use now.",
     "placeholders": {
       "mode": {
         "type": "String",
@@ -3146,7 +3176,7 @@
   "@displayModesEdit": {
     "description": "Last item of the display mode menu on the reader's Display card: opens Settings › Display › Display modes."
   },
-  "displayModesNote": "The first mode whose When matches is used. Drag a mode by its handle to change the order. A mode picked on the Display card wins until you pick Automatic again.",
+  "displayModesNote": "Automatic uses the first mode here that fits. Drag a mode by its handle to change the order. Picking a mode on the Display card turns Automatic off until you pick it again.",
   "@displayModesNote": {
     "description": "Note at the top of Settings › Display › Display modes."
   },

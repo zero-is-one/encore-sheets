@@ -9,8 +9,8 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../display_modes.dart';
 
-/// The top of the Display card: the display mode in use and why (the
-/// screen's shape, a setlist, or picked by hand). Tapping it opens a menu
+/// The top of the Display card: the display mode in use and why
+/// (Automatic is on, and what it went by; or off, as one was picked). Tapping it opens a menu
 /// of every mode: picking one pins it, Automatic lets the When of each
 /// decide again. [onPicked] follows a change. The menu ends with Edit
 /// display modes ([onEdit]) where there's a Settings to open.
@@ -39,7 +39,7 @@ class DisplayModeLine extends StatelessWidget {
     final l10n = context.l10n;
     final mode = DisplayModes.pick(ModeSituation.now(inSetlist: inSetlist));
     final pinned = DisplayModes.pinned != null;
-    final why = pinned ? l10n.displayBecausePicked : mode.when.reason(l10n);
+    final why = pinned ? l10n.displayAutomaticOff : mode.when.reason(l10n);
     return Builder(
       builder: (anchor) => Semantics(
         button: true,
@@ -85,7 +85,7 @@ class DisplayModeLine extends StatelessWidget {
                       ),
                       Text(
                         why,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: EncoreText.sans(
                           size: TextSize.caption,
@@ -138,7 +138,9 @@ class DisplayModeLine extends StatelessWidget {
           value: '',
           icon: TablerIcons.wand,
           title: l10n.displayModeAutomatic,
-          hint: l10n.displayModeAutomaticHint(auto.title(l10n)),
+          hint: pinned == null
+              ? l10n.displayAutomaticHintOn(auto.title(l10n))
+              : l10n.displayAutomaticHintOff(auto.title(l10n)),
           checked: pinned == null,
         ),
         const PopupMenuDivider(),
@@ -147,7 +149,7 @@ class DisplayModeLine extends StatelessWidget {
             value: m.uid,
             icon: modeIcon(m),
             title: m.title(l10n),
-            hint: m.when.label(l10n),
+            hint: m.when.automaticUse(l10n),
             checked: pinned == m.uid,
           ),
         if (onEdit != null) ...[
