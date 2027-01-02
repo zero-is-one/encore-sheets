@@ -4059,7 +4059,7 @@
   },
   "scoreMenuNewSetlistWithThis": "New setlist with this",
   "@scoreMenuNewSetlistWithThis": {
-    "description": "Tooltip of the + button in the 'Add to setlist' popover, and a dashed button in a score's details, that makes a new setlist holding the chosen scores."
+    "description": "Row in the 'Add to setlist' popover, and a dashed button in a score's details, that makes a new setlist holding the chosen scores."
   },
   "runningOrderNext": "Next",
   "@runningOrderNext": {
@@ -11598,9 +11598,93 @@
   "@setlistAddTo": {
     "description": "Menu item, select-bar button or tooltip that adds a score to a setlist. Keep short."
   },
+  "setlistAddAlreadyIn": "Already in",
+  "@setlistAddAlreadyIn": {
+    "description": "Add to setlist: heading above the setlists that already have the score."
+  },
+  "setlistAddLastUsed": "Last used",
+  "@setlistAddLastUsed": {
+    "description": "Add to setlist: heading above the setlists opened or changed last."
+  },
+  "setlistAddMore": "{count} more",
+  "@setlistAddMore": {
+    "description": "Add to setlist, under the first setlists the score is already in: tapping it shows the others. Short.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "setlistAddAll": "All setlists",
+  "@setlistAddAll": {
+    "description": "Add to setlist: last row, which opens the list of every setlist; also the heading of that list."
+  },
+  "setlistAddAdded": "Added",
+  "@setlistAddAdded": {
+    "description": "Add to setlist: button at the end of a setlist that has the score, in the place of Add (commonAdd). Tapping it takes the score out. Keep short."
+  },
+  "setlistAddRest": "Add {count}",
+  "@setlistAddRest": {
+    "description": "Add to setlist, with several scores chosen of which some are already in this setlist: button that adds the others. Keep short.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "setlistAddHoldsSome": "{held} of {count} in it",
+  "@setlistAddHoldsSome": {
+    "description": "Add to setlist, under a setlist’s name: how many of the chosen scores it already has. Short.",
+    "placeholders": {
+      "held": {
+        "type": "int",
+        "example": "1"
+      },
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "setlistAddHoldsAll": "All {count} in it",
+  "@setlistAddHoldsAll": {
+    "description": "Add to setlist, under a setlist’s name: it has every one of the chosen scores (two or more). Short.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "setlistAddNewWithThese": "New setlist with these",
+  "@setlistAddNewWithThese": {
+    "description": "Add to setlist, with several scores chosen: row that makes a new setlist holding them."
+  },
+  "setlistAddNewNamed": "New setlist “{name}”",
+  "@setlistAddNewNamed": {
+    "description": "Add to setlist, under the search results: makes a new setlist with the name typed in the search field.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Spring"
+      }
+    }
+  },
+  "setlistRemovedFrom": "Removed from {name}",
+  "@setlistRemovedFrom": {
+    "description": "Toast, next to an Undo button, after taking a score out of a setlist in Add to setlist. {name} is the setlist.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Spring Recital"
+      }
+    }
+  },
   "setlistTakeOut": "Take out of the setlist",
   "@setlistTakeOut": {
-    "description": "Tooltip on the place number (e.g. #3) ending a score's row in the setlist editor's Scores list when the score is already in the running order: tapping it removes the score."
+    "description": "Tooltip on the place number (e.g. #3) ending a score's row in the setlist editor's Scores list when the score is already in the running order, and on the Added button in Add to setlist: tapping it removes the score."
   },
   "setlistPosition": "#{position}",
   "@setlistPosition": {

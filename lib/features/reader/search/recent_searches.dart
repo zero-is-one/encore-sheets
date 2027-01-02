@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/models/setlist.dart';
 import '../../../core/storage/app_storage.dart';
 import '../settings/setting_entries.dart';
 import '../widgets/reader_tools.dart';
@@ -78,6 +79,19 @@ class RecentSearches extends ChangeNotifier {
   /// Ids of the setlists opened lately, newest first.
   List<String> get setlistIds => List.unmodifiable(_setlists);
 
+  /// When each of them was opened.
+  final Map<String, DateTime> _openedAt = {};
+
+  /// When setlist [l] was last opened, played or changed; null if that
+  /// isn't known.
+  DateTime? lastUsed(Setlist l) {
+    DateTime? latest;
+    for (final at in [_openedAt[l.id], l.playedAt, l.updatedAt, l.addedAt]) {
+      if (at != null && (latest == null || at.isAfter(latest))) latest = at;
+    }
+    return latest;
+  }
+
   final List<RecentPick> _picks = [];
 
   /// Searches, tools and settings, newest first.
@@ -98,6 +112,12 @@ class RecentSearches extends ChangeNotifier {
         ?RecentPick.fromKey(k),
     ]);
     _setlists.addAll([...?(j['setlists'] as List?)?.whereType<String>()]);
+    if (j['openedAt'] case final Map<Object?, Object?> times) {
+      for (final id in _setlists) {
+        final at = DateTime.tryParse(times[id] as String? ?? '');
+        if (at != null) _openedAt[id] = at;
+      }
+    }
     height = (j['height'] as num?)?.toDouble();
   }
 
@@ -105,6 +125,10 @@ class RecentSearches extends ChangeNotifier {
     AppStorage.write('searches', {
       'used': [for (final p in _picks) p.key],
       'setlists': _setlists,
+      'openedAt': {
+        for (final MapEntry(:key, :value) in _openedAt.entries)
+          key: value.toIso8601String(),
+      },
       'height': height,
     });
     notifyListeners();
@@ -118,6 +142,8 @@ class RecentSearches extends ChangeNotifier {
     if (_setlists.length > keepSetlists) {
       _setlists.removeRange(keepSetlists, _setlists.length);
     }
+    _openedAt[id] = DateTime.now();
+    _openedAt.removeWhere((id, _) => !_setlists.contains(id));
     _save();
   }
 
@@ -156,6 +182,7 @@ class RecentSearches extends ChangeNotifier {
     if (isEmpty) return;
     _picks.clear();
     _setlists.clear();
+    _openedAt.clear();
     _save();
   }
 

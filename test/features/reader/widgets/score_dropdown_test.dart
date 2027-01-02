@@ -179,7 +179,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     final before = {for (final l in Library.shared.setlists) l.id};
-    await tester.tap(find.byIcon(TablerIcons.plus));
+    await tester.tap(find.byIcon(TablerIcons.plus).last);
     final made = Library.shared.setlists.firstWhere(
       (l) => !before.contains(l.id),
     );
