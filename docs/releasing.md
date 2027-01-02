@@ -126,7 +126,11 @@ folder:
     tool/dev.ps1 build apk --release --build-name=0.9.0 --build-number=90001 --android-project-arg=releaseKey="$HOME\.encore-sheets-signing"
 
 (`tool/dev.sh` on macOS, with `$HOME/.encore-sheets-signing`.) For Google
-Play, build an `appbundle` instead of an `apk`. Number builds as above:
+Play, build an `appbundle` instead of an `apk`. The APK on GitHub is built with
+`--target-platform android-arm64 --android-project-arg=downloadApk=true` too,
+which keeps it small: 64-bit ARM only, native code compressed.
+
+Number builds as above:
 Android only installs an update whose number isn't lower. Without
 `releaseKey`, a release build is signed with the debug key and is only for
 your own devices; Android won't install one over the other.
