@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/localized_app.dart';
+import '../../../helpers/row_menu.dart';
 
 void main() {
   testWidgets('holding a row offers Open in tab, which opens that score', (
@@ -29,7 +30,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final target = sampleScores[1];
-    await tester.longPress(find.text(target.title).first);
+    await tester.tap(rowMenuButton(target.title));
     // The wide menu's page is still loading: no settling.
     await tester.pump();
     expect(find.text('Select multiple'), findsOneWidget);

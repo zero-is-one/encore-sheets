@@ -14,7 +14,7 @@
 
 ### Change several scores at once
 
-Choose **Select multiple** in a row's **⋯** menu, then tick the scores. The bar at the bottom can edit their details, add them to a setlist, share them or delete them (they go to [Trash](#sync)). When you edit details, the fields you leave alone keep each score's own value. When the scores have many different values, tap the **+** number after the first ones to see more.
+Hold a score to select it, and keep dragging to select the ones above or below it. Or choose **Select multiple** in a row's **⋯** menu, then tick the scores. While selecting, you can also drag down the checkboxes, or with a mouse from anywhere on a row. Drag back to undo the last few, or start on a ticked row to untick. Near the top or bottom, the list scrolls on. This works in **Setlists** and in an open setlist too. The bar at the bottom can edit their details, add them to a setlist, share them or delete them (they go to [Trash](#sync)). When you edit details, the fields you leave alone keep each score's own value. When the scores have many different values, tap the **+** number after the first ones to see more.
 
 ### Share your score list
 
