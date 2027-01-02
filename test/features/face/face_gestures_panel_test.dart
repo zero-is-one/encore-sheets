@@ -11,12 +11,18 @@ import 'package:material_ui/material_ui.dart';
 import '../../helpers/localized_app.dart';
 import 'fake_face_source.dart';
 
-Future<void> _open(WidgetTester tester, FaceTurner turner, {Size? size}) async {
+Future<void> _open(
+  WidgetTester tester,
+  FaceTurner turner, {
+  Size? size,
+  Locale locale = const Locale('en'),
+}) async {
   tester.view.physicalSize = size ?? const Size(1194, 834);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     LocalizedApp(
+      locale: locale,
       home: Scaffold(
         body: FaceGesturesPanel(onClose: () {}, turner: turner),
       ),
@@ -139,6 +145,30 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await _settle(tester);
   });
+
+  for (final (code, title) in [
+    ('de', 'Gesichtsgesten'),
+    ('pt', 'Gestos faciais'),
+  ]) {
+    testWidgets('long words fit a phone: $code', (tester) async {
+      settings.on = true;
+      await _open(
+        tester,
+        turner,
+        size: const Size(375, 800),
+        locale: Locale(code),
+      );
+      await _settle(tester);
+      // Overflowing text fails the test by itself.
+      final style = tester.widget<Text>(find.text(title)).style!;
+      expect(
+        tester.getSize(find.text(title)).height,
+        lessThan(style.fontSize! * 2),
+      );
+      await tester.pumpWidget(const SizedBox());
+      await _settle(tester);
+    });
+  }
 
   testWidgets('the Camera tab', (tester) async {
     settings.on = true;

@@ -1,3 +1,4 @@
+import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
@@ -8,12 +9,14 @@ import '../../../core/widgets/confirm_dialog.dart';
 import '../../import/cloud/cloud_accounts.dart';
 import '../../import/cloud/cloud_connect.dart';
 import '../../import/cloud/cloud_service.dart';
+import '../../import/cloud/downloaded_files.dart';
 import '../../import/cloud/google/google_drive_app.dart';
 import '../../import/cloud/google/google_picker.dart';
 import '../../import/cloud/widgets/cloud_accounts_dialog.dart';
 import '../../import/cloud/widgets/cloud_browser_dialog.dart';
 import '../../import/import_actions.dart';
 import '../../import/import_options.dart';
+import '../../import/options_ahead.dart';
 import '../../import/other_apps/other_app.dart';
 import '../../import/other_apps/other_app_actions.dart';
 import '../../import/scan/scan_screen.dart';
@@ -152,10 +155,10 @@ class ImportPopover extends StatelessWidget {
     CloudAccount? account,
   ]) async {
     if (_locked(context)) return;
-    final files = await pickFromGoogle(context, account: account);
-    if (!context.mounted) return;
-    if (files == null) return onDismiss();
-    return _imported(context, importFiles(context, files));
+    return _download(
+      context,
+      (before) => pickFromGoogle(context, account: account, before: before),
+    );
   }
 
   /// Picks files in [account] and imports them. Cancelling the browser
@@ -165,10 +168,33 @@ class ImportPopover extends StatelessWidget {
     if (account.service == CloudService.googleDrive) {
       return _pickGoogle(context, account);
     }
-    final files = await browseCloud(context, account);
-    if (!context.mounted) return;
-    if (files == null) return onDismiss();
-    return _imported(context, importFiles(context, files));
+    return _download(
+      context,
+      (before) => browseCloud(context, account, before: before),
+    );
+  }
+
+  /// Imports what [pick] downloads, asking for the Import Settings before
+  /// it does. Cancelling closes the menu.
+  Future<void> _download(
+    BuildContext context,
+    Future<List<XFile>?> Function(Future<bool> Function(List<XFile>) before)
+    pick,
+  ) async {
+    final ahead = OptionsAhead();
+    try {
+      final files = await pick((named) async {
+        return context.mounted && await ahead.ask(context, named);
+      });
+      if (!context.mounted) return;
+      if (files == null) return onDismiss();
+      await _imported(
+        context,
+        importFiles(context, files, options: ahead.options),
+      );
+    } finally {
+      await DownloadedFiles.shared.clear();
+    }
   }
 
   Future<void> _disconnect(BuildContext context, CloudAccount account) async {

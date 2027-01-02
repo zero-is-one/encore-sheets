@@ -21,6 +21,7 @@ import '../cloud_accounts.dart';
 import '../cloud_drive.dart';
 import '../cloud_service.dart';
 import '../cloud_source.dart';
+import '../downloaded_files.dart';
 import '../oauth/oauth.dart';
 import '../widgets/cloud_dialog.dart';
 import 'google_drive.dart';
@@ -46,13 +47,20 @@ OAuthConfig googlePickerConfig({CloudAccount? account}) =>
 /// Picks files in Google Drive's own picker and downloads the importable
 /// ones. Null if cancelled or none came back. Picking is also how a Google
 /// account is connected for importing: the one signed in with is kept.
-/// [account] is the connected one to pick from (null: any).
+/// [account] is the connected one to pick from (null: any). [before] is asked
+/// about the importable ones, by name, before they're downloaded: false
+/// cancels.
 Future<List<XFile>?> pickFromGoogle(
   BuildContext context, {
   CloudAccount? account,
+  Future<bool> Function(List<XFile> named)? before,
 }) => showCloudDialog<List<XFile>>(
   context,
-  child: GooglePickView(accounts: CloudAccounts.shared, account: account),
+  child: GooglePickView(
+    accounts: CloudAccounts.shared,
+    account: account,
+    before: before,
+  ),
 );
 
 /// Why picking stopped: the sign-in failed, or it gave no files.
@@ -62,6 +70,7 @@ class GooglePickView extends StatefulWidget {
   const GooglePickView({
     required this.accounts,
     this.account,
+    this.before,
     this.authorize,
     this.client,
     super.key,
@@ -70,6 +79,7 @@ class GooglePickView extends StatefulWidget {
   /// Where the account signed in with is kept.
   final CloudAccounts accounts;
   final CloudAccount? account;
+  final Future<bool> Function(List<XFile> named)? before;
 
   /// Stands in for the browser sign-in (tests).
   final Future<({OAuthTokens tokens, Map<String, String> answer})> Function()?
@@ -134,13 +144,10 @@ class _GooglePickViewState extends State<GooglePickView> {
           .where((s) => s.isNotEmpty)
           .toList();
       if (ids.isEmpty) throw const OAuthFailed('nothing picked');
-      final (:files, :leftOut) = await _download(
-        ids,
-        tokens.access,
-        account,
-        run,
-      );
+      final got = await _download(ids, tokens.access, account, run);
       if (run != _run || !mounted) return;
+      if (got == null) return closeOwnRoute(context);
+      final (:files, :leftOut) = got;
       _leftOut = leftOut;
       if (files.isEmpty) throw const OAuthFailed('nothing importable');
       if (leftOut > 0) {
@@ -176,9 +183,13 @@ class _GooglePickViewState extends State<GooglePickView> {
     );
   }
 
+  /// How many files are asked for at once.
+  static const _atOnce = 4;
+
   /// Each picked file the importer reads, downloaded. The others, and any
-  /// that can't be, are left out and counted.
-  Future<({List<XFile> files, int leftOut})> _download(
+  /// that can't be, are left out and counted. Null when [GooglePickView.before]
+  /// said no.
+  Future<({List<XFile> files, int leftOut})?> _download(
     List<String> ids,
     String access,
     CloudAccount account,
@@ -187,43 +198,74 @@ class _GooglePickViewState extends State<GooglePickView> {
     final c = widget.client ?? http.Client();
     final headers = {'Authorization': 'Bearer $access'};
     try {
-      final out = <XFile>[];
-      var leftOut = 0;
-      for (final (i, id) in ids.indexed) {
-        if (run != _run) break;
-        if (mounted) setState(() => _progress = (i, ids.length));
-        try {
-          final meta = await _get(
-            c,
-            '$_api/files/$id?fields=$_fields$_all',
-            headers,
-          );
-          final entry = GoogleDrive.entryOf(
-            id,
-            (jsonDecode(utf8.decode(meta)) as Map).cast(),
-          );
-          final name = entry.name;
-          if (!ImportKind.importable.contains(extensionOf(name))) {
-            leftOut++;
-            continue;
-          }
-          final bytes = await _get(
-            c,
-            '$_api/files/$id?alt=media$_all',
-            headers,
-          );
-          final file = cloudFile(name, bytes);
-          fileSources[file] = cloudSource(account, entry);
-          out.add(file);
-        } on Object catch (e) {
-          debugPrint('Google Drive picker: $e');
-          leftOut++;
-        }
+      final entries = (await _each(ids, run, (id) async {
+        final meta = await _get(
+          c,
+          '$_api/files/$id?fields=$_fields$_all',
+          headers,
+        );
+        final entry = GoogleDrive.entryOf(
+          id,
+          (jsonDecode(utf8.decode(meta)) as Map).cast(),
+        );
+        final wanted = ImportKind.importable.contains(extensionOf(entry.name));
+        return wanted ? entry : null;
+      })).nonNulls.toList();
+      if (run != _run) return null;
+      if (widget.before case final before? when entries.isNotEmpty) {
+        final go = await before([
+          for (final e in entries) cloudFile(e.name, Uint8List(0)),
+        ]);
+        if (!go || run != _run) return null;
       }
-      return (files: out, leftOut: leftOut);
+      final files = (await _each(entries, run, (entry) async {
+        final bytes = await _get(
+          c,
+          '$_api/files/${entry.id}?alt=media$_all',
+          headers,
+        );
+        final file = await DownloadedFiles.shared.keep(entry.name, bytes);
+        fileSources[file] = cloudSource(account, entry);
+        return file;
+      })).nonNulls.toList();
+      return (files: files, leftOut: ids.length - files.length);
     } finally {
       if (widget.client == null) c.close();
     }
+  }
+
+  /// What [get] gives for each of [items], in their order, a few at once;
+  /// null for one it fails for. Shows how many are done.
+  Future<List<R?>> _each<T, R>(
+    List<T> items,
+    int run,
+    Future<R?> Function(T item) get,
+  ) async {
+    final out = List<R?>.filled(items.length, null);
+    var next = 0;
+    var done = 0;
+    void show() {
+      if (mounted && run == _run && done < items.length) {
+        setState(() => _progress = (done, items.length));
+      }
+    }
+
+    Future<void> work() async {
+      while (next < items.length && run == _run) {
+        final i = next++;
+        try {
+          out[i] = await get(items[i]);
+        } on Object catch (e) {
+          debugPrint('Google Drive picker: $e');
+        }
+        done++;
+        show();
+      }
+    }
+
+    show();
+    await Future.wait([for (var i = 0; i < _atOnce; i++) work()]);
+    return out;
   }
 
   static Future<Uint8List> _get(

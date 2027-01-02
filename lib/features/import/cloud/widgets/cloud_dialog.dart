@@ -6,13 +6,16 @@ import '../../../../core/widgets/encore_widgets.dart';
 
 /// Shows [child] in a frosted dialog no larger than [maxWidth] by
 /// [maxHeight] (smaller windows and the keyboard shrink it).
+/// A tap outside closes it, unless not [barrierDismissible].
 Future<T?> showCloudDialog<T>(
   BuildContext context, {
   required Widget child,
   double maxWidth = 420,
   double maxHeight = 560,
+  bool barrierDismissible = true,
 }) => showDialog<T>(
   context: context,
+  barrierDismissible: barrierDismissible,
   barrierColor: EncoreColors.scrim,
   builder: (context) => Dialog(
     backgroundColor: Colors.transparent,

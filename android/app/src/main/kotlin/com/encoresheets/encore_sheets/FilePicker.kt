@@ -4,30 +4,25 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.Handler
-import android.os.Looper
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
-import android.util.Log
 import android.webkit.MimeTypeMap
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import java.util.UUID
-import java.util.concurrent.Executors
 
 /**
  * Android's file picker for lib/core/library/pick_files.dart. The picked
- * files are copied to the cache piece by piece, however large they are,
- * under their own names (the importer goes by the extension), and their
- * paths sent back; null when cancelled. It opens in the folder files were
- * last picked from.
+ * files are copied to the cache under their own names (the importer goes by
+ * the extension): "pick" answers with the names (null when cancelled),
+ * "files" with the paths once they're all there (see [FileCopies]). It opens
+ * in the folder files were last picked from.
  */
 class FilePicker(private val activity: Activity, messenger: BinaryMessenger) {
     private val channel = MethodChannel(messenger, "encore/file_picker")
     private var pending: MethodChannel.Result? = null
-    private val io = Executors.newSingleThreadExecutor()
-    private val main = Handler(Looper.getMainLooper())
+    private var copies: FileCopies? = null
 
     init {
         channel.setMethodCallHandler { call, result ->
@@ -41,6 +36,11 @@ class FilePicker(private val activity: Activity, messenger: BinaryMessenger) {
                     toImport = call.argument<Boolean>("toImport") == true,
                     result,
                 )
+                "files" -> copies?.files(result) ?: result.success(null)
+                "cancel" -> {
+                    copies?.cancel()
+                    result.success(null)
+                }
                 else -> result.notImplemented()
             }
         }
@@ -110,18 +110,15 @@ class FilePicker(private val activity: Activity, messenger: BinaryMessenger) {
             result.success(null)
             return true
         }
-        // A cloud app downloads a file when it's read: off the main thread.
-        io.execute {
-            val copies = mutableListOf<String>()
-            try {
-                for (uri in uris) copies += copy(uri)
-                main.post { result.success(copies) }
-            } catch (e: Exception) {
-                Log.w("FilePicker", "could not read a file", e)
-                for (path in copies) File(path).delete()
-                main.post { result.error("read", e.message, null) }
-            }
-        }
+        copies?.cancel()
+        copies = FileCopies(
+            activity,
+            uris,
+            name = { fileName(displayName(it), activity.contentResolver.getType(it)) },
+            folder = ::folder,
+            onNamed = { result.success(it.names) },
+            onProgress = { _, done -> channel.invokeMethod("progress", done) },
+        ).also { it.start() }
         return true
     }
 
@@ -131,26 +128,11 @@ class FilePicker(private val activity: Activity, messenger: BinaryMessenger) {
     }
 
     /**
-     * Copies [uri] into a folder of its own in the cache, so two files of one
+     * A folder of its own in the cache for [uri]'s copy, so two files of one
      * name both keep it; the same file picked again takes the same folder.
      */
-    private fun copy(uri: Uri): String {
-        val resolver = activity.contentResolver
-        val dir = File(activity.cacheDir, UUID.nameUUIDFromBytes(uri.toString().toByteArray()).toString())
-        dir.mkdirs()
-        val file = File(dir, fileName(displayName(uri), resolver.getType(uri)))
-        try {
-            resolver.openInputStream(uri).use { input ->
-                requireNotNull(input) { "no stream" }
-                file.outputStream().use { input.copyTo(it) }
-            }
-        } catch (e: Exception) {
-            // Not left behind half written.
-            file.delete()
-            throw e
-        }
-        return file.path
-    }
+    private fun folder(uri: Uri) =
+        File(activity.cacheDir, UUID.nameUUIDFromBytes(uri.toString().toByteArray()).toString())
 
     /** [name] made safe, with [mime]'s extension if it has none at all. */
     private fun fileName(name: String?, mime: String?): String {
@@ -175,7 +157,7 @@ class FilePicker(private val activity: Activity, messenger: BinaryMessenger) {
         channel.setMethodCallHandler(null)
         pending?.success(null)
         pending = null
-        io.shutdown()
+        copies?.cancel()
     }
 
     companion object {

@@ -4,6 +4,8 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/library/coming_files.dart';
+
 /// Files another app or the system handed over: [files] ready to read, and
 /// how many couldn't be read ([failed]).
 typedef IncomingBatch = ({List<XFile> files, int failed});
@@ -31,18 +33,35 @@ class IncomingFiles {
   /// Files are being dragged over the window from another app.
   final ValueNotifier<bool> dragging = ValueNotifier(false);
 
+  /// How many of the files from [takeComing] are copied.
+  final _done = ValueNotifier(0);
+
   /// Calls [onArrived] whenever there is something to [take].
   void listen(VoidCallback onArrived) =>
       _channel.setMethodCallHandler((call) async {
         switch (call.method) {
           case 'arrived':
             onArrived();
+          case 'progress':
+            _done.value = call.arguments as int;
           case 'dragging':
             dragging.value = call.arguments == true;
         }
       });
 
   void stop() => _channel.setMethodCallHandler(null);
+
+  /// Files sent together that are still being copied, if there are any:
+  /// Android, where a cloud app may have to download them first.
+  Future<ComingFiles?> takeComing() async {
+    _done.value = 0;
+    try {
+      final names = await _channel.invokeListMethod<String>('takeComing');
+      return names == null ? null : ComingFiles.from(_channel, names, _done);
+    } on MissingPluginException {
+      return null;
+    }
+  }
 
   /// What has arrived since the last call. A folder counts as unreadable.
   Future<IncomingBatch> take() async {

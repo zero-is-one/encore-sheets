@@ -99,7 +99,7 @@ Future<ReadUnit> _read(
       return ReadUnit(
         pdf: b,
         fingerprint: fingerprint,
-        title: pdfTitles ? pdfTitle(b) ?? '' : '',
+        title: pdfTitles ? await _titleIn(b) ?? '' : '',
         original: true,
       );
     case ImportKind.image:
@@ -139,6 +139,11 @@ Future<ReadUnit> _read(
       throw const ImportFailure(ImportProblem.unsupported);
   }
 }
+
+/// [pdfTitle], which looks all through the file: off the UI thread for a big
+/// one.
+Future<String?> _titleIn(Uint8List pdf) async =>
+    pdf.length < 256 * 1024 ? pdfTitle(pdf) : Isolate.run(() => pdfTitle(pdf));
 
 /// Some text or a picture somewhere in [blocks].
 bool _hasContent(List<DocBlock> blocks) => blocks.any(

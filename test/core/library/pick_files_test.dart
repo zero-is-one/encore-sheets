@@ -22,12 +22,15 @@ void main() {
     extensions: ['musicxml', 'abc'],
     mimeTypes: ['application/octet-stream'],
   );
+  final sep = Platform.pathSeparator;
   final asked = <Map<Object?, Object?>>[];
 
-  void answer(List<String>? paths) =>
+  void answer(List<String?>? paths) =>
       messenger.setMockMethodCallHandler(ours, (call) async {
+        if (call.method == 'files') return paths;
+        if (paths == null) return null;
         asked.add(call.arguments as Map<Object?, Object?>);
-        return paths;
+        return [for (final p in paths) p?.split(sep).last ?? ''];
       });
 
   setUp(() {
@@ -45,15 +48,15 @@ void main() {
     messenger.setMockMethodCallHandler(plugin, null);
   });
 
-  final sep = Platform.pathSeparator;
-
   test('several files keep their names', () async {
     answer([
       'cache${sep}1${sep}Gavotte.musicxml',
       'cache${sep}2${sep}Reel.abc',
     ]);
-    final files = await pickFiles(const [music], toImport: true);
-    expect([for (final f in files) f.name], ['Gavotte.musicxml', 'Reel.abc']);
+    final coming = await pickFilesToImport(const [music]);
+    expect(coming.names, ['Gavotte.musicxml', 'Reel.abc']);
+    final files = (await coming.files)!;
+    expect([for (final f in files) f!.name], ['Gavotte.musicxml', 'Reel.abc']);
     expect(asked.single, {
       'mimeTypes': ['application/octet-stream'],
       'extensions': ['musicxml', 'abc'],
@@ -69,10 +72,21 @@ void main() {
     expect([for (final a in asked) a['multiple']], [false, false]);
   });
 
+  test('one that can’t be read: an import goes on without it', () async {
+    answer(['cache${sep}1${sep}Reel.abc', null]);
+    final files = await (await pickFilesToImport(const [music])).files;
+    expect([for (final f in files!) f?.name], ['Reel.abc', null]);
+    await expectLater(
+      pickFiles(const [music]),
+      throwsA(isA<PlatformException>()),
+    );
+  });
+
   test('cancelled', () async {
     answer(null);
     expect(await pickFiles(const [music]), isEmpty);
     expect(await pickFile(const [music]), isNull);
+    expect((await pickFilesToImport(const [music])).names, isEmpty);
   });
 
   test('elsewhere the plugin picks', () async {
@@ -109,13 +123,13 @@ void main() {
       await pickFiles(const [music]);
       picks = null;
       await pickPdf();
-      await pickFiles(const [music]);
+      await pickFilesToImport(const [music]);
       expect(starts, [null, music1.path, music1.path]);
     });
 
     test('a place asked for by name isn’t remembered', () async {
       picks = ['${music1.path}${sep}Reel.abc'];
-      await pickFiles(const [music], initialDirectory: tmp.path);
+      await pickFilesToImport(const [music], initialDirectory: tmp.path);
       await pickFile(const [music]);
       expect(starts, [tmp.path, null]);
     });
