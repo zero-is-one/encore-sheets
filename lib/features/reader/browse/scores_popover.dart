@@ -17,6 +17,7 @@ import 'browse_controls.dart';
 import 'browse_header.dart';
 import 'browse_models.dart';
 import 'delete_with_undo.dart';
+import 'drag_select.dart';
 import 'duplicate_score_action.dart';
 import 'filters/edit_fields.dart';
 import 'filters/filter_drawer.dart';
@@ -39,7 +40,7 @@ part 'scores_popover_actions.dart';
 /// All scores (search, sort, filter chips and the score list) in a
 /// popover under the toolbar's Scores button. Opening a
 /// score replaces the reader with that score. Select mode adds checkboxes
-/// and a bar of batch actions (edit details, add to setlist, share,
+/// (tapped, or dragged over: [DragSelect]) and a bar of batch actions (edit details, add to setlist, share,
 /// delete), saved to the library.
 class ScoresPopover extends StatefulWidget {
   const ScoresPopover({
@@ -74,8 +75,6 @@ class ScoresPopover extends StatefulWidget {
   final ValueChanged<Setlist>? onEditSetlist;
 
   /// A row's menu › New tab: the reader opens the score in a new tab.
-  /// Given, holding a row opens its menu (New tab, Select); without it,
-  /// holding starts select mode.
   final ValueChanged<Score>? onNewTab;
 
   /// A row's menu › New window: the reader opens the score in a window of
@@ -142,6 +141,13 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
 
   /// Selected ids in select mode; null outside it.
   Set<int>? _selected;
+
+  late final _drag = DragSelect<int>(
+    order: () => [for (final s in _filtered().scores) s.id],
+    selected: () => _selected,
+    onStart: () => _setSelecting(true),
+    onChange: (ids) => setState(() => _selected = ids),
+  );
 
   /// The batch Edit details panel is open.
   bool _editing = false;
@@ -315,11 +321,14 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
               endInset: indexed ? 10 : 0,
               openId: widget.inSetlist ? null : widget.current.id,
               selected: selected,
-              onOpen: _open,
-              onLongPress: selected != null
+              wrapRow: WindowMode.scoreWindow
                   ? null
-                  : widget.onNewTab == null && !WindowMode.scoreWindow
-                  ? (s, _) => _setSelecting(true, s)
+                  : (s, row) =>
+                        DragSelectRow(drag: _drag, id: s.id, child: row),
+              onOpen: _open,
+              // Elsewhere, holding a row selects it ([_drag]).
+              onLongPress: !WindowMode.scoreWindow
+                  ? null
                   : (s, r) => setState(
                       () => _menu = (
                         anchor: r,

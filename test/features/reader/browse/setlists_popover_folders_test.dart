@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/localized_app.dart';
+import '../../../helpers/row_menu.dart';
 
 Future<void> _pump(
   WidgetTester tester, {
@@ -178,7 +179,7 @@ void main() {
   testWidgets('Move to folder makes a folder; its menu renames and deletes '
       'it', (tester) async {
     await _pump(tester, size: const Size(500, 900));
-    await tester.longPress(find.text('Loose'));
+    await tester.tap(rowMenuButton('Loose'));
     await tester.pumpAndSettle();
     await _tap(tester, find.text('Move to folder…'));
     await _tap(tester, find.text('New folder…'));
@@ -209,7 +210,7 @@ void main() {
     tester,
   ) async {
     await _pump(tester);
-    await tester.longPress(find.text('Loose'));
+    await tester.tap(rowMenuButton('Loose'));
     await tester.pumpAndSettle();
     await _tap(tester, find.text('Move to folder…'));
     await _tap(tester, find.text('2027'));
