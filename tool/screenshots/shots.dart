@@ -108,6 +108,7 @@ final storeShots = [
     '09-import',
     'Bring in your music from anywhere',
     pop: ReaderPop.import,
+    before: hideOtherApps,
   ),
   const Shot(
     '10-reflow',

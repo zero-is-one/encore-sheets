@@ -10,6 +10,8 @@ import 'package:encore_sheets/features/face/face_settings.dart';
 import 'package:encore_sheets/features/face/face_turner.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_accounts.dart';
 import 'package:encore_sheets/features/import/cloud/cloud_service.dart';
+import 'package:encore_sheets/features/import/other_apps/other_app.dart';
+import 'package:encore_sheets/features/import/widgets/import_menu_shelf.dart';
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_dialogs.dart';
 import 'package:flutter/widgets.dart';
@@ -22,6 +24,9 @@ import '../../test/features/face/fake_face_source.dart';
 
 /// Before each picture, as the ones before it may have changed these.
 Future<void> resetStandIns() async {
+  // Drawn by a test, though not in test/.
+  // ignore: invalid_use_of_visible_for_testing_member
+  ImportMenuShelf.otherApps = OtherApp.values;
   FaceSettings.shared.on = false;
   FaceTurner.shared = FaceTurner();
   BackupPlaces.shared = _places();
@@ -31,6 +36,14 @@ Future<void> resetStandIns() async {
   for (final account in [...CloudAccounts.shared.all]) {
     await CloudAccounts.shared.remove(account);
   }
+}
+
+/// The Import menu without other apps' names: a store picture shouldn't
+/// show other companies' products.
+void hideOtherApps() {
+  // Drawn by a test, though not in test/.
+  // ignore: invalid_use_of_visible_for_testing_member
+  ImportMenuShelf.otherApps = const [];
 }
 
 /// Face gestures on, with a camera that sees a face.

@@ -19,11 +19,15 @@ class ImportMenuShelf extends StatelessWidget {
     super.key,
   });
 
+  /// The apps listed. The store screenshots leave them out, as they
+  /// shouldn't name other products.
+  @visibleForTesting
+  static List<OtherApp> otherApps = OtherApp.values;
+
   final bool side;
 
   /// Opens the Blank templates window.
   final VoidCallback onBlankPaper;
-
 
   /// Imports a backup from another app; null: those rows are dimmed.
   final ValueChanged<OtherApp>? onOtherApp;
@@ -51,7 +55,7 @@ class ImportMenuShelf extends StatelessWidget {
               chevron: true,
               onTap: onBlankPaper,
             ),
-            for (final app in OtherApp.values)
+            for (final app in otherApps)
               ImportMenuMini(
                 icon: TablerIcons.arrows_exchange,
                 label: app.label(l10n),
