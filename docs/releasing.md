@@ -8,7 +8,11 @@ For an agent asked for a new release:
 1. `git fetch origin --tags`, find the last release (`gh release list`) and
    read what was merged since: `git log <last tag>..origin/main --merges`.
    If nothing users notice has changed, say so.
-2. Suggest the next version and the notes, and wait for the user to approve
+2. Run `node tool/l10n/check_translations.mjs --since <last tag>`. The
+   release refuses to start while a string isn't translated. If it lists any,
+   translate them (`lib/l10n/README.md`), look again at the ones whose English
+   changed, and merge that to `main` first.
+3. Suggest the next version and the notes, and wait for the user to approve
    both. Start nothing before that.
    - Version: the next beta of the version being worked on
      (0.9.0-beta.5 → 0.9.0-beta.6). Once that version is out as a final
@@ -16,28 +20,31 @@ For an agent asked for a new release:
      something new.
    - Notes: a few short bullets in plain words about what users will see,
      with the names the app uses. No internal work, no pull request titles.
-3. Put the approved notes in a file outside the repository and start it:
+4. Put the approved notes in a file outside the repository and start it:
 
        gh workflow run release.yml --ref main -f version=0.9.0-beta.6 -F notes=@notes.md
 
-4. When it ends, check the release page has the notes, the `.apk`, the `.exe`
+5. When it ends, check the release page has the notes, the `.apk`, the `.exe`
    and the `.dmg`, and that https://encoresheets.com/download/windows,
    `/download/mac` and `/download/android` lead to that page, then give the user its link. If it failed, say which part, why,
    and what has already gone out.
 
 What the workflow does, in order:
 
-1. Builds the Android app, signed with the release key, and the Windows
+1. Checks the version, and that every string is translated into every
+   language. Strings whose English changed since the last release, but not
+   their translation, only give a warning.
+2. Builds the Android app, signed with the release key, and the Windows
    installer, which it also installs, starts and removes again. Beside them it
    builds the Mac app, signs it, has Apple notarize it and starts it.
-2. Only when Android and Windows work, builds the iPad and iPhone app, sends
+3. Only when Android and Windows work, builds the iPad and iPhone app, sends
    it to TestFlight and waits until Apple has accepted it.
-3. Sends the Android app to Google Play's internal testing track, with as many
+4. Sends the Android app to Google Play's internal testing track, with as many
    of the notes as fit in Play's 500 characters, leaving out points that name
    Windows, Mac, iPad, iPhone or TestFlight. Beside that, tags the commit
    and makes a GitHub pre-release with the notes, the `.apk` and the Windows
    and Mac installers.
-4. Publishes the website again, whose download buttons lead to the newest
+5. Publishes the website again, whose download buttons lead to the newest
    release that has the file. Changing or deleting a release by hand does too.
 
 The Mac app doesn't hold up the others: if it failed, often because GitHub had
@@ -52,7 +59,7 @@ Not automatic yet: Google Play's other tracks (move a build there in Play
 Console), final versions and the Microsoft Store.
 
 A pull request that changes the workflow, `windows/`, `macos/` or `android/`
-runs the first step only, and publishes nothing. (Apple does get the Mac app to
+runs the version check and the builds of step 2 only, and publishes nothing. (Apple does get the Mac app to
 notarize, which shows it to no one.)
 
 # iPad and iPhone

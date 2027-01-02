@@ -40,7 +40,7 @@ concurrency:
 
 jobs:
   check:
-    name: Check the version
+    name: Check the version and translations
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -77,6 +77,18 @@ jobs:
             echo "name=$major.$minor.$patch"
             echo "number=$((major * 1000000 + minor * 10000 + patch * 100 + beta))"
           } >> "$GITHUB_OUTPUT"
+
+      # Only for a release: a pull request may add strings in English.
+      - name: Check the translations
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last=$(gh release list --limit 1 --exclude-drafts --json tagName --jq '.[0].tagName // empty')
+          if [ -n "$last" ]; then
+            git fetch --depth=1 origin "refs/tags/$last:refs/tags/$last"
+          fi
+          node tool/l10n/check_translations.mjs ${last:+--since "$last"}
 
   android:
     name: Android
