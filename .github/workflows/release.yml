@@ -118,11 +118,15 @@ jobs:
           # A pull request from a fork has no key: signed with the debug one.
           key=
           if [ -f "$RUNNER_TEMP/key/password.txt" ]; then key="$RUNNER_TEMP/key"; fi
-          for kind in apk appbundle; do
-            sh tool/dev.sh build $kind --release \
+          build() {
+            sh tool/dev.sh build "$@" --release \
               --build-name="$BUILD_NAME" --build-number="$BUILD_NUMBER" \
               --android-project-arg=releaseKey="$key"
-          done
+          }
+          # Small, for 64-bit ARM only (android/app/build.gradle.kts).
+          build apk --target-platform android-arm64 \
+            --android-project-arg=downloadApk=true
+          build appbundle
           mkdir out
           cp build/app/outputs/flutter-apk/app-release.apk "out/EncoreSheets-$VERSION-android.apk"
           cp build/app/outputs/bundle/release/app-release.aab "out/EncoreSheets-$VERSION-google-play.aab"
@@ -442,7 +446,7 @@ jobs:
 
           ## Install or update
           - **iPad and iPhone**: in the TestFlight app (build $BUILD_NUMBER).
-          - **Android**: open the \`.apk\` below on the device.
+          - **Android**: open the \`.apk\` below on the device (64-bit, as nearly all are).
           - **Windows**: run the \`.exe\` below. Windows may say the publisher is unknown: choose More info, then Run anyway.
           EOF
           if [ "$MAC" = success ]; then
