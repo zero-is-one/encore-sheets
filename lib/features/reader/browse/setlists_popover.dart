@@ -16,6 +16,7 @@ import 'browse_controls.dart';
 import 'browse_header.dart';
 import 'browse_models.dart';
 import 'delete_with_undo.dart';
+import 'drag_select.dart';
 import 'filters/filter_drawer.dart';
 import 'filters/setlist_filter_drawer.dart';
 import 'filters/setlist_filters.dart';
@@ -66,8 +67,6 @@ class SetlistsPopover extends StatefulWidget {
   final ValueChanged<Setlist>? onShare;
 
   /// A row's menu › New tab: the reader opens the setlist in a new tab.
-  /// Given, holding a row opens its menu; without it, holding starts
-  /// select mode.
   final ValueChanged<Setlist>? onNewTab;
 
   /// A row's menu › Open in window: the reader opens the setlist in a
@@ -125,6 +124,15 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
 
   /// Selected setlist ids in select mode; null outside it.
   Set<String>? _selected;
+
+  late final _drag = DragSelect<String>(
+    order: () => [
+      for (final l in _inFolders ? setlistsIn(_treeRows) : _visible) l.id,
+    ],
+    selected: () => _selected,
+    onStart: () => _setSelecting(true),
+    onChange: (ids) => setState(() => _selected = ids),
+  );
 
   /// Enters select mode ([first] already selected) or leaves it (null on).
   void _setSelecting(bool on, [Setlist? first]) => setState(() {
@@ -330,19 +338,23 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
 
   Widget _setlistRow(Setlist l, {String folder = '', bool icon = false}) {
     final selected = _selected;
-    return SetlistListRow(
+    final row = SetlistListRow(
       setlist: l,
       folder: folder,
       icon: icon,
       stacked: _phone,
       selected: selected?.contains(l.id),
       onTap: () => _tap(l),
-      onLongPress: selected != null
-          ? null
-          : widget.onNewTab == null && !WindowMode.scoreWindow
-          ? (_) => _setSelecting(true, l)
-          : (r) => _openMenu(r, l),
+      // Elsewhere, holding a row selects it ([_drag]).
+      onLongPress: WindowMode.scoreWindow ? (r) => _openMenu(r, l) : null,
       onMenu: (r) => _openMenu(r, l),
+    );
+    if (WindowMode.scoreWindow) return row;
+    return DragSelectRow(
+      drag: _drag,
+      id: l.id,
+      checkWidth: icon ? 60 : 48,
+      child: row,
     );
   }
 }

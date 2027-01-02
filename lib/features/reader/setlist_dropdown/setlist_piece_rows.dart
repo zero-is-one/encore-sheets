@@ -6,6 +6,7 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../browse/drag_select.dart';
 import '../browse/score_info_line.dart';
 import '../browse/score_list_row.dart';
 
@@ -25,7 +26,7 @@ class SetlistPieceRows extends StatelessWidget {
     required this.openSlot,
     required this.onTap,
     this.selected,
-    this.onLongPress,
+    this.drag,
     this.onMenu,
     this.onReorder,
     super.key,
@@ -34,8 +35,10 @@ class SetlistPieceRows extends StatelessWidget {
   final List<SetlistPiece> pieces;
   final int openSlot;
   final Set<int>? selected;
+
+  /// Selects by holding a row and dragging over others.
+  final DragSelect<int>? drag;
   final ValueChanged<SetlistPiece> onTap;
-  final void Function(SetlistPiece piece, Rect anchor)? onLongPress;
   final void Function(SetlistPiece piece, Rect anchor)? onMenu;
 
   /// Moves the piece at [pieces] index `from` to index `to` (where it
@@ -67,19 +70,30 @@ class SetlistPieceRows extends StatelessWidget {
         ),
       ),
       itemBuilder: (context, i) =>
-          _spaced(_row(context, i), key: ValueKey(pieces[i].slot)),
+          _spaced(_dragRow(context, i), key: ValueKey(pieces[i].slot)),
     );
   }
 
   Widget _spaced(Widget row, {Key? key}) =>
       Padding(key: key, padding: const EdgeInsets.only(bottom: 2), child: row);
 
+  Widget _dragRow(BuildContext context, int i) {
+    final row = _row(context, i);
+    final drag = this.drag;
+    if (drag == null) return row;
+    return DragSelectRow(
+      drag: drag,
+      id: pieces[i].slot,
+      start: onReorder == null ? 0 : _Grip.size,
+      child: row,
+    );
+  }
+
   Widget _row(BuildContext context, int i) {
     final piece = pieces[i];
     final selected = this.selected;
     final open = piece.slot == openSlot;
     final menu = onMenu;
-    final long = onLongPress;
     final grip = selected == null || onReorder == null
         ? null
         : ReorderableDragStartListener(index: i, child: const _Grip());
@@ -93,7 +107,6 @@ class SetlistPieceRows extends StatelessWidget {
       leading: _Number(number: piece.number, open: open),
       selected: selected?.contains(piece.slot),
       onTap: () => onTap(piece),
-      onLongPress: long == null ? null : (r) => long(piece, r),
       onMenu: menu == null ? null : (r) => menu(piece, r),
       trailing: grip == null ? null : const SizedBox.shrink(),
     );
@@ -125,6 +138,8 @@ class _Number extends StatelessWidget {
 class _Grip extends StatelessWidget {
   const _Grip();
 
+  static const size = 36.0;
+
   @override
   Widget build(BuildContext context) {
     final label = context.l10n.setlistDragToReorder;
@@ -135,7 +150,7 @@ class _Grip extends StatelessWidget {
         child: MouseRegion(
           cursor: SystemMouseCursors.grab,
           child: SizedBox.square(
-            dimension: 36,
+            dimension: size,
             child: Center(
               child: AppIcon(
                 TablerIcons.grip_vertical,

@@ -10,6 +10,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/localized_app.dart';
+import '../../../helpers/row_menu.dart';
 
 /// The items both menus share, in order.
 const _shared = [
@@ -74,7 +75,7 @@ void main() {
     tester,
   ) async {
     await _pumpScores(tester, const Size(1200, 1000));
-    await tester.longPress(find.text(sampleScores[1].title).first);
+    await tester.tap(rowMenuButton(sampleScores[1].title));
     // The wide menu's page is still loading: no settling.
     await tester.pump();
     for (final label in [..._shared, 'Open', 'Delete']) {
@@ -84,7 +85,7 @@ void main() {
 
     await _pumpSetlists(tester, const Size(1200, 1000));
     final setlist = Library.shared.visibleSetlists.first;
-    await tester.longPress(find.text(setlist.name));
+    await tester.tap(rowMenuButton(setlist.name));
     await tester.pumpAndSettle();
     for (final label in [..._shared, 'Open', 'Delete']) {
       expect(find.text(label), findsOneWidget, reason: label);
@@ -106,13 +107,13 @@ void main() {
     }
 
     await _pumpScores(tester, const Size(1200, 1000));
-    await tester.longPress(find.text(sampleScores[1].title).first);
+    await tester.tap(rowMenuButton(sampleScores[1].title));
     await tester.pump();
     check();
 
     await _pumpSetlists(tester, const Size(1200, 1000));
     final setlist = Library.shared.visibleSetlists.first;
-    await tester.longPress(find.text(setlist.name));
+    await tester.tap(rowMenuButton(setlist.name));
     await tester.pumpAndSettle();
     check();
   });
@@ -132,7 +133,7 @@ void main() {
     final setlist = Library.shared.visibleSetlists.firstWhere(
       (l) => l.availableEntries.length > 1,
     );
-    await tester.longPress(find.text(setlist.name));
+    await tester.tap(rowMenuButton(setlist.name));
     await tester.pumpAndSettle();
     expect(find.byType(SetlistRunningOrder), findsOneWidget);
     expect(find.textContaining('Open at'), findsNothing);
@@ -158,7 +159,7 @@ void main() {
   ) async {
     await _pumpSetlists(tester, const Size(500, 900));
     final setlist = Library.shared.visibleSetlists.first;
-    await tester.longPress(find.text(setlist.name));
+    await tester.tap(rowMenuButton(setlist.name));
     await tester.pumpAndSettle();
     expect(find.byType(SetlistRunningOrder), findsNothing);
     expect(tester.getRect(find.byType(RowMenu)).width, RowMenu.width);
@@ -170,7 +171,7 @@ void main() {
   ) async {
     await _pumpSetlists(tester, const Size(1200, 1000));
     final setlist = Library.shared.visibleSetlists.first;
-    await tester.longPress(find.text(setlist.name));
+    await tester.tap(rowMenuButton(setlist.name));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Add to setlist'));
     await tester.pumpAndSettle();
@@ -188,7 +189,7 @@ void main() {
       ..addLibrary('Choir')
       ..switchLibrary('');
     await _pumpScores(tester, const Size(1200, 1400));
-    await tester.longPress(find.text(sampleScores[1].title).first);
+    await tester.tap(rowMenuButton(sampleScores[1].title));
     await tester.pump();
     await tester.tap(find.text('Libraries'));
     await tester.pump();
@@ -210,7 +211,7 @@ void main() {
       );
     }
     await _pumpScores(tester, const Size(1200, 1000));
-    await tester.longPress(find.text(sampleScores[1].title).first);
+    await tester.tap(rowMenuButton(sampleScores[1].title));
     await tester.pump();
     await tester.tap(find.text('Add to setlist'));
     await tester.pump();
@@ -225,7 +226,7 @@ void main() {
   ) async {
     await _pumpScores(tester, const Size(1200, 1000));
     final score = sampleScores[1];
-    await tester.longPress(find.text(score.title).first);
+    await tester.tap(rowMenuButton(score.title));
     await tester.pump();
     expect(find.byType(RowMenu), findsOneWidget);
     Library.shared
